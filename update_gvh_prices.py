@@ -12,8 +12,7 @@ BASE_DIR = Path(__file__).parent
 OUTPUT_PATH = BASE_DIR / "gvh_arak.json"
 
 API_BASE_URLS = [
-    "https://arfigyelo.gvh.hu/api/products",
-    "https://arfigyelo.gvh.hu/api/v1/products",
+    "https://arfigyelo.gvh.hu/api/search",
 ]
 
 USER_AGENT = (
@@ -21,7 +20,6 @@ USER_AGENT = (
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 
-# Keresési kifejezések és egység-normalizálás a bevásárlólista kulcsaihoz
 TRACKED_ITEMS: dict[str, dict[str, Any]] = {
     "csirkemell": {"query": "csirkemell", "unit": "kg"},
     "sertéscomb": {"query": "sertéscomb", "unit": "kg"},
@@ -119,7 +117,6 @@ def normalize_price_to_target(price: float, raw_unit_text: str, target_cfg: dict
     per = target_cfg.get("per", 1)
     unit_norm = normalize_text(raw_unit_text)
 
-    # Ha egységár (pl. Ft/kg, Ft/l, Ft/db) érkezik
     if target_unit == "kg":
         if "100 g" in unit_norm or "100g" in unit_norm:
             return round(price * 10)
@@ -141,7 +138,6 @@ def normalize_price_to_target(price: float, raw_unit_text: str, target_cfg: dict
         return round(price)
 
     if target_unit == "g":
-        # A bevásárlólistában a `per` (pl. 100, 250, 500) grammra vonatkozó árat várunk
         if "/kg" in unit_norm or "1 kg" in unit_norm or "1kg" in unit_norm:
             return round((price / 1000) * per)
         m = re.search(r"(\d+(?:\.\d+)?)\s*g", unit_norm)
@@ -150,7 +146,6 @@ def normalize_price_to_target(price: float, raw_unit_text: str, target_cfg: dict
             return round((price / grams) * per)
         return round(price)
 
-    # db esetén
     m_pack = re.search(r"(\d+)\s*db", unit_norm)
     if m_pack and "/db" not in unit_norm:
         cnt = int(m_pack.group(1))
@@ -180,9 +175,7 @@ def fetch_json_url(url: str) -> Any | None:
 def query_gvh_for_term(term: str) -> list[dict[str, Any]]:
     encoded = quote(term)
     candidates = [
-        f"{API_BASE_URLS[0]}?search={encoded}&limit=30",
-        f"{API_BASE_URLS[0]}?q={encoded}&limit=30",
-        f"{API_BASE_URLS[1]}?search={encoded}&limit=30",
+        f"{API_BASE_URLS[0]}?q={encoded}&limit=24&offset=0&order=relevance",
     ]
     for url in candidates:
         data = fetch_json_url(url)
