@@ -24,7 +24,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "csirkemell",
         "unit": "kg",
         "must_contain": ["csirkemell"],
-        "exclude": ["sajt", "kenheto", "felvagott", "pástétom", "pastetom", "konzerv", "sonkas", "sonkás"],
+        "exclude": ["sajt", "kenheto", "felvagott", "pastetom", "konzerv", "sonkas"],
         "min_price": 900,
         "max_price": 5500,
     },
@@ -48,7 +48,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "darált hús",
         "unit": "kg",
         "must_contain": ["daralt"],
-        "exclude": ["kutya", "macska"],
+        "exclude": ["kutya", "macska", "konzerv"],
         "min_price": 900,
         "max_price": 6500,
     },
@@ -56,6 +56,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "füstölt kolbász",
         "unit": "kg",
         "must_contain": ["kolbasz"],
+        "exclude": ["sajt", "chips", "csipsz"],
         "min_price": 1200,
         "max_price": 10000,
     },
@@ -63,15 +64,15 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "burgonya",
         "unit": "kg",
         "must_contain": ["burgonya"],
-        "exclude": ["csipsz", "chips", "püré", "pure", "pehely", "krokett"],
+        "exclude": ["csipsz", "chips", "pure", "pehely", "krokett"],
         "min_price": 120,
         "max_price": 1500,
     },
     "vöröshagyma": {
         "query": "vöröshagyma",
         "unit": "kg",
-        "must_contain": ["hagyma"],
-        "exclude": ["sult", "sült", "granulatum", "por"],
+        "must_contain": ["voroshagyma", "hagyma"],
+        "exclude": ["sult", "granulatum", "por", "lilahagyma"],
         "min_price": 120,
         "max_price": 1500,
     },
@@ -79,15 +80,15 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "fokhagyma",
         "unit": "db",
         "must_contain": ["fokhagyma"],
-        "exclude": ["krem", "krém", "paszta", "granulatum", "por"],
-        "min_price": 30,
+        "exclude": ["krem", "paszta", "granulatum", "por"],
+        "min_price": 25,
         "max_price": 1500,
     },
     "tv paprika": {
         "query": "paprika",
         "unit": "db",
         "must_contain": ["paprika"],
-        "exclude": ["fűszerpaprika", "fuszerpaprika", "őrölt", "orolt", "krém", "krem", "csipos", "csípős"],
+        "exclude": ["fuszerpaprika", "orolt", "krem", "csipos", "konzerv", "savanyu"],
         "min_price": 40,
         "max_price": 1500,
     },
@@ -95,29 +96,31 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "paradicsom",
         "unit": "db",
         "must_contain": ["paradicsom"],
-        "exclude": ["püré", "pure", "sűrítmény", "suritmeny", "lé", "le", "szósz", "szosz", "konzerv", "passata"],
+        "exclude": ["pure", "suritmeny", "le", "szosz", "konzerv", "passata", "ketchup"],
         "min_price": 40,
         "max_price": 1500,
     },
     "sárgarépa": {
         "query": "sárgarépa",
         "unit": "kg",
-        "must_contain": ["repa"],
-        "exclude": ["le", "lé"],
+        "must_contain": ["sargarépa", "sargarepa", "repa"],
+        "exclude": ["le", "pure", "feherrepa"],
         "min_price": 120,
         "max_price": 1500,
     },
     "fehérrépa": {
         "query": "fehérrépa",
         "unit": "kg",
-        "must_contain": ["repa"],
+        "must_contain": ["feherrepa", "petrezselyemgyoker", "gyoker"],
+        "exclude": ["sargarepa"],
         "min_price": 120,
-        "max_price": 2000,
+        "max_price": 2500,
     },
     "savanyú káposzta": {
         "query": "savanyú káposzta",
         "unit": "kg",
         "must_contain": ["kaposzta"],
+        "exclude": ["edes", "fejes"],
         "min_price": 150,
         "max_price": 2500,
     },
@@ -126,6 +129,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "unit": "g",
         "per": 100,
         "must_contain": ["tejfol"],
+        "exclude": ["novenyi", "vegán", "vegan"],
         "min_price": 50,
         "max_price": 800,
     },
@@ -133,7 +137,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "tej",
         "unit": "l",
         "must_contain": ["tej"],
-        "exclude": ["sűrített", "suritett", "kókusz", "kokusz", "mandula", "zab", "szója", "szoja", "tejpor", "rizs", "kakaó", "kakaos"],
+        "exclude": ["suritett", "kokusz", "mandula", "zab", "szoja", "tejpor", "rizs", "kakao", "kakaos", "ital"],
         "min_price": 180,
         "max_price": 1200,
     },
@@ -141,7 +145,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "tojás",
         "unit": "db",
         "must_contain": ["tojas"],
-        "exclude": ["tészta", "teszta", "likőr", "likor", "festék", "festek", "hab"],
+        "exclude": ["teszta", "likor", "festek", "hab", "csoki"],
         "min_price": 40,
         "max_price": 300,
     },
@@ -149,6 +153,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "trappista",
         "unit": "kg",
         "must_contain": ["trappista"],
+        "exclude": ["kenheto", "fustolt"],
         "min_price": 1400,
         "max_price": 7500,
     },
@@ -157,7 +162,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "unit": "g",
         "per": 250,
         "must_contain": ["turo"],
-        "exclude": ["rudi", "krém", "krem", "desszert", "gombóc", "gomboc", "torta"],
+        "exclude": ["rudi", "krem", "desszert", "gomboc", "torta", "szelet"],
         "min_price": 150,
         "max_price": 2000,
     },
@@ -166,7 +171,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "unit": "g",
         "per": 100,
         "must_contain": ["vaj"],
-        "exclude": ["krém", "krem", "margarin", "mogyoróvaj", "mogyorovaj", "sós", "sos"],
+        "exclude": ["krem", "margarin", "mogyorovaj", "sos"],
         "min_price": 150,
         "max_price": 2000,
     },
@@ -174,7 +179,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "étolaj",
         "unit": "l",
         "must_contain": ["olaj"],
-        "exclude": ["motor", "keno", "naptej", "illó", "illo"],
+        "exclude": ["motor", "keno", "naptej", "illo", "spray"],
         "min_price": 350,
         "max_price": 3500,
     },
@@ -182,6 +187,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "liszt",
         "unit": "kg",
         "must_contain": ["liszt"],
+        "exclude": ["keverek", "panirmorzsa"],
         "min_price": 120,
         "max_price": 1500,
     },
@@ -189,7 +195,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "rizs",
         "unit": "kg",
         "must_contain": ["rizs"],
-        "exclude": ["tejberizs", "puding", "ital", "tej"],
+        "exclude": ["tejberizs", "puding", "ital", "tej", "puffasztott"],
         "min_price": 200,
         "max_price": 2500,
     },
@@ -198,6 +204,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "unit": "g",
         "per": 500,
         "must_contain": ["teszta"],
+        "exclude": ["leves", "gyors", "kesz", "nyers"],
         "min_price": 120,
         "max_price": 2000,
     },
@@ -206,6 +213,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "unit": "g",
         "per": 100,
         "must_contain": ["paprika"],
+        "exclude": ["krem", "paszta", "friss", "tv"],
         "min_price": 150,
         "max_price": 4000,
     },
@@ -213,6 +221,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "kenyér",
         "unit": "kg",
         "must_contain": ["kenyer"],
+        "exclude": ["zsemle", "kifli", "morzsa", "piritos", "szeletelt kalacs"],
         "min_price": 250,
         "max_price": 3000,
     },
@@ -289,18 +298,11 @@ def compute_normalized_price(
     packaging: str,
     target_cfg: dict[str, Any],
 ) -> int | None:
-    """
-    A GVH-nál:
-    - unitAmount: egységár a termék `unit` mezőjére (pl. Ft/kg, Ft/l, Ft/db)
-    - amount: csomagolási/akciós ár
-    - packaging: kiszerelés (pl. "0.1" kg, "0.14" kg)
-    """
     target_unit = target_cfg["unit"]
     per = target_cfg.get("per", 1)
     u_norm = normalize_text(product_unit)
     pkg_num = parse_number(packaging)
 
-    # Ha van unitAmount, az már a termék `unit` egységére vetített ár
     base_unit_price: float | None = unit_amount if (unit_amount is not None and unit_amount > 0) else None
     if base_unit_price is None:
         if pkg_num is not None and pkg_num > 0:
@@ -333,12 +335,11 @@ def compute_normalized_price(
             return round(price_per_g * per)
         return round(base_unit_price)
 
-    # db esetén
     return round(base_unit_price)
 
 
 def fetch_search_products(term: str) -> list[dict[str, Any]]:
-    url = f"{SEARCH_BASE_URL}?q={quote(term)}&limit=24&offset=0&order=relevance"
+    url = f"{SEARCH_BASE_URL}?q={quote(term)}&limit=48&offset=0&order=relevance"
     req = Request(
         url,
         headers={
