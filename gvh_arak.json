@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026. 12. 16. 14:43",
+  "updated_at": "2026. 12. 16. 17:19",
   "source": "GVH Árfigyelő élő lekérés (22/25 tétel frissítve)",
   "items": {
     "csirkemell": {
@@ -212,7 +212,7 @@
         "aldi": 255,
         "spar": 195,
         "tesco": 269,
-        "penny": 285,
+        "penny": 257,
         "auchan": 195,
         "cba": 399,
         "coop": 409,
@@ -252,12 +252,12 @@
     "túró": {
       "unit": "g",
       "prices": {
-        "lidl": 499,
-        "aldi": 509,
+        "lidl": 219,
+        "aldi": 289,
         "spar": 468,
         "tesco": 529,
-        "penny": 479,
-        "auchan": 362,
+        "penny": 324,
+        "auchan": 309,
         "cba": 589,
         "coop": 599,
         "kifli": 629
@@ -313,7 +313,7 @@
       "unit": "kg",
       "prices": {
         "lidl": 399,
-        "aldi": 419,
+        "aldi": 738,
         "spar": 399,
         "tesco": 385,
         "penny": 549,
@@ -362,7 +362,7 @@
         "lidl": 398,
         "aldi": 448,
         "spar": 512,
-        "tesco": 749,
+        "tesco": 849,
         "penny": 578,
         "auchan": 398,
         "cba": 829,
