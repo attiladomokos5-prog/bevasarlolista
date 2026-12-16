@@ -44,6 +44,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
       box-shadow: 0 1px 4px rgba(0,0,0,0.03);
     }
 
@@ -97,6 +98,29 @@
       font-weight: 700;
     }
 
+    .price-status-bar {
+      background: #eff6ff;
+      border-bottom: 1px solid #bfdbfe;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      color: #1e3a8a;
+    }
+    .price-status-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .price-status-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .container {
       max-width: 1320px;
       margin: 0 auto;
@@ -136,6 +160,7 @@
       justify-content: center;
       gap: 6px;
       transition: 0.15s;
+      text-decoration: none;
     }
     .btn:hover { background: var(--surface-2); }
     .btn-primary {
@@ -400,6 +425,13 @@
       color: var(--muted);
       font-size: 0.77rem;
     }
+    .gvh-link {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-decoration: none;
+    }
+    .gvh-link:hover { text-decoration: underline; }
 
     /* Store Cards */
     .stores-grid {
@@ -527,7 +559,7 @@
         gap: 18px;
         align-items: start;
       }
-      .sidebar-panel { display: block; position: sticky; top: 74px; }
+      .sidebar-panel { display: block; position: sticky; top: 112px; }
     }
   </style>
 </head>
@@ -550,6 +582,23 @@
 
   <button class="btn btn-primary btn-sm" onclick="openCustomRecipeModal()">+ Saját recept</button>
 </header>
+
+<!-- Árforrás, frissítési dátum és JSON-import sáv -->
+<div class="price-status-bar">
+  <div class="price-status-inner">
+    <div id="price-source-status">
+      📊 Árak frissítve: <strong>2026. 12. 16. 07:00</strong> – <em>Beépített alapárak (tartalék)</em>
+    </div>
+    <div class="price-status-actions">
+      <button class="btn btn-sm" onclick="loadExternalPriceJson(true)">🔄 gvh_arak.json újratöltése</button>
+      <label class="btn btn-sm" style="cursor:pointer;">
+        📂 JSON importálása
+        <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" onchange="handleJsonFileUpload(event)" />
+      </label>
+      <a class="btn btn-sm" href="https://arfigyelo.gvh.hu/" target="_blank" rel="noopener noreferrer">🔍 GVH Árfigyelő</a>
+    </div>
+  </div>
+</div>
 
 <div class="container">
   <div class="dashboard-layout">
@@ -825,8 +874,8 @@
     { id: "kifli", name: "Kifli.hu", color: "#689f38" }
   ];
 
-  // 2. Egységár adatbázis (Ft / alapegység) a magyar üzletláncokra bontva
-  const STORE_PRICE_DB = {
+  // 2. Beépített tartalék egységár adatbázis (Ft / alapegység) - fallback, ha nincs friss JSON
+  const FALLBACK_PRICE_DB = {
     "csirkemell": { unit: "kg", prices: { lidl: 1890, aldi: 1920, spar: 2190, tesco: 1990, penny: 1850, auchan: 1950, cba: 2290, coop: 2350, real: 2250, kifli: 2390 } },
     "sertéscomb": { unit: "kg", prices: { lidl: 1790, aldi: 1820, spar: 1990, tesco: 1850, penny: 1750, auchan: 1790, cba: 2090, coop: 2150, real: 2050, kifli: 2190 } },
     "marhalábszár": { unit: "kg", prices: { lidl: 3690, aldi: 3750, spar: 3990, tesco: 3890, penny: 3650, auchan: 3790, cba: 4190, coop: 4290, kifli: 4390 } },
@@ -853,6 +902,114 @@
     "fűszerpaprika": { unit: "g", per: 100, prices: { lidl: 449, aldi: 459, spar: 519, tesco: 479, penny: 429, auchan: 449, cba: 529, coop: 539, ecofamily: 419, kifli: 559 } },
     "kenyér": { unit: "kg", prices: { lidl: 699, aldi: 719, spar: 799, tesco: 749, penny: 679, auchan: 719, cba: 829, coop: 849, real: 819, kifli: 890 } }
   };
+
+  let STORE_PRICE_DB = structuredClone(FALLBACK_PRICE_DB);
+  let priceMeta = {
+    updatedAt: "2026. 12. 16. 07:00",
+    sourceLabel: "Beépített alapárak (tartalék)",
+    isLiveJson: false
+  };
+
+  function renderPriceStatusBar() {
+    const el = document.getElementById("price-source-status");
+    const badgeColor = priceMeta.isLiveJson ? "#15803d" : "#1e3a8a";
+    el.innerHTML = `📊 Árak frissítve: <strong style="color:${badgeColor};">${escapeHtml(priceMeta.updatedAt)}</strong> – <em>${escapeHtml(priceMeta.sourceLabel)}</em>`;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function applyPriceJsonData(data, originNote) {
+    if (!data || typeof data !== "object" || !data.items || typeof data.items !== "object") {
+      throw new Error("Érvénytelen JSON szerkezet (hiányzik az 'items' objektum).");
+    }
+    const merged = structuredClone(FALLBACK_PRICE_DB);
+    Object.entries(data.items).forEach(([key, entry]) => {
+      if (entry && typeof entry.prices === "object") {
+        const cleanKey = key.toLowerCase().trim();
+        const prevPrices = (merged[cleanKey] && merged[cleanKey].prices) || {};
+        merged[cleanKey] = {
+          unit: entry.unit || (merged[cleanKey] && merged[cleanKey].unit) || "kg",
+          per: entry.per || (merged[cleanKey] && merged[cleanKey].per) || undefined,
+          prices: { ...prevPrices, ...entry.prices }
+        };
+      }
+    });
+    STORE_PRICE_DB = merged;
+    priceMeta = {
+      updatedAt: data.updated_at || new Date().toLocaleString("hu-HU"),
+      sourceLabel: data.source || originNote || "GVH Árfigyelő (JSON)",
+      isLiveJson: true
+    };
+    localStorage.setItem("brt_cached_gvh_json", JSON.stringify({ data, originNote }));
+    renderPriceStatusBar();
+    if (state.activeTab === "shopping") renderShoppingList();
+    updateCartBadges();
+  }
+
+  async function loadExternalPriceJson(showFeedback = false) {
+    if (window.location.protocol === "file:") {
+      const cached = localStorage.getItem("brt_cached_gvh_json");
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          applyPriceJsonData(parsed.data, (parsed.originNote || "JSON") + " (gyorsítótárból)");
+          if (showFeedback) showMessage("Helyi file:// módban a korábban importált/gyorsítótárazott JSON árak aktívak.");
+          return;
+        } catch (_) {}
+      }
+      priceMeta = {
+        updatedAt: "2026. 12. 16. 07:00",
+        sourceLabel: "Beépített tartalék-árak (file:// módban – használd a JSON importálást vagy lokális szervert)",
+        isLiveJson: false
+      };
+      renderPriceStatusBar();
+      if (showFeedback) {
+        showMessage("Helyi fájlként (file://) megnyitva a böngésző nem tudja automatikusan beolvasni a gvh_arak.json fájlt. Használd a 'JSON importálása' gombot, vagy indíts helyi szervert (pl. python -m http.server).");
+      }
+      return;
+    }
+
+    try {
+      const resp = await fetch("./gvh_arak.json?t=" + Date.now(), { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      applyPriceJsonData(data, "GVH Árfigyelő napi JSON");
+      if (showFeedback) showMessage(`Friss árak betöltve (${priceMeta.updatedAt}).`);
+    } catch (err) {
+      STORE_PRICE_DB = structuredClone(FALLBACK_PRICE_DB);
+      priceMeta = {
+        updatedAt: "2026. 12. 16. 07:00",
+        sourceLabel: "Beépített alapárak (tartalék – gvh_arak.json nem elérhető)",
+        isLiveJson: false
+      };
+      renderPriceStatusBar();
+      if (showFeedback) showMessage("Nem sikerült betölteni a gvh_arak.json fájlt, a beépített tartalék-árak aktívak.");
+    }
+  }
+
+  function handleJsonFileUpload(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        applyPriceJsonData(parsed, `Importált fájl: ${file.name}`);
+        showMessage(`Sikeres importálás: ${file.name} (${priceMeta.updatedAt})`);
+      } catch (e) {
+        showMessage("Hibás JSON fájl: " + e.message);
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function getGvhSearchUrl(itemName) {
+    const clean = encodeURIComponent(itemName.trim());
+    return `https://arfigyelo.gvh.hu/kereses?q=${clean}`;
+  }
 
   // 3. 35 tételes kategorizált tiltólista szinonimákkal
   const EXCLUSION_CATEGORIES = [
@@ -920,68 +1077,21 @@
     "title": "Klasszikus csirkepaprikás galuskával",
     "sourceSite": "nosalty.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "45 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirke",
-      "csirkemell",
-      "csirkepaprikás",
-      "paprikás",
-      "galuska",
-      "nokedli"
-    ],
+    "keywords": ["csirke", "csirkemell", "csirkepaprikás", "paprikás", "galuska", "nokedli"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 350,
-        "unit": "g"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 20,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.4,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.1,
-        "unit": "l"
-      }
+      { "name": "Csirkemell", "qty": 0.8, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.25, "unit": "kg" },
+      { "name": "TV paprika", "qty": 2, "unit": "db" },
+      { "name": "Paradicsom", "qty": 1, "unit": "db" },
+      { "name": "Tejföl", "qty": 350, "unit": "g" },
+      { "name": "Fűszerpaprika", "qty": 20, "unit": "g" },
+      { "name": "Liszt", "qty": 0.4, "unit": "kg" },
+      { "name": "Tojás", "qty": 2, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.1, "unit": "l" }
     ],
     "steps": "1. A finomra vágott hagymát olajon üvegesre pároljuk, megszórjuk fűszerpaprikával.\n2. Hozzáadjuk a kockázott csirkemellet, paprikát és paradicsomot, puhára pároljuk.\n3. Tejfölös habarással sűrítjük és frissen szaggatott galuskával tálaljuk."
   },
@@ -990,57 +1100,19 @@
     "title": "Kolozsvári székelykáposzta sertéscombból",
     "sourceSite": "nosalty.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "75 perc",
     "servings": 4,
     "icon": "🥬",
-    "keywords": [
-      "székelykáposzta",
-      "káposzta",
-      "savanyú káposzta",
-      "sertés",
-      "sertéscomb"
-    ],
+    "keywords": ["székelykáposzta", "káposzta", "savanyú káposzta", "sertés", "sertéscomb"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Savanyú káposzta",
-        "qty": 1,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 300,
-        "unit": "g"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 20,
-        "unit": "g"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.08,
-        "unit": "l"
-      }
+      { "name": "Sertéscomb", "qty": 0.8, "unit": "kg" },
+      { "name": "Savanyú káposzta", "qty": 1, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.25, "unit": "kg" },
+      { "name": "Tejföl", "qty": 300, "unit": "g" },
+      { "name": "Fűszerpaprika", "qty": 20, "unit": "g" },
+      { "name": "Fokhagyma", "qty": 1, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.08, "unit": "l" }
     ],
     "steps": "1. Pörköltalapot készítünk hagymából, fűszerpaprikából és a felkockázott sertéscombból.\n2. Hozzáadjuk az átmosott savanyú káposztát és a zúzott fokhagymát, puhára pároljuk.\n3. Végül tejfölös habarással sűrítjük."
   },
@@ -1049,58 +1121,19 @@
     "title": "Házias darált húsos rakott káposzta",
     "sourceSite": "nosalty.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "65 perc",
     "servings": 4,
     "icon": "🍲",
-    "keywords": [
-      "rakott káposzta",
-      "darált hús",
-      "káposzta",
-      "savanyú káposzta",
-      "rizs",
-      "tejföl"
-    ],
+    "keywords": ["rakott káposzta", "darált hús", "káposzta", "savanyú káposzta", "rizs", "tejföl"],
     "ingredients": [
-      {
-        "name": "Darált hús",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Savanyú káposzta",
-        "qty": 0.9,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 350,
-        "unit": "g"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.08,
-        "unit": "l"
-      }
+      { "name": "Darált hús", "qty": 0.6, "unit": "kg" },
+      { "name": "Savanyú káposzta", "qty": 0.9, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.25, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "Tejföl", "qty": 350, "unit": "g" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" },
+      { "name": "Étolaj", "qty": 0.08, "unit": "l" }
     ],
     "steps": "1. A rizst előfőzzük, a hagymás, fűszerpaprikás alapon lepirítjuk a darált húst.\n2. Tepsibe rétegezzük a káposztát, a húst és a rizst, tetejét megkenjük tejföllel.\n3. 185 °C-on 40 perc alatt megsütjük."
   },
@@ -1109,54 +1142,18 @@
     "title": "Sajtos-tejfölös bundás kenyér",
     "sourceSite": "nosalty.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Gyors"],
     "time": "20 perc",
     "servings": 4,
     "icon": "🍞",
-    "keywords": [
-      "bundás kenyér",
-      "kenyér",
-      "tojás",
-      "tej",
-      "sajt",
-      "tejföl",
-      "gyors"
-    ],
+    "keywords": ["bundás kenyér", "kenyér", "tojás", "tej", "sajt", "tejföl", "gyors"],
     "ingredients": [
-      {
-        "name": "Kenyér",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 4,
-        "unit": "db"
-      },
-      {
-        "name": "Tej",
-        "qty": 0.2,
-        "unit": "l"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.1,
-        "unit": "l"
-      }
+      { "name": "Kenyér", "qty": 0.5, "unit": "kg" },
+      { "name": "Tojás", "qty": 4, "unit": "db" },
+      { "name": "Tej", "qty": 0.2, "unit": "l" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" },
+      { "name": "Tejföl", "qty": 200, "unit": "g" },
+      { "name": "Étolaj", "qty": 0.1, "unit": "l" }
     ],
     "steps": "1. A tojásokat felverjük a tejjel és sóval.\n2. A kenyeret megmártjuk benne, és forró olajban mindkét oldalát aranybarnára sütjük.\n3. Tejföllel és reszelt sajttal tálaljuk."
   },
@@ -1165,60 +1162,19 @@
     "title": "Zöldséges burgonyaleves csipetkével",
     "sourceSite": "nosalty.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Leves", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🥣",
-    "keywords": [
-      "burgonyaleves",
-      "krumplileves",
-      "leves",
-      "burgonya",
-      "krumpli",
-      "sárgarépa",
-      "tejföl"
-    ],
+    "keywords": ["burgonyaleves", "krumplileves", "leves", "burgonya", "krumpli", "sárgarépa", "tejföl"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 10,
-        "unit": "g"
-      }
+      { "name": "Burgonya", "qty": 0.7, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.2, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Tejföl", "qty": 200, "unit": "g" },
+      { "name": "Liszt", "qty": 0.15, "unit": "kg" },
+      { "name": "Tojás", "qty": 1, "unit": "db" },
+      { "name": "Fűszerpaprika", "qty": 10, "unit": "g" }
     ],
     "steps": "1. A kockázott hagymát és sárgarépát megdinszteljük, megszórjuk fűszerpaprikával.\n2. Hozzáadjuk a burgonyát, felöntjük vízzel és puhára főzzük.\n3. Belefőzzük a csipetkét, végül tejföllel behabarjuk."
   },
@@ -1227,49 +1183,17 @@
     "title": "Brassói aprópecsenye sertéscombból",
     "sourceSite": "nosalty.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "45 perc",
     "servings": 4,
     "icon": "🍖",
-    "keywords": [
-      "brassói",
-      "aprópecsenye",
-      "sertés",
-      "sertéscomb",
-      "burgonya",
-      "krumpli",
-      "fokhagyma"
-    ],
+    "keywords": ["brassói", "aprópecsenye", "sertés", "sertéscomb", "burgonya", "krumpli", "fokhagyma"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 1,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.15,
-        "unit": "l"
-      }
+      { "name": "Sertéscomb", "qty": 0.7, "unit": "kg" },
+      { "name": "Burgonya", "qty": 1, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.15, "unit": "l" }
     ],
     "steps": "1. A felkockázott burgonyát olajban ropogósra sütjük.\n2. A hagymán és fokhagymán lepirítjuk a kockázott sertéscombot, sózzuk, borsozzuk, puhára pároljuk.\n3. Tálalás előtt összeforgatjuk a sült burgonyával."
   },
@@ -1278,47 +1202,17 @@
     "title": "Tejfölös-fokhagymás karaj tepsiben",
     "sourceSite": "nosalty.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "55 perc",
     "servings": 4,
     "icon": "🥩",
-    "keywords": [
-      "sertés",
-      "sertéscomb",
-      "tejföl",
-      "fokhagyma",
-      "sajt"
-    ],
+    "keywords": ["sertés", "sertéscomb", "tejföl", "fokhagyma", "sajt"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 350,
-        "unit": "g"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.05,
-        "unit": "l"
-      }
+      { "name": "Sertéscomb", "qty": 0.8, "unit": "kg" },
+      { "name": "Tejföl", "qty": 350, "unit": "g" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.05, "unit": "l" }
     ],
     "steps": "1. A szeletelt húst elősütjük, majd tepsibe tesszük.\n2. Megkenjük zúzott fokhagymás tejföllel és megszórjuk sajttal.\n3. 180 °C-on 35 percig sütjük."
   },
@@ -1327,50 +1221,17 @@
     "title": "Krumplis tészta pirított hagymával",
     "sourceSite": "nosalty.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "krumplis tészta",
-      "tészta",
-      "burgonya",
-      "krumpli",
-      "hagyma",
-      "fűszerpaprika",
-      "gyors"
-    ],
+    "keywords": ["krumplis tészta", "tészta", "burgonya", "krumpli", "hagyma", "fűszerpaprika", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.08,
-        "unit": "l"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Burgonya", "qty": 0.8, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.25, "unit": "kg" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" },
+      { "name": "Étolaj", "qty": 0.08, "unit": "l" }
     ],
     "steps": "1. A kockázott burgonyát sós vízben megfőzzük, a tésztát kifőzzük.\n2. A hagymát olajon megpirítjuk, megszórjuk fűszerpaprikával, beleforgatjuk a tört burgonyát és a tésztát."
   },
@@ -1379,54 +1240,18 @@
     "title": "Húsgombócleves sárgarépával",
     "sourceSite": "nosalty.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves"
-    ],
+    "tags": ["Online", "Magyaros", "Leves"],
     "time": "45 perc",
     "servings": 4,
     "icon": "🥣",
-    "keywords": [
-      "húsgombóc",
-      "leves",
-      "darált hús",
-      "sárgarépa",
-      "fehérrépa",
-      "rizs",
-      "tojás"
-    ],
+    "keywords": ["húsgombóc", "leves", "darált hús", "sárgarépa", "fehérrépa", "rizs", "tojás"],
     "ingredients": [
-      {
-        "name": "Darált hús",
-        "qty": 0.4,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.1,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Fehérrépa",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      }
+      { "name": "Darált hús", "qty": 0.4, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.1, "unit": "kg" },
+      { "name": "Tojás", "qty": 1, "unit": "db" },
+      { "name": "Sárgarépa", "qty": 0.3, "unit": "kg" },
+      { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }
     ],
     "steps": "1. A darált húst összegyúrjuk a rizzsel, tojással, sóval, majd gombócokat formázunk.\n2. A zöldségeket feltesszük főni, majd a forrásban lévő levesbe tesszük a gombócokat és 25 perc alatt készre főzzük."
   },
@@ -1435,53 +1260,18 @@
     "title": "Paradicsomos húsgombóc főtt krumplival",
     "sourceSite": "nosalty.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "50 perc",
     "servings": 4,
     "icon": "🍅",
-    "keywords": [
-      "paradicsomos húsgombóc",
-      "darált hús",
-      "paradicsom",
-      "rizs",
-      "burgonya",
-      "krumpli"
-    ],
+    "keywords": ["paradicsomos húsgombóc", "darált hús", "paradicsom", "rizs", "burgonya", "krumpli"],
     "ingredients": [
-      {
-        "name": "Darált hús",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 6,
-        "unit": "db"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.05,
-        "unit": "kg"
-      }
+      { "name": "Darált hús", "qty": 0.6, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.15, "unit": "kg" },
+      { "name": "Tojás", "qty": 1, "unit": "db" },
+      { "name": "Paradicsom", "qty": 6, "unit": "db" },
+      { "name": "Burgonya", "qty": 0.8, "unit": "kg" },
+      { "name": "Liszt", "qty": 0.05, "unit": "kg" }
     ],
     "steps": "1. A darált húsból, rizsből és tojásból gombócokat gyúrunk.\n2. Paradicsomos mártást főzünk, beletesszük a gombócokat és 30 percig főzzük.\n3. Sós vízben főtt burgonyával tálaljuk."
   },
@@ -1490,53 +1280,18 @@
     "title": "Sajtos-tejfölös lángos otthon",
     "sourceSite": "nosalty.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🫓",
-    "keywords": [
-      "lángos",
-      "liszt",
-      "tej",
-      "tejföl",
-      "sajt",
-      "fokhagyma"
-    ],
+    "keywords": ["lángos", "liszt", "tej", "tejföl", "sajt", "fokhagyma"],
     "ingredients": [
-      {
-        "name": "Liszt",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Tej",
-        "qty": 0.25,
-        "unit": "l"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.4,
-        "unit": "l"
-      }
+      { "name": "Liszt", "qty": 0.5, "unit": "kg" },
+      { "name": "Tej", "qty": 0.25, "unit": "l" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 1, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.4, "unit": "l" }
     ],
     "steps": "1. A lisztből, langyos tejből és élesztőből lágy tésztát dagasztunk.\n2. Kelesztés után lepényeket formázunk, bő forró olajban kisütjük.\n3. Fokhagymával, tejföllel és sajttal tálaljuk."
   },
@@ -1545,55 +1300,18 @@
     "title": "Csirkés-zöldséges rizottó",
     "sourceSite": "nosalty.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍚",
-    "keywords": [
-      "rizottó",
-      "csirke",
-      "csirkemell",
-      "rizs",
-      "sárgarépa",
-      "sajt",
-      "vaj",
-      "gyors"
-    ],
+    "keywords": ["rizottó", "csirke", "csirkemell", "rizs", "sárgarépa", "sajt", "vaj", "gyors"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.35,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 50,
-        "unit": "g"
-      }
+      { "name": "Csirkemell", "qty": 0.5, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.35, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.2, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" },
+      { "name": "Vaj", "qty": 50, "unit": "g" }
     ],
     "steps": "1. Vajon megpároljuk a hagymát, a csirkemellet és a reszelt sárgarépát.\n2. Hozzáadjuk a rizst, apránként felöntjük alaplével, végül reszelt sajttal krémesítjük."
   },
@@ -1602,54 +1320,18 @@
     "title": "Frankfurti leves virslivel és kelkáposztával",
     "sourceSite": "nosalty.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Leves", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🥣",
-    "keywords": [
-      "frankfurti leves",
-      "leves",
-      "kolbász",
-      "burgonya",
-      "tejföl",
-      "gyors"
-    ],
+    "keywords": ["frankfurti leves", "leves", "kolbász", "burgonya", "tejföl", "gyors"],
     "ingredients": [
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.4,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 10,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.04,
-        "unit": "kg"
-      }
+      { "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" },
+      { "name": "Burgonya", "qty": 0.4, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Tejföl", "qty": 200, "unit": "g" },
+      { "name": "Fűszerpaprika", "qty": 10, "unit": "g" },
+      { "name": "Liszt", "qty": 0.04, "unit": "kg" }
     ],
     "steps": "1. A hagymán megpirítjuk a karikázott kolbászt, megszórjuk fűszerpaprikával.\n2. Hozzáadjuk a kockázott burgonyát, felöntjük vízzel, puhára főzzük, majd tejföllel behabarjuk."
   },
@@ -1658,39 +1340,15 @@
     "title": "Tojásos nokedli fejes salátával",
     "sourceSite": "nosalty.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🥚",
-    "keywords": [
-      "tojásos nokedli",
-      "nokedli",
-      "galuska",
-      "tojás",
-      "liszt",
-      "gyors"
-    ],
+    "keywords": ["tojásos nokedli", "nokedli", "galuska", "tojás", "liszt", "gyors"],
     "ingredients": [
-      {
-        "name": "Liszt",
-        "qty": 0.45,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 6,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      }
+      { "name": "Liszt", "qty": 0.45, "unit": "kg" },
+      { "name": "Tojás", "qty": 6, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" }
     ],
     "steps": "1. A lisztből, 2 tojásból és vízből nokedlitésztát keverünk, és sós vízbe szaggatjuk.\n2. A leszűrt nokedlit olajra szedjük, ráöntjük a 4 felvert tojást és lágyra sütjük."
   },
@@ -1699,38 +1357,15 @@
     "title": "Káposztás tészta borsosan",
     "sourceSite": "nosalty.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "káposztás tészta",
-      "tészta",
-      "káposzta",
-      "savanyú káposzta",
-      "gyors"
-    ],
+    "keywords": ["káposztás tészta", "tészta", "káposzta", "savanyú káposzta", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Savanyú káposzta",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.08,
-        "unit": "l"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Savanyú káposzta", "qty": 0.6, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.08, "unit": "l" }
     ],
     "steps": "1. A kinyomkodott káposztát olajon aranybarnára pirítjuk.\n2. Összeforgatjuk a kifőtt kockatésztával és frissen őrölt fekete borssal."
   },
@@ -1739,47 +1374,17 @@
     "title": "Fűszeres sült csirkecomb tepsis burgonyával",
     "sourceSite": "nosalty.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel"
-    ],
+    "tags": ["Online", "Főétel"],
     "time": "65 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirke",
-      "csirkemell",
-      "burgonya",
-      "krumpli",
-      "fokhagyma",
-      "fűszerpaprika"
-    ],
+    "keywords": ["csirke", "csirkemell", "burgonya", "krumpli", "fokhagyma", "fűszerpaprika"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 1,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.08,
-        "unit": "l"
-      }
+      { "name": "Csirkemell", "qty": 0.8, "unit": "kg" },
+      { "name": "Burgonya", "qty": 1, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" },
+      { "name": "Étolaj", "qty": 0.08, "unit": "l" }
     ],
     "steps": "1. A húst és a cikkekre vágott burgonyát bekenjük fokhagymás, fűszerpaprikás olajjal.\n2. Tepsiben 190 °C-on 50 perc alatt ropogósra sütjük."
   },
@@ -1788,48 +1393,17 @@
     "title": "Sajtos-tejfölös pogácsa",
     "sourceSite": "nosalty.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Gyors"],
     "time": "45 perc",
     "servings": 4,
     "icon": "🥐",
-    "keywords": [
-      "pogácsa",
-      "sajt",
-      "tejföl",
-      "liszt",
-      "vaj",
-      "tojás"
-    ],
+    "keywords": ["pogácsa", "sajt", "tejföl", "liszt", "vaj", "tojás"],
     "ingredients": [
-      {
-        "name": "Liszt",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 150,
-        "unit": "g"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      }
+      { "name": "Liszt", "qty": 0.5, "unit": "kg" },
+      { "name": "Vaj", "qty": 150, "unit": "g" },
+      { "name": "Tejföl", "qty": 200, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" },
+      { "name": "Tojás", "qty": 2, "unit": "db" }
     ],
     "steps": "1. A lisztet elmorzsoljuk a vajjal, hozzáadjuk a tejfölt, 1 tojást és a sajt felét.\n2. Kiszaggatjuk, lekenjük tojással, megszórjuk sajttal, és 200 °C-on 20 percig sütjük."
   },
@@ -1838,58 +1412,19 @@
     "title": "Magyaros tarhonyás hús",
     "sourceSite": "nosalty.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "55 perc",
     "servings": 4,
     "icon": "🥘",
-    "keywords": [
-      "tarhonyás hús",
-      "tészta",
-      "sertés",
-      "sertéscomb",
-      "hagyma",
-      "fűszerpaprika"
-    ],
+    "keywords": ["tarhonyás hús", "tészta", "sertés", "sertéscomb", "hagyma", "fűszerpaprika"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Tészta",
-        "qty": 400,
-        "unit": "g"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.08,
-        "unit": "l"
-      }
+      { "name": "Sertéscomb", "qty": 0.6, "unit": "kg" },
+      { "name": "Tészta", "qty": 400, "unit": "g" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "TV paprika", "qty": 1, "unit": "db" },
+      { "name": "Paradicsom", "qty": 1, "unit": "db" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" },
+      { "name": "Étolaj", "qty": 0.08, "unit": "l" }
     ],
     "steps": "1. Pörköltalapon megpirítjuk a kockázott sertéscombot.\n2. Külön megpirítjuk a tarhonyát, hozzáadjuk a húshoz, felöntjük vízzel és puhára pároljuk."
   },
@@ -1898,55 +1433,18 @@
     "title": "Tejszínes-fokhagymás spagetti csirkével",
     "sourceSite": "nosalty.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "spagetti",
-      "tészta",
-      "csirke",
-      "csirkemell",
-      "sajt",
-      "tejföl",
-      "fokhagyma",
-      "gyors"
-    ],
+    "keywords": ["spagetti", "tészta", "csirke", "csirkemell", "sajt", "tejföl", "fokhagyma", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Csirkemell",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.05,
-        "unit": "l"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Csirkemell", "qty": 0.5, "unit": "kg" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.05, "unit": "l" }
     ],
     "steps": "1. A csíkozott csirkemellet fokhagymával lepirítjuk, felöntjük tejföllel és sajttal.\n2. Összeforgatjuk a kifőtt spagettivel."
   },
@@ -1955,53 +1453,18 @@
     "title": "Magyaros lecsós szelet sertéscombból",
     "sourceSite": "nosalty.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "50 perc",
     "servings": 4,
     "icon": "🫑",
-    "keywords": [
-      "lecsós szelet",
-      "sertés",
-      "sertéscomb",
-      "paprika",
-      "paradicsom",
-      "burgonya"
-    ],
+    "keywords": ["lecsós szelet", "sertés", "sertéscomb", "paprika", "paradicsom", "burgonya"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 4,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 3,
-        "unit": "db"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      }
+      { "name": "Sertéscomb", "qty": 0.7, "unit": "kg" },
+      { "name": "TV paprika", "qty": 4, "unit": "db" },
+      { "name": "Paradicsom", "qty": 3, "unit": "db" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "Burgonya", "qty": 0.8, "unit": "kg" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }
     ],
     "steps": "1. A hússzeleteket elősütjük, majd a hagymás, paprikás, paradicsomos alapon puhára pároljuk.\n2. Főtt vagy sült burgonyával kínáljuk."
   },
@@ -2010,69 +1473,21 @@
     "title": "Hagyományos bográcsos marhagulyás",
     "sourceSite": "mindmegette.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves"
-    ],
+    "tags": ["Online", "Magyaros", "Leves"],
     "time": "90 perc",
     "servings": 4,
     "icon": "🍲",
-    "keywords": [
-      "gulyás",
-      "gulyásleves",
-      "marha",
-      "marhalábszár",
-      "leves",
-      "burgonya",
-      "krumpli"
-    ],
+    "keywords": ["gulyás", "gulyásleves", "marha", "marhalábszár", "leves", "burgonya", "krumpli"],
     "ingredients": [
-      {
-        "name": "Marhalábszár",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Fehérrépa",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 25,
-        "unit": "g"
-      }
+      { "name": "Marhalábszár", "qty": 0.7, "unit": "kg" },
+      { "name": "Burgonya", "qty": 0.8, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.3, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.3, "unit": "kg" },
+      { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" },
+      { "name": "TV paprika", "qty": 2, "unit": "db" },
+      { "name": "Paradicsom", "qty": 2, "unit": "db" },
+      { "name": "Fokhagyma", "qty": 1, "unit": "db" },
+      { "name": "Fűszerpaprika", "qty": 25, "unit": "g" }
     ],
     "steps": "1. A hagymát megdinszteljük, megszórjuk fűszerpaprikával, majd fehéredésig pirítjuk rajta a kockázott marhalábszárat.\n2. Felöntjük vízzel, fűszerezzük köménnyel és fokhagymával.\n3. Amikor a hús félpuha, beletesszük a zöldségeket és a kockázott burgonyát."
   },
@@ -2081,58 +1496,19 @@
     "title": "Gyors paprikás krumpli házikolbásszal",
     "sourceSite": "mindmegette.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🥔",
-    "keywords": [
-      "paprikás krumpli",
-      "krumpli",
-      "burgonya",
-      "kolbász",
-      "gyors"
-    ],
+    "keywords": ["paprikás krumpli", "krumpli", "burgonya", "kolbász", "gyors"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 1.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.3,
-        "unit": "kg"
-      }
+      { "name": "Burgonya", "qty": 1.2, "unit": "kg" },
+      { "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "TV paprika", "qty": 1, "unit": "db" },
+      { "name": "Paradicsom", "qty": 1, "unit": "db" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" },
+      { "name": "Kenyér", "qty": 0.3, "unit": "kg" }
     ],
     "steps": "1. A hagymát megdinszteljük, rádobjuk a karikázott kolbászt és a fűszerpaprikát.\n2. Hozzáadjuk a hasábokra vágott burgonyát, paprikát, paradicsomot és felöntjük vízzel.\n3. 20 perc alatt készre főzzük, friss kenyérrel tálaljuk."
   },
@@ -2141,58 +1517,19 @@
     "title": "Sertéspörkölt főtt burgonyával",
     "sourceSite": "mindmegette.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "70 perc",
     "servings": 4,
     "icon": "🥩",
-    "keywords": [
-      "pörkölt",
-      "sertéspörkölt",
-      "sertés",
-      "sertéscomb",
-      "burgonya",
-      "krumpli"
-    ],
+    "keywords": ["pörkölt", "sertéspörkölt", "sertés", "sertéscomb", "burgonya", "krumpli"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 20,
-        "unit": "g"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.08,
-        "unit": "l"
-      }
+      { "name": "Sertéscomb", "qty": 0.8, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.25, "unit": "kg" },
+      { "name": "TV paprika", "qty": 2, "unit": "db" },
+      { "name": "Paradicsom", "qty": 1, "unit": "db" },
+      { "name": "Fűszerpaprika", "qty": 20, "unit": "g" },
+      { "name": "Burgonya", "qty": 0.8, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.08, "unit": "l" }
     ],
     "steps": "1. Az apróra vágott vöröshagymát megpirítjuk, lehúzzuk a tűzről, elkeverjük benne a fűszerpaprikát.\n2. Rátesszük a kockára vágott sertéscombot, a paprikát és paradicsomot, majd kevés vízzel puhára pároljuk.\n3. Sós vízben főtt burgonyával tálaljuk."
   },
@@ -2201,59 +1538,19 @@
     "title": "Tejfölös zöldségleves galuskával",
     "sourceSite": "mindmegette.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Leves", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🥕",
-    "keywords": [
-      "zöldségleves",
-      "leves",
-      "sárgarépa",
-      "fehérrépa",
-      "tejföl",
-      "gyors"
-    ],
+    "keywords": ["zöldségleves", "leves", "sárgarépa", "fehérrépa", "tejföl", "gyors"],
     "ingredients": [
-      {
-        "name": "Sárgarépa",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Fehérrépa",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Vaj",
-        "qty": 30,
-        "unit": "g"
-      }
+      { "name": "Sárgarépa", "qty": 0.3, "unit": "kg" },
+      { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Tejföl", "qty": 200, "unit": "g" },
+      { "name": "Liszt", "qty": 0.15, "unit": "kg" },
+      { "name": "Tojás", "qty": 1, "unit": "db" },
+      { "name": "Vaj", "qty": 30, "unit": "g" }
     ],
     "steps": "1. A felkarikázott sárgarépát, fehérrépát és hagymát vajon átforgatjuk.\n2. Felöntjük vízzel, sózzuk, és puhára főzzük a zöldségeket.\n3. Apró galuskát szaggatunk bele, majd tejföllel dúsítjuk."
   },
@@ -2262,52 +1559,18 @@
     "title": "Rántott csirkemell petrezselymes krumplival",
     "sourceSite": "mindmegette.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel"
-    ],
+    "tags": ["Online", "Főétel"],
     "time": "40 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "rántott hús",
-      "rántott csirkemell",
-      "csirke",
-      "csirkemell",
-      "burgonya",
-      "krumpli"
-    ],
+    "keywords": ["rántott hús", "rántott csirkemell", "csirke", "csirkemell", "burgonya", "krumpli"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 3,
-        "unit": "db"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 1,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 50,
-        "unit": "g"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.5,
-        "unit": "l"
-      }
+      { "name": "Csirkemell", "qty": 0.8, "unit": "kg" },
+      { "name": "Liszt", "qty": 0.2, "unit": "kg" },
+      { "name": "Tojás", "qty": 3, "unit": "db" },
+      { "name": "Burgonya", "qty": 1, "unit": "kg" },
+      { "name": "Vaj", "qty": 50, "unit": "g" },
+      { "name": "Étolaj", "qty": 0.5, "unit": "l" }
     ],
     "steps": "1. A csirkemellszeleteket besózzuk, lisztbe, felvert tojásba, majd zsemlemorzsába forgatjuk.\n2. Bő, forró olajban aranybarnára sütjük.\n3. Főtt, vajjal forgatott burgonyával kínáljuk."
   },
@@ -2316,58 +1579,19 @@
     "title": "Vadas marhaszelet zsemlegombóccal",
     "sourceSite": "mindmegette.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "90 perc",
     "servings": 4,
     "icon": "🥩",
-    "keywords": [
-      "vadas",
-      "marha",
-      "marhalábszár",
-      "sárgarépa",
-      "fehérrépa",
-      "tejföl"
-    ],
+    "keywords": ["vadas", "marha", "marhalábszár", "sárgarépa", "fehérrépa", "tejföl"],
     "ingredients": [
-      {
-        "name": "Marhalábszár",
-        "qty": 0.75,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.35,
-        "unit": "kg"
-      },
-      {
-        "name": "Fehérrépa",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      }
+      { "name": "Marhalábszár", "qty": 0.75, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.35, "unit": "kg" },
+      { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Kenyér", "qty": 0.25, "unit": "kg" },
+      { "name": "Tojás", "qty": 2, "unit": "db" }
     ],
     "steps": "1. A marhahúst a zöldségekkel együtt puhára pároljuk.\n2. A zöldségeket leturmixoljuk, tejföllel és mustárral ízesítjük.\n3. Kockázott kenyérből és tojásból főtt gombóccal tálaljuk."
   },
@@ -2376,54 +1600,18 @@
     "title": "Bolognai spagetti darált húsból",
     "sourceSite": "mindmegette.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "bolognai",
-      "spagetti",
-      "tészta",
-      "darált hús",
-      "paradicsom",
-      "sajt",
-      "gyors"
-    ],
+    "keywords": ["bolognai", "spagetti", "tészta", "darált hús", "paradicsom", "sajt", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Darált hús",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 5,
-        "unit": "db"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.15,
-        "unit": "kg"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Darált hús", "qty": 0.5, "unit": "kg" },
+      { "name": "Paradicsom", "qty": 5, "unit": "db" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }
     ],
     "steps": "1. Hagymán és fokhagymán lepirítjuk a darált húst, hozzáadjuk a darabolt paradicsomot és összefőzzük.\n2. A kifőtt spagettire szedjük, és reszelt sajttal megszórjuk."
   },
@@ -2432,54 +1620,18 @@
     "title": "Magyaros húsleves gazdagon",
     "sourceSite": "mindmegette.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves"
-    ],
+    "tags": ["Online", "Magyaros", "Leves"],
     "time": "120 perc",
     "servings": 4,
     "icon": "🍲",
-    "keywords": [
-      "húsleves",
-      "leves",
-      "csirke",
-      "csirkemell",
-      "sárgarépa",
-      "fehérrépa",
-      "tészta"
-    ],
+    "keywords": ["húsleves", "leves", "csirke", "csirkemell", "sárgarépa", "fehérrépa", "tészta"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.4,
-        "unit": "kg"
-      },
-      {
-        "name": "Fehérrépa",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Tészta",
-        "qty": 200,
-        "unit": "g"
-      }
+      { "name": "Csirkemell", "qty": 0.7, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.4, "unit": "kg" },
+      { "name": "Fehérrépa", "qty": 0.25, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Burgonya", "qty": 0.3, "unit": "kg" },
+      { "name": "Tészta", "qty": 200, "unit": "g" }
     ],
     "steps": "1. A húst hideg vízben feltesszük főni, lehabozzuk.\n2. Hozzáadjuk a tisztított zöldségeket és gyöngyözve puhára főzzük.\n3. Kifőtt cérnametélttel tálaljuk."
   },
@@ -2488,52 +1640,18 @@
     "title": "Rakott karfiol vagy kelkáposzta darált hússal",
     "sourceSite": "mindmegette.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "60 perc",
     "servings": 4,
     "icon": "🥘",
-    "keywords": [
-      "rakott",
-      "darált hús",
-      "rizs",
-      "tejföl",
-      "sajt"
-    ],
+    "keywords": ["rakott", "darált hús", "rizs", "tejföl", "sajt"],
     "ingredients": [
-      {
-        "name": "Darált hús",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Savanyú káposzta",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 350,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      }
+      { "name": "Darált hús", "qty": 0.6, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.25, "unit": "kg" },
+      { "name": "Savanyú káposzta", "qty": 0.8, "unit": "kg" },
+      { "name": "Tejföl", "qty": 350, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }
     ],
     "steps": "1. Pörköltös darált húst és előfőzött rizst készítünk.\n2. Rétegezzük a káposztával, tejföllel és sajttal meglocsolva 180 °C-on 35 percig sütjük."
   },
@@ -2542,59 +1660,19 @@
     "title": "Fasírtgolyók krumplipürével",
     "sourceSite": "mindmegette.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "45 perc",
     "servings": 4,
     "icon": "🧆",
-    "keywords": [
-      "fasírt",
-      "darált hús",
-      "burgonya",
-      "krumpli",
-      "tojás",
-      "tej",
-      "vaj"
-    ],
+    "keywords": ["fasírt", "darált hús", "burgonya", "krumpli", "tojás", "tej", "vaj"],
     "ingredients": [
-      {
-        "name": "Darált hús",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 1,
-        "unit": "kg"
-      },
-      {
-        "name": "Tej",
-        "qty": 0.2,
-        "unit": "l"
-      },
-      {
-        "name": "Vaj",
-        "qty": 50,
-        "unit": "g"
-      }
+      { "name": "Darált hús", "qty": 0.6, "unit": "kg" },
+      { "name": "Tojás", "qty": 2, "unit": "db" },
+      { "name": "Kenyér", "qty": 0.15, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Burgonya", "qty": 1, "unit": "kg" },
+      { "name": "Tej", "qty": 0.2, "unit": "l" },
+      { "name": "Vaj", "qty": 50, "unit": "g" }
     ],
     "steps": "1. A darált húst áztatott kenyérrel, tojással, fokhagymával és fűszerpaprikával összegyúrjuk, kisütjük.\n2. A főtt burgonyát vajjal és meleg tejjel habosra törjük."
   },
@@ -2603,36 +1681,15 @@
     "title": "Tejberizs fahéjas szórással",
     "sourceSite": "mindmegette.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Gyors"
-    ],
+    "tags": ["Online", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍚",
-    "keywords": [
-      "tejberizs",
-      "rizs",
-      "tej",
-      "vaj",
-      "gyors"
-    ],
+    "keywords": ["tejberizs", "rizs", "tej", "vaj", "gyors"],
     "ingredients": [
-      {
-        "name": "Rizs",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Tej",
-        "qty": 1,
-        "unit": "l"
-      },
-      {
-        "name": "Vaj",
-        "qty": 30,
-        "unit": "g"
-      }
+      { "name": "Rizs", "qty": 0.3, "unit": "kg" },
+      { "name": "Tej", "qty": 1, "unit": "l" },
+      { "name": "Vaj", "qty": 30, "unit": "g" }
     ],
     "steps": "1. A rizst a tejben lassú tűzön, folyamatos keverés mellett puhára főzzük.\n2. A végén belekeverjük a vajat és fahéjjal tálaljuk."
   },
@@ -2641,54 +1698,18 @@
     "title": "Rántott sajt tartármártással és rizzsel",
     "sourceSite": "mindmegette.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🧀",
-    "keywords": [
-      "rántott sajt",
-      "sajt",
-      "trappista",
-      "rizs",
-      "tejföl",
-      "tojás",
-      "gyors"
-    ],
+    "keywords": ["rántott sajt", "sajt", "trappista", "rizs", "tejföl", "tojás", "gyors"],
     "ingredients": [
-      {
-        "name": "Trappista sajt",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 3,
-        "unit": "db"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.35,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.4,
-        "unit": "l"
-      }
+      { "name": "Trappista sajt", "qty": 0.5, "unit": "kg" },
+      { "name": "Liszt", "qty": 0.15, "unit": "kg" },
+      { "name": "Tojás", "qty": 3, "unit": "db" },
+      { "name": "Rizs", "qty": 0.35, "unit": "kg" },
+      { "name": "Tejföl", "qty": 200, "unit": "g" },
+      { "name": "Étolaj", "qty": 0.4, "unit": "l" }
     ],
     "steps": "1. A vastag sajtszeleteket duplán bepanírozzuk és forró olajban gyorsan kisütjük.\n2. Párolt rizzsel és tejfölös tartárral kínáljuk."
   },
@@ -2697,49 +1718,17 @@
     "title": "Paradicsomleves betűtésztával",
     "sourceSite": "mindmegette.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Leves", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍅",
-    "keywords": [
-      "paradicsomleves",
-      "leves",
-      "paradicsom",
-      "tészta",
-      "liszt",
-      "gyors"
-    ],
+    "keywords": ["paradicsomleves", "leves", "paradicsom", "tészta", "liszt", "gyors"],
     "ingredients": [
-      {
-        "name": "Paradicsom",
-        "qty": 6,
-        "unit": "db"
-      },
-      {
-        "name": "Tészta",
-        "qty": 150,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.04,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.03,
-        "unit": "l"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.1,
-        "unit": "kg"
-      }
+      { "name": "Paradicsom", "qty": 6, "unit": "db" },
+      { "name": "Tészta", "qty": 150, "unit": "g" },
+      { "name": "Liszt", "qty": 0.04, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.03, "unit": "l" },
+      { "name": "Vöröshagyma", "qty": 0.1, "unit": "kg" }
     ],
     "steps": "1. Világos rántást készítünk, felöntjük paradicsomlével és vízzel.\n2. Belefőzzük a hagymát és a tésztát, majd ízlés szerint édesítjük."
   },
@@ -2748,53 +1737,18 @@
     "title": "Töltött paprika paradicsommártásban",
     "sourceSite": "mindmegette.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "60 perc",
     "servings": 4,
     "icon": "🫑",
-    "keywords": [
-      "töltött paprika",
-      "paprika",
-      "darált hús",
-      "rizs",
-      "paradicsom",
-      "burgonya"
-    ],
+    "keywords": ["töltött paprika", "paprika", "darált hús", "rizs", "paradicsom", "burgonya"],
     "ingredients": [
-      {
-        "name": "TV paprika",
-        "qty": 8,
-        "unit": "db"
-      },
-      {
-        "name": "Darált hús",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 6,
-        "unit": "db"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.6,
-        "unit": "kg"
-      }
+      { "name": "TV paprika", "qty": 8, "unit": "db" },
+      { "name": "Darált hús", "qty": 0.6, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.15, "unit": "kg" },
+      { "name": "Tojás", "qty": 1, "unit": "db" },
+      { "name": "Paradicsom", "qty": 6, "unit": "db" },
+      { "name": "Burgonya", "qty": 0.6, "unit": "kg" }
     ],
     "steps": "1. A kicsumázott paprikákat megtöltjük a fűszeres, rizses darált hússal.\n2. Paradicsomos mártásban puhára főzzük, főtt burgonyával tálaljuk."
   },
@@ -2803,49 +1757,17 @@
     "title": "Krumplifőzelék sült kolbásszal",
     "sourceSite": "mindmegette.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🥔",
-    "keywords": [
-      "krumplifőzelék",
-      "burgonya",
-      "krumpli",
-      "kolbász",
-      "tejföl",
-      "gyors"
-    ],
+    "keywords": ["krumplifőzelék", "burgonya", "krumpli", "kolbász", "tejföl", "gyors"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 1,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.05,
-        "unit": "kg"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 10,
-        "unit": "g"
-      }
+      { "name": "Burgonya", "qty": 1, "unit": "kg" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Liszt", "qty": 0.05, "unit": "kg" },
+      { "name": "Füstölt kolbász", "qty": 0.3, "unit": "kg" },
+      { "name": "Fűszerpaprika", "qty": 10, "unit": "g" }
     ],
     "steps": "1. A karikázott burgonyát babérlevéllel puhára főzzük.\n2. Tejfölös, fűszerpaprikás habarással besűrítjük, és sült kolbásszal tálaljuk."
   },
@@ -2854,41 +1776,16 @@
     "title": "Sajtos-tejfölös csirkecomb tepsiben",
     "sourceSite": "mindmegette.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel"
-    ],
+    "tags": ["Online", "Főétel"],
     "time": "55 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirke",
-      "csirkemell",
-      "tejföl",
-      "sajt",
-      "burgonya"
-    ],
+    "keywords": ["csirke", "csirkemell", "tejföl", "sajt", "burgonya"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 300,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.8,
-        "unit": "kg"
-      }
+      { "name": "Csirkemell", "qty": 0.8, "unit": "kg" },
+      { "name": "Tejföl", "qty": 300, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" },
+      { "name": "Burgonya", "qty": 0.8, "unit": "kg" }
     ],
     "steps": "1. A fűszerezett húst és a karikázott burgonyát tepsibe tesszük.\n2. Megkenjük tejföllel, megszórjuk sajttal, és 185 °C-on 45 percig sütjük."
   },
@@ -2897,48 +1794,17 @@
     "title": "Milánói makaróni",
     "sourceSite": "mindmegette.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "milánói",
-      "tészta",
-      "paradicsom",
-      "sajt",
-      "kolbász",
-      "gyors"
-    ],
+    "keywords": ["milánói", "tészta", "paradicsom", "sajt", "kolbász", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 5,
-        "unit": "db"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Paradicsom", "qty": 5, "unit": "db" },
+      { "name": "Füstölt kolbász", "qty": 0.2, "unit": "kg" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }
     ],
     "steps": "1. Hagymán megpirítjuk a csíkozott kolbászt, felöntjük paradicsomszósszal.\n2. Összeforgatjuk a kifőtt makarónival és reszelt sajttal."
   },
@@ -2947,36 +1813,15 @@
     "title": "Grízes tészta baracklekvárral",
     "sourceSite": "mindmegette.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "grízes tészta",
-      "tészta",
-      "liszt",
-      "gyors"
-    ],
+    "keywords": ["grízes tészta", "tészta", "liszt", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Liszt", "qty": 0.2, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" }
     ],
     "steps": "1. A búzadarát olajon világosbarnára pirítjuk, majd vízzel megpároljuk.\n2. Összekeverjük a kifőtt szélesmetélttel."
   },
@@ -2985,53 +1830,18 @@
     "title": "Magyaros gulyásleves sertéscombból",
     "sourceSite": "mindmegette.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves"
-    ],
+    "tags": ["Online", "Magyaros", "Leves"],
     "time": "65 perc",
     "servings": 4,
     "icon": "🍲",
-    "keywords": [
-      "gulyás",
-      "sertés",
-      "sertéscomb",
-      "burgonya",
-      "sárgarépa",
-      "leves"
-    ],
+    "keywords": ["gulyás", "sertés", "sertéscomb", "burgonya", "sárgarépa", "leves"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Fehérrépa",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 20,
-        "unit": "g"
-      }
+      { "name": "Sertéscomb", "qty": 0.6, "unit": "kg" },
+      { "name": "Burgonya", "qty": 0.7, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.25, "unit": "kg" },
+      { "name": "Fehérrépa", "qty": 0.15, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "Fűszerpaprika", "qty": 20, "unit": "g" }
     ],
     "steps": "1. Pörköltalapon megpároljuk a sertéscombot, majd felöntjük vízzel és hozzáadjuk a zöldségeket.\n2. Puhára főzzük a burgonyával együtt."
   },
@@ -3040,43 +1850,16 @@
     "title": "Tejfölös-sajtos rakott burgonya tojás nélkül",
     "sourceSite": "mindmegette.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "50 perc",
     "servings": 4,
     "icon": "🥔",
-    "keywords": [
-      "rakott",
-      "burgonya",
-      "krumpli",
-      "kolbász",
-      "tejföl",
-      "sajt"
-    ],
+    "keywords": ["rakott", "burgonya", "krumpli", "kolbász", "tejföl", "sajt"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 1.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 400,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      }
+      { "name": "Burgonya", "qty": 1.2, "unit": "kg" },
+      { "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" },
+      { "name": "Tejföl", "qty": 400, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }
     ],
     "steps": "1. A főtt, karikázott burgonyát rétegezzük a kolbásszal és tejföllel.\n2. Sajttal megszórva 190 °C-on 25 perc alatt megsütjük."
   },
@@ -3085,53 +1868,18 @@
     "title": "Szaftos rakott krumpli füstölt kolbásszal",
     "sourceSite": "streetkitchen.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "60 perc",
     "servings": 4,
     "icon": "🥘",
-    "keywords": [
-      "rakott krumpli",
-      "krumpli",
-      "burgonya",
-      "kolbász",
-      "tojás",
-      "tejföl"
-    ],
+    "keywords": ["rakott krumpli", "krumpli", "burgonya", "kolbász", "tojás", "tejföl"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 1.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 6,
-        "unit": "db"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 450,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 50,
-        "unit": "g"
-      }
+      { "name": "Burgonya", "qty": 1.2, "unit": "kg" },
+      { "name": "Tojás", "qty": 6, "unit": "db" },
+      { "name": "Füstölt kolbász", "qty": 0.3, "unit": "kg" },
+      { "name": "Tejföl", "qty": 450, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" },
+      { "name": "Vaj", "qty": 50, "unit": "g" }
     ],
     "steps": "1. A burgonyát héjában megfőzzük, megpucoljuk és felkarikázzuk, a tojásokat keményre főzzük.\n2. Kivajazott tepsibe rétegezzük a krumplit, tojást, karikázott kolbászt és tejfölt.\n3. Reszelt trappista sajttal megszórva 190 °C-on 30 percig sütjük."
   },
@@ -3140,43 +1888,16 @@
     "title": "Tejfölös túrós csusza ropogós feltéttel",
     "sourceSite": "streetkitchen.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "túrós csusza",
-      "tészta",
-      "túró",
-      "tejföl",
-      "gyors"
-    ],
+    "keywords": ["túrós csusza", "tészta", "túró", "tejföl", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Túró",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 400,
-        "unit": "g"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.15,
-        "unit": "kg"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Túró", "qty": 500, "unit": "g" },
+      { "name": "Tejföl", "qty": 400, "unit": "g" },
+      { "name": "Füstölt kolbász", "qty": 0.15, "unit": "kg" }
     ],
     "steps": "1. A csuszatésztát sós vízben kifőzzük.\n2. A felkockázott füstölt kolbászt ropogósra pirítjuk.\n3. A forró tésztát összeforgatjuk a túróval és tejföllel, tetejére szórjuk a feltétet."
   },
@@ -3185,49 +1906,17 @@
     "title": "Sajtos-tejfölös tészta serpenyőben",
     "sourceSite": "streetkitchen.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "20 perc",
     "servings": 4,
     "icon": "🧀",
-    "keywords": [
-      "sajtos tészta",
-      "tészta",
-      "sajt",
-      "trappista",
-      "tejföl",
-      "vaj",
-      "gyors"
-    ],
+    "keywords": ["sajtos tészta", "tészta", "sajt", "trappista", "tejföl", "vaj", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Vaj",
-        "qty": 60,
-        "unit": "g"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 1,
-        "unit": "db"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Vaj", "qty": 60, "unit": "g" },
+      { "name": "Fokhagyma", "qty": 1, "unit": "db" }
     ],
     "steps": "1. A tésztát sós vízben kifőzzük.\n2. A vajon megfuttatjuk a fokhagymát, belekeverjük a tejfölt és a sajtot.\n3. Összeforgatjuk a tésztával."
   },
@@ -3236,47 +1925,17 @@
     "title": "Fokhagymás-tejfölös csirkemell rizibizivel",
     "sourceSite": "streetkitchen.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirkemell",
-      "rizs",
-      "tejföl",
-      "fokhagyma",
-      "gyors"
-    ],
+    "keywords": ["csirkemell", "rizs", "tejföl", "fokhagyma", "gyors"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.35,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      }
+      { "name": "Csirkemell", "qty": 0.7, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.35, "unit": "kg" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" }
     ],
     "steps": "1. A rizst kevés olajon lepirítjuk, felöntjük vízzel és megpároljuk.\n2. A kockázott csirkemellet lepirítjuk, hozzáadjuk a fokhagymát és a tejfölt, rizzsel tálaljuk."
   },
@@ -3285,54 +1944,18 @@
     "title": "Krémes burgonyakrémleves pirított kenyérkockákkal",
     "sourceSite": "streetkitchen.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Leves", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🥣",
-    "keywords": [
-      "krémleves",
-      "leves",
-      "burgonya",
-      "sárgarépa",
-      "tejföl",
-      "kenyér",
-      "gyors"
-    ],
+    "keywords": ["krémleves", "leves", "burgonya", "sárgarépa", "tejföl", "kenyér", "gyors"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 150,
-        "unit": "g"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 40,
-        "unit": "g"
-      }
+      { "name": "Burgonya", "qty": 0.6, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.25, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Tejföl", "qty": 150, "unit": "g" },
+      { "name": "Kenyér", "qty": 0.15, "unit": "kg" },
+      { "name": "Vaj", "qty": 40, "unit": "g" }
     ],
     "steps": "1. A felaprított zöldségeket vajon megfuttatjuk, felöntjük vízzel és puhára főzzük.\n2. Leturmixoljuk, belekeverjük a tejfölt, és pirított kenyérkockákkal tálaljuk."
   },
@@ -3341,49 +1964,17 @@
     "title": "Szaftos házi hamburger buciban",
     "sourceSite": "streetkitchen.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍔",
-    "keywords": [
-      "hamburger",
-      "darált hús",
-      "sajt",
-      "paradicsom",
-      "hagyma",
-      "kenyér",
-      "gyors"
-    ],
+    "keywords": ["hamburger", "darált hús", "sajt", "paradicsom", "hagyma", "kenyér", "gyors"],
     "ingredients": [
-      {
-        "name": "Darált hús",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.4,
-        "unit": "kg"
-      }
+      { "name": "Darált hús", "qty": 0.6, "unit": "kg" },
+      { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" },
+      { "name": "Paradicsom", "qty": 2, "unit": "db" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Kenyér", "qty": 0.4, "unit": "kg" }
     ],
     "steps": "1. A darált húsból pogácsákat formázunk, forró serpenyőben megsütjük, sajtot olvasztunk rá.\n2. Pirított buciba rétegezzük paradicsommal és hagymával."
   },
@@ -3392,49 +1983,17 @@
     "title": "Mac and cheese magyar módra",
     "sourceSite": "streetkitchen.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🧀",
-    "keywords": [
-      "sajtos tészta",
-      "tészta",
-      "sajt",
-      "tej",
-      "vaj",
-      "liszt",
-      "gyors"
-    ],
+    "keywords": ["sajtos tészta", "tészta", "sajt", "tej", "vaj", "liszt", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Tej",
-        "qty": 0.4,
-        "unit": "l"
-      },
-      {
-        "name": "Vaj",
-        "qty": 50,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.04,
-        "unit": "kg"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.3, "unit": "kg" },
+      { "name": "Tej", "qty": 0.4, "unit": "l" },
+      { "name": "Vaj", "qty": 50, "unit": "g" },
+      { "name": "Liszt", "qty": 0.04, "unit": "kg" }
     ],
     "steps": "1. Vajból, lisztből és tejből besamelt főzünk, beleolvasztjuk a reszelt sajtot.\n2. Összekeverjük a kifőtt szarvacskatésztával."
   },
@@ -3443,48 +2002,17 @@
     "title": "Sült kolbászos-paprikás shakshuka",
     "sourceSite": "streetkitchen.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Gyors"
-    ],
+    "tags": ["Online", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍳",
-    "keywords": [
-      "shakshuka",
-      "tojás",
-      "paradicsom",
-      "paprika",
-      "kolbász",
-      "kenyér",
-      "gyors"
-    ],
+    "keywords": ["shakshuka", "tojás", "paradicsom", "paprika", "kolbász", "kenyér", "gyors"],
     "ingredients": [
-      {
-        "name": "Tojás",
-        "qty": 6,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 5,
-        "unit": "db"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 3,
-        "unit": "db"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.3,
-        "unit": "kg"
-      }
+      { "name": "Tojás", "qty": 6, "unit": "db" },
+      { "name": "Paradicsom", "qty": 5, "unit": "db" },
+      { "name": "TV paprika", "qty": 3, "unit": "db" },
+      { "name": "Füstölt kolbász", "qty": 0.15, "unit": "kg" },
+      { "name": "Kenyér", "qty": 0.3, "unit": "kg" }
     ],
     "steps": "1. Serpenyőben lepirítjuk a kolbászt, paprikát és paradicsomot.\n2. Mélyedéseket készítünk, beleütjük a tojásokat, fedő alatt készre sütjük."
   },
@@ -3493,48 +2021,17 @@
     "title": "Csirkés quesadilla serpenyőben",
     "sourceSite": "streetkitchen.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "20 perc",
     "servings": 4,
     "icon": "🌮",
-    "keywords": [
-      "csirke",
-      "csirkemell",
-      "sajt",
-      "paprika",
-      "tejföl",
-      "gyors"
-    ],
+    "keywords": ["csirke", "csirkemell", "sajt", "paprika", "tejföl", "gyors"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.25,
-        "unit": "kg"
-      }
+      { "name": "Csirkemell", "qty": 0.5, "unit": "kg" },
+      { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" },
+      { "name": "TV paprika", "qty": 2, "unit": "db" },
+      { "name": "Tejföl", "qty": 200, "unit": "g" },
+      { "name": "Liszt", "qty": 0.25, "unit": "kg" }
     ],
     "steps": "1. A fűszeres csirkemellet és paprikát lepirítjuk.\n2. Tortillába töltjük reszelt sajttal, serpenyőben ropogósra sütjük és tejföllel kínáljuk."
   },
@@ -3543,52 +2040,18 @@
     "title": "Pásztorpite darált marhával és krumplipürével",
     "sourceSite": "streetkitchen.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel"
-    ],
+    "tags": ["Online", "Főétel"],
     "time": "60 perc",
     "servings": 4,
     "icon": "🥧",
-    "keywords": [
-      "pásztorpite",
-      "darált hús",
-      "burgonya",
-      "sárgarépa",
-      "sajt",
-      "vaj"
-    ],
+    "keywords": ["pásztorpite", "darált hús", "burgonya", "sárgarépa", "sajt", "vaj"],
     "ingredients": [
-      {
-        "name": "Darált hús",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 1,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 60,
-        "unit": "g"
-      }
+      { "name": "Darált hús", "qty": 0.6, "unit": "kg" },
+      { "name": "Burgonya", "qty": 1, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.25, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" },
+      { "name": "Vaj", "qty": 60, "unit": "g" }
     ],
     "steps": "1. A darált húst a hagymával és sárgarépával raguvá főzzük.\n2. Tálba simítjuk, befedjük vajas krumplipürével és sajttal, majd 200 °C-on 25 percig sütjük."
   },
@@ -3597,53 +2060,18 @@
     "title": "Magyaros kolbászos bableves",
     "sourceSite": "streetkitchen.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves"
-    ],
+    "tags": ["Online", "Magyaros", "Leves"],
     "time": "55 perc",
     "servings": 4,
     "icon": "🍲",
-    "keywords": [
-      "bableves",
-      "leves",
-      "kolbász",
-      "sárgarépa",
-      "fehérrépa",
-      "tejföl"
-    ],
+    "keywords": ["bableves", "leves", "kolbász", "sárgarépa", "fehérrépa", "tejföl"],
     "ingredients": [
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Fehérrépa",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      }
+      { "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.25, "unit": "kg" },
+      { "name": "Fehérrépa", "qty": 0.15, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Tejföl", "qty": 200, "unit": "g" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }
     ],
     "steps": "1. A hagymát, gyökérzöldségeket és a kolbászt lepirítjuk, megszórjuk fűszerpaprikával.\n2. Felöntjük vízzel, puhára főzzük, végül tejfölös habarással sűrítjük."
   },
@@ -3652,53 +2080,18 @@
     "title": "Ropogós csirkefalatok fokhagymás mártogatóssal",
     "sourceSite": "streetkitchen.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirke",
-      "csirkemell",
-      "tejföl",
-      "fokhagyma",
-      "tojás",
-      "gyors"
-    ],
+    "keywords": ["csirke", "csirkemell", "tejföl", "fokhagyma", "tojás", "gyors"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.3,
-        "unit": "l"
-      }
+      { "name": "Csirkemell", "qty": 0.7, "unit": "kg" },
+      { "name": "Liszt", "qty": 0.15, "unit": "kg" },
+      { "name": "Tojás", "qty": 2, "unit": "db" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.3, "unit": "l" }
     ],
     "steps": "1. A csíkozott csirkemellet bepanírozzuk és ropogósra sütjük.\n2. Zúzott fokhagymával kevert tejfölös mártogatóssal tálaljuk."
   },
@@ -3707,48 +2100,17 @@
     "title": "Sütőben sült zöldséges-sajtos frittata",
     "sourceSite": "streetkitchen.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Gyors"
-    ],
+    "tags": ["Online", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍳",
-    "keywords": [
-      "frittata",
-      "tojás",
-      "paprika",
-      "paradicsom",
-      "sajt",
-      "burgonya",
-      "gyors"
-    ],
+    "keywords": ["frittata", "tojás", "paprika", "paradicsom", "sajt", "burgonya", "gyors"],
     "ingredients": [
-      {
-        "name": "Tojás",
-        "qty": 8,
-        "unit": "db"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.15,
-        "unit": "kg"
-      }
+      { "name": "Tojás", "qty": 8, "unit": "db" },
+      { "name": "Burgonya", "qty": 0.3, "unit": "kg" },
+      { "name": "TV paprika", "qty": 2, "unit": "db" },
+      { "name": "Paradicsom", "qty": 2, "unit": "db" },
+      { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }
     ],
     "steps": "1. A kockázott burgonyát és paprikát serpenyőben megpirítjuk.\n2. Ráöntjük a felvert, sajtos tojást, és sütőben 180 °C-on 15 percig sütjük."
   },
@@ -3757,48 +2119,17 @@
     "title": "Tejszínes-gombás csirkemell rizzsel",
     "sourceSite": "streetkitchen.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirke",
-      "csirkemell",
-      "rizs",
-      "tejföl",
-      "hagyma",
-      "gyors"
-    ],
+    "keywords": ["csirke", "csirkemell", "rizs", "tejföl", "hagyma", "gyors"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.35,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      }
+      { "name": "Csirkemell", "qty": 0.7, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.35, "unit": "kg" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" }
     ],
     "steps": "1. A hagymán lepirítjuk a csirkemellet, felöntjük tejföllel.\n2. Párolt rizzsel kínáljuk."
   },
@@ -3807,42 +2138,16 @@
     "title": "Amerikai palacsinta házi módra",
     "sourceSite": "streetkitchen.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Gyors"
-    ],
+    "tags": ["Online", "Gyors"],
     "time": "20 perc",
     "servings": 4,
     "icon": "🥞",
-    "keywords": [
-      "palacsinta",
-      "liszt",
-      "tej",
-      "tojás",
-      "vaj",
-      "gyors"
-    ],
+    "keywords": ["palacsinta", "liszt", "tej", "tojás", "vaj", "gyors"],
     "ingredients": [
-      {
-        "name": "Liszt",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Tej",
-        "qty": 0.3,
-        "unit": "l"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Vaj",
-        "qty": 50,
-        "unit": "g"
-      }
+      { "name": "Liszt", "qty": 0.3, "unit": "kg" },
+      { "name": "Tej", "qty": 0.3, "unit": "l" },
+      { "name": "Tojás", "qty": 2, "unit": "db" },
+      { "name": "Vaj", "qty": 50, "unit": "g" }
     ],
     "steps": "1. A hozzávalókból sűrű tésztát keverünk.\n2. Száraz serpenyőben kis korongokat sütünk mindkét oldalukon."
   },
@@ -3851,47 +2156,17 @@
     "title": "Szaftos sertésragu tarhonyával",
     "sourceSite": "streetkitchen.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "50 perc",
     "servings": 4,
     "icon": "🥩",
-    "keywords": [
-      "sertés",
-      "sertéscomb",
-      "tészta",
-      "hagyma",
-      "paprika"
-    ],
+    "keywords": ["sertés", "sertéscomb", "tészta", "hagyma", "paprika"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "Tészta",
-        "qty": 350,
-        "unit": "g"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      }
+      { "name": "Sertéscomb", "qty": 0.7, "unit": "kg" },
+      { "name": "Tészta", "qty": 350, "unit": "g" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "TV paprika", "qty": 2, "unit": "db" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }
     ],
     "steps": "1. A hagymán és paprikán puhára pároljuk a kockázott sertéscombot.\n2. Pirított, főtt tarhonyával tálaljuk."
   },
@@ -3900,48 +2175,17 @@
     "title": "Krémes paradicsomleves sajtos pirítóssal",
     "sourceSite": "streetkitchen.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Leves", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍅",
-    "keywords": [
-      "paradicsomleves",
-      "leves",
-      "paradicsom",
-      "sajt",
-      "kenyér",
-      "gyors"
-    ],
+    "keywords": ["paradicsomleves", "leves", "paradicsom", "sajt", "kenyér", "gyors"],
     "ingredients": [
-      {
-        "name": "Paradicsom",
-        "qty": 7,
-        "unit": "db"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.15,
-        "unit": "kg"
-      }
+      { "name": "Paradicsom", "qty": 7, "unit": "db" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 1, "unit": "db" },
+      { "name": "Kenyér", "qty": 0.25, "unit": "kg" },
+      { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }
     ],
     "steps": "1. A paradicsomot a hagymával és fokhagymával összefőzzük, leturmixoljuk.\n2. Sajtos pirítóssal tálaljuk."
   },
@@ -3950,42 +2194,16 @@
     "title": "Fűszeres tepsis krumpli kolbászkarikákkal",
     "sourceSite": "streetkitchen.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "45 perc",
     "servings": 4,
     "icon": "🥔",
-    "keywords": [
-      "tepsis krumpli",
-      "burgonya",
-      "krumpli",
-      "kolbász",
-      "hagyma"
-    ],
+    "keywords": ["tepsis krumpli", "burgonya", "krumpli", "kolbász", "hagyma"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 1.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      }
+      { "name": "Burgonya", "qty": 1.2, "unit": "kg" },
+      { "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" }
     ],
     "steps": "1. A cikkekre vágott burgonyát a hagymával és kolbásszal tepsibe tesszük.\n2. 195 °C-on 40 perc alatt ropogósra sütjük."
   },
@@ -3994,42 +2212,16 @@
     "title": "Csirkés-sajtos rakott tészta",
     "sourceSite": "streetkitchen.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel"
-    ],
+    "tags": ["Online", "Főétel"],
     "time": "45 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "rakott tészta",
-      "tészta",
-      "csirke",
-      "csirkemell",
-      "sajt",
-      "tejföl"
-    ],
+    "keywords": ["rakott tészta", "tészta", "csirke", "csirkemell", "sajt", "tejföl"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Csirkemell",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 300,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Csirkemell", "qty": 0.5, "unit": "kg" },
+      { "name": "Tejföl", "qty": 300, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }
     ],
     "steps": "1. A kifőtt tésztát összekeverjük a lepirított csirkemellel és tejföllel.\n2. Sajttal megszórva 185 °C-on 25 percig sütjük."
   },
@@ -4038,42 +2230,16 @@
     "title": "Gyors tojáskrém friss kenyérrel",
     "sourceSite": "streetkitchen.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Gyors"
-    ],
+    "tags": ["Online", "Gyors"],
     "time": "15 perc",
     "servings": 4,
     "icon": "🥚",
-    "keywords": [
-      "tojáskrém",
-      "tojás",
-      "vaj",
-      "kenyér",
-      "hagyma",
-      "gyors"
-    ],
+    "keywords": ["tojáskrém", "tojás", "vaj", "kenyér", "hagyma", "gyors"],
     "ingredients": [
-      {
-        "name": "Tojás",
-        "qty": 6,
-        "unit": "db"
-      },
-      {
-        "name": "Vaj",
-        "qty": 60,
-        "unit": "g"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.05,
-        "unit": "kg"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.3,
-        "unit": "kg"
-      }
+      { "name": "Tojás", "qty": 6, "unit": "db" },
+      { "name": "Vaj", "qty": 60, "unit": "g" },
+      { "name": "Vöröshagyma", "qty": 0.05, "unit": "kg" },
+      { "name": "Kenyér", "qty": 0.3, "unit": "kg" }
     ],
     "steps": "1. A keményre főtt tojásokat villával összetörjük a puha vajjal és finomra vágott hagymával.\n2. Friss kenyérrel tálaljuk."
   },
@@ -4082,59 +2248,19 @@
     "title": "Nyári magyaros lecsó kolbásszal és tojással",
     "sourceSite": "cookpad.com/hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🫑",
-    "keywords": [
-      "lecsó",
-      "paprika",
-      "paradicsom",
-      "kolbász",
-      "tojás",
-      "gyors"
-    ],
+    "keywords": ["lecsó", "paprika", "paradicsom", "kolbász", "tojás", "gyors"],
     "ingredients": [
-      {
-        "name": "TV paprika",
-        "qty": 8,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 5,
-        "unit": "db"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 4,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.3,
-        "unit": "kg"
-      }
+      { "name": "TV paprika", "qty": 8, "unit": "db" },
+      { "name": "Paradicsom", "qty": 5, "unit": "db" },
+      { "name": "Vöröshagyma", "qty": 0.3, "unit": "kg" },
+      { "name": "Füstölt kolbász", "qty": 0.2, "unit": "kg" },
+      { "name": "Tojás", "qty": 4, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" },
+      { "name": "Kenyér", "qty": 0.3, "unit": "kg" }
     ],
     "steps": "1. A félfőre vágott hagymát és a karikázott kolbászt olajon megpirítjuk.\n2. Hozzáadjuk a szeletelt paprikát, majd a cikkekre vágott paradicsomot, és összepároljuk.\n3. Végül beleütjük a felvert tojásokat és krémesre sütjük."
   },
@@ -4143,53 +2269,18 @@
     "title": "Sajtos-tejfölös csirkemell tepsiben sütve",
     "sourceSite": "cookpad.com/hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "40 perc",
     "servings": 4,
     "icon": "🧀",
-    "keywords": [
-      "sajtos",
-      "tejfölös",
-      "csirke",
-      "csirkemell",
-      "sajt",
-      "tejföl"
-    ],
+    "keywords": ["sajtos", "tejfölös", "csirke", "csirkemell", "sajt", "tejföl"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 350,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.1,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.05,
-        "unit": "l"
-      }
+      { "name": "Csirkemell", "qty": 0.8, "unit": "kg" },
+      { "name": "Tejföl", "qty": 350, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 1, "unit": "db" },
+      { "name": "Liszt", "qty": 0.1, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.05, "unit": "l" }
     ],
     "steps": "1. A felszeletelt csirkemellet lisztbe forgatjuk és elősütjük.\n2. Tepsibe fektetjük, megkenjük fokhagymás tejföllel, megszórjuk sajttal, és 180 °C-on 25 percig sütjük."
   },
@@ -4198,54 +2289,18 @@
     "title": "Túrós palacsinta tejföllel",
     "sourceSite": "cookpad.com/hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🥞",
-    "keywords": [
-      "palacsinta",
-      "túrós palacsinta",
-      "túró",
-      "liszt",
-      "tej",
-      "tojás",
-      "tejföl"
-    ],
+    "keywords": ["palacsinta", "túrós palacsinta", "túró", "liszt", "tej", "tojás", "tejföl"],
     "ingredients": [
-      {
-        "name": "Liszt",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Tej",
-        "qty": 0.4,
-        "unit": "l"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Túró",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      }
+      { "name": "Liszt", "qty": 0.25, "unit": "kg" },
+      { "name": "Tej", "qty": 0.4, "unit": "l" },
+      { "name": "Tojás", "qty": 2, "unit": "db" },
+      { "name": "Túró", "qty": 500, "unit": "g" },
+      { "name": "Tejföl", "qty": 200, "unit": "g" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" }
     ],
     "steps": "1. A lisztből, tejből és tojásból palacsintákat sütünk.\n2. Tejföllel kevert túróval megtöltjük őket."
   },
@@ -4254,49 +2309,17 @@
     "title": "Hagyományos tojásleves pirított zsemlekockával",
     "sourceSite": "cookpad.com/hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Leves", "Gyors"],
     "time": "20 perc",
     "servings": 4,
     "icon": "🥚",
-    "keywords": [
-      "tojásleves",
-      "leves",
-      "tojás",
-      "fűszerpaprika",
-      "kenyér",
-      "gyors"
-    ],
+    "keywords": ["tojásleves", "leves", "tojás", "fűszerpaprika", "kenyér", "gyors"],
     "ingredients": [
-      {
-        "name": "Tojás",
-        "qty": 4,
-        "unit": "db"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.1,
-        "unit": "kg"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 10,
-        "unit": "g"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.04,
-        "unit": "l"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.2,
-        "unit": "kg"
-      }
+      { "name": "Tojás", "qty": 4, "unit": "db" },
+      { "name": "Vöröshagyma", "qty": 0.1, "unit": "kg" },
+      { "name": "Fűszerpaprika", "qty": 10, "unit": "g" },
+      { "name": "Étolaj", "qty": 0.04, "unit": "l" },
+      { "name": "Kenyér", "qty": 0.2, "unit": "kg" }
     ],
     "steps": "1. Hagymás, fűszerpaprikás rántást készítünk, felöntjük vízzel.\n2. Belecsorgatjuk a felvert tojásokat és pirított kenyérkockákkal kínáljuk."
   },
@@ -4305,53 +2328,18 @@
     "title": "Kolbászos-burgonyás tepsis egytálétel",
     "sourceSite": "cookpad.com/hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "50 perc",
     "servings": 4,
     "icon": "🥔",
-    "keywords": [
-      "tepsis",
-      "burgonya",
-      "krumpli",
-      "kolbász",
-      "TV paprika",
-      "paradicsom"
-    ],
+    "keywords": ["tepsis", "burgonya", "krumpli", "kolbász", "TV paprika", "paradicsom"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 1,
-        "unit": "kg"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      }
+      { "name": "Burgonya", "qty": 1, "unit": "kg" },
+      { "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" },
+      { "name": "TV paprika", "qty": 2, "unit": "db" },
+      { "name": "Paradicsom", "qty": 2, "unit": "db" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" }
     ],
     "steps": "1. A hozzávalókat felkarikázzuk, tepsibe rétegezzük.\n2. 190 °C-on 45 perc alatt készre sütjük."
   },
@@ -4360,49 +2348,17 @@
     "title": "Rizses lecsó",
     "sourceSite": "cookpad.com/hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🫑",
-    "keywords": [
-      "rizses lecsó",
-      "lecsó",
-      "rizs",
-      "paprika",
-      "paradicsom",
-      "gyors"
-    ],
+    "keywords": ["rizses lecsó", "lecsó", "rizs", "paprika", "paradicsom", "gyors"],
     "ingredients": [
-      {
-        "name": "TV paprika",
-        "qty": 7,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 4,
-        "unit": "db"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      }
+      { "name": "TV paprika", "qty": 7, "unit": "db" },
+      { "name": "Paradicsom", "qty": 4, "unit": "db" },
+      { "name": "Vöröshagyma", "qty": 0.25, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.2, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" }
     ],
     "steps": "1. Hagymán megpároljuk a paprikát és paradicsomot.\n2. Hozzáadjuk a megmosott rizst, és fedő alatt puhára pároljuk."
   },
@@ -4411,47 +2367,17 @@
     "title": "Túrógombóc pirított morzsában",
     "sourceSite": "cookpad.com/hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "40 perc",
     "servings": 4,
     "icon": "⚪",
-    "keywords": [
-      "túrógombóc",
-      "túró",
-      "tojás",
-      "tejföl",
-      "vaj"
-    ],
+    "keywords": ["túrógombóc", "túró", "tojás", "tejföl", "vaj"],
     "ingredients": [
-      {
-        "name": "Túró",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Vaj",
-        "qty": 40,
-        "unit": "g"
-      }
+      { "name": "Túró", "qty": 500, "unit": "g" },
+      { "name": "Tojás", "qty": 2, "unit": "db" },
+      { "name": "Liszt", "qty": 0.15, "unit": "kg" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Vaj", "qty": 40, "unit": "g" }
     ],
     "steps": "1. A túrót összegyúrjuk a tojással és búzadarával, pihentetjük, majd gombócokat főzünk belőle.\n2. Vajon pirított morzsába forgatjuk és tejföllel tálaljuk."
   },
@@ -4460,53 +2386,18 @@
     "title": "Tejfölös csirkemell-pörkölt nokedlivel",
     "sourceSite": "cookpad.com/hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "45 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirke",
-      "csirkemell",
-      "pörkölt",
-      "tejföl",
-      "liszt",
-      "tojás"
-    ],
+    "keywords": ["csirke", "csirkemell", "pörkölt", "tejföl", "liszt", "tojás"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.75,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.35,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      }
+      { "name": "Csirkemell", "qty": 0.75, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Liszt", "qty": 0.35, "unit": "kg" },
+      { "name": "Tojás", "qty": 2, "unit": "db" }
     ],
     "steps": "1. Pörköltet főzünk a csirkemellből, majd tejföllel krémesítjük.\n2. Friss nokedlivel kínáljuk."
   },
@@ -4515,44 +2406,16 @@
     "title": "Köménymagos rántott leves",
     "sourceSite": "cookpad.com/hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Leves", "Gyors"],
     "time": "15 perc",
     "servings": 4,
     "icon": "🥣",
-    "keywords": [
-      "rántott leves",
-      "leves",
-      "liszt",
-      "fűszerpaprika",
-      "kenyér",
-      "gyors"
-    ],
+    "keywords": ["rántott leves", "leves", "liszt", "fűszerpaprika", "kenyér", "gyors"],
     "ingredients": [
-      {
-        "name": "Liszt",
-        "qty": 0.06,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.04,
-        "unit": "l"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 10,
-        "unit": "g"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.2,
-        "unit": "kg"
-      }
+      { "name": "Liszt", "qty": 0.06, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.04, "unit": "l" },
+      { "name": "Fűszerpaprika", "qty": 10, "unit": "g" },
+      { "name": "Kenyér", "qty": 0.2, "unit": "kg" }
     ],
     "steps": "1. Köménymagos barna rántást készítünk, megszórjuk fűszerpaprikával, felöntjük vízzel.\n2. Pirított kenyérkockákkal tálaljuk."
   },
@@ -4561,48 +2424,17 @@
     "title": "Sertéssült párolt káposztával és tört krumplival",
     "sourceSite": "cookpad.com/hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "70 perc",
     "servings": 4,
     "icon": "🥩",
-    "keywords": [
-      "sertéssült",
-      "sertés",
-      "sertéscomb",
-      "káposzta",
-      "burgonya",
-      "fokhagyma"
-    ],
+    "keywords": ["sertéssült", "sertés", "sertéscomb", "káposzta", "burgonya", "fokhagyma"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.85,
-        "unit": "kg"
-      },
-      {
-        "name": "Savanyú káposzta",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.9,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      }
+      { "name": "Sertéscomb", "qty": 0.85, "unit": "kg" },
+      { "name": "Savanyú káposzta", "qty": 0.6, "unit": "kg" },
+      { "name": "Burgonya", "qty": 0.9, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" }
     ],
     "steps": "1. A fokhagymás sertéscombot tepsiben puhára sütjük.\n2. Párolt káposztával és hagymás tört burgonyával tálaljuk."
   },
@@ -4611,42 +2443,16 @@
     "title": "Sajtos-tejfölös melegszendvics",
     "sourceSite": "cookpad.com/hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Gyors"
-    ],
+    "tags": ["Online", "Gyors"],
     "time": "15 perc",
     "servings": 4,
     "icon": "🥪",
-    "keywords": [
-      "melegszendvics",
-      "kenyér",
-      "sajt",
-      "tejföl",
-      "kolbász",
-      "gyors"
-    ],
+    "keywords": ["melegszendvics", "kenyér", "sajt", "tejföl", "kolbász", "gyors"],
     "ingredients": [
-      {
-        "name": "Kenyér",
-        "qty": 0.4,
-        "unit": "kg"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 150,
-        "unit": "g"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.15,
-        "unit": "kg"
-      }
+      { "name": "Kenyér", "qty": 0.4, "unit": "kg" },
+      { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" },
+      { "name": "Tejföl", "qty": 150, "unit": "g" },
+      { "name": "Füstölt kolbász", "qty": 0.15, "unit": "kg" }
     ],
     "steps": "1. A tejfölt összekeverjük a reszelt sajttal és apróra vágott kolbásszal.\n2. Kenyérszeletekre kenjük, és sütőben 10 perc alatt rápirítjuk."
   },
@@ -4655,48 +2461,17 @@
     "title": "Zöldséges rizses hús csirkemellből",
     "sourceSite": "cookpad.com/hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍚",
-    "keywords": [
-      "rizses hús",
-      "csirke",
-      "csirkemell",
-      "rizs",
-      "sárgarépa",
-      "gyors"
-    ],
+    "keywords": ["rizses hús", "csirke", "csirkemell", "rizs", "sárgarépa", "gyors"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.35,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      }
+      { "name": "Csirkemell", "qty": 0.6, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.35, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.2, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" }
     ],
     "steps": "1. Hagymán megpirítjuk a kockázott csirkemellet és sárgarépát.\n2. Hozzáadjuk a rizst, felöntjük vízzel és puhára pároljuk."
   },
@@ -4705,43 +2480,16 @@
     "title": "Krumplis pogácsa",
     "sourceSite": "cookpad.com/hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Gyors"],
     "time": "45 perc",
     "servings": 4,
     "icon": "🥐",
-    "keywords": [
-      "pogácsa",
-      "burgonya",
-      "krumpli",
-      "liszt",
-      "vaj",
-      "tojás"
-    ],
+    "keywords": ["pogácsa", "burgonya", "krumpli", "liszt", "vaj", "tojás"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 0.4,
-        "unit": "kg"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 150,
-        "unit": "g"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      }
+      { "name": "Burgonya", "qty": 0.4, "unit": "kg" },
+      { "name": "Liszt", "qty": 0.5, "unit": "kg" },
+      { "name": "Vaj", "qty": 150, "unit": "g" },
+      { "name": "Tojás", "qty": 2, "unit": "db" }
     ],
     "steps": "1. A főtt, áttört burgonyát összegyúrjuk a liszttel, vajjal és 1 tojással.\n2. Kiszaggatjuk, lekenjük tojással, és 200 °C-on 20 percig sütjük."
   },
@@ -4750,49 +2498,17 @@
     "title": "Magyaros lecsós-kolbászos tészta",
     "sourceSite": "cookpad.com/hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "tészta",
-      "lecsó",
-      "kolbász",
-      "paprika",
-      "paradicsom",
-      "gyors"
-    ],
+    "keywords": ["tészta", "lecsó", "kolbász", "paprika", "paradicsom", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 3,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Füstölt kolbász", "qty": 0.2, "unit": "kg" },
+      { "name": "TV paprika", "qty": 3, "unit": "db" },
+      { "name": "Paradicsom", "qty": 2, "unit": "db" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }
     ],
     "steps": "1. Lecsós alapot főzünk a karikázott kolbásszal.\n2. Összeforgatjuk a kifőtt tésztával."
   },
@@ -4801,48 +2517,17 @@
     "title": "Sárgarépa-krémleves",
     "sourceSite": "cookpad.com/hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Leves", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🥕",
-    "keywords": [
-      "krémleves",
-      "sárgarépa",
-      "leves",
-      "tejföl",
-      "vaj",
-      "gyors"
-    ],
+    "keywords": ["krémleves", "sárgarépa", "leves", "tejföl", "vaj", "gyors"],
     "ingredients": [
-      {
-        "name": "Sárgarépa",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.1,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 150,
-        "unit": "g"
-      },
-      {
-        "name": "Vaj",
-        "qty": 30,
-        "unit": "g"
-      }
+      { "name": "Sárgarépa", "qty": 0.6, "unit": "kg" },
+      { "name": "Burgonya", "qty": 0.2, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.1, "unit": "kg" },
+      { "name": "Tejföl", "qty": 150, "unit": "g" },
+      { "name": "Vaj", "qty": 30, "unit": "g" }
     ],
     "steps": "1. A répát és burgonyát vajon megfuttatjuk, felöntjük vízzel, puhára főzzük.\n2. Leturmixoljuk és tejföllel krémesítjük."
   },
@@ -4851,46 +2536,17 @@
     "title": "Darált húsos-paradicsomos rakott krumpli",
     "sourceSite": "cookpad.com/hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel"
-    ],
+    "tags": ["Online", "Főétel"],
     "time": "60 perc",
     "servings": 4,
     "icon": "🥘",
-    "keywords": [
-      "rakott krumpli",
-      "darált hús",
-      "burgonya",
-      "paradicsom",
-      "sajt"
-    ],
+    "keywords": ["rakott krumpli", "darált hús", "burgonya", "paradicsom", "sajt"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 1,
-        "unit": "kg"
-      },
-      {
-        "name": "Darált hús",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 3,
-        "unit": "db"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      }
+      { "name": "Burgonya", "qty": 1, "unit": "kg" },
+      { "name": "Darált hús", "qty": 0.5, "unit": "kg" },
+      { "name": "Paradicsom", "qty": 3, "unit": "db" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }
     ],
     "steps": "1. A darált húst hagymán lepirítjuk.\n2. Rétegezzük a főtt burgonyával és paradicsommal, sajttal megszórva 30 percig sütjük."
   },
@@ -4899,48 +2555,17 @@
     "title": "Tejfölös-túrós lepény",
     "sourceSite": "cookpad.com/hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "45 perc",
     "servings": 4,
     "icon": "🥧",
-    "keywords": [
-      "túrós",
-      "túró",
-      "tejföl",
-      "liszt",
-      "tojás",
-      "vaj"
-    ],
+    "keywords": ["túrós", "túró", "tejföl", "liszt", "tojás", "vaj"],
     "ingredients": [
-      {
-        "name": "Liszt",
-        "qty": 0.35,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 120,
-        "unit": "g"
-      },
-      {
-        "name": "Túró",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Tojás",
-        "qty": 3,
-        "unit": "db"
-      }
+      { "name": "Liszt", "qty": 0.35, "unit": "kg" },
+      { "name": "Vaj", "qty": 120, "unit": "g" },
+      { "name": "Túró", "qty": 500, "unit": "g" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Tojás", "qty": 3, "unit": "db" }
     ],
     "steps": "1. Omlós tésztát gyúrunk, tepsibe nyomkodjuk.\n2. Rákenjük a tojásos-tejfölös túrót és 180 °C-on 30 percig sütjük."
   },
@@ -4949,48 +2574,17 @@
     "title": "Csirkemell-csíkok fokhagymás bundában",
     "sourceSite": "cookpad.com/hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirke",
-      "csirkemell",
-      "fokhagyma",
-      "tojás",
-      "liszt",
-      "gyors"
-    ],
+    "keywords": ["csirke", "csirkemell", "fokhagyma", "tojás", "liszt", "gyors"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.3,
-        "unit": "l"
-      }
+      { "name": "Csirkemell", "qty": 0.7, "unit": "kg" },
+      { "name": "Tojás", "qty": 2, "unit": "db" },
+      { "name": "Liszt", "qty": 0.15, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.3, "unit": "l" }
     ],
     "steps": "1. A csirkecsíkokat fokhagymás, tojásos-lisztes palacsintatésztába mártjuk.\n2. Forró olajban aranybarnára sütjük."
   },
@@ -4999,49 +2593,17 @@
     "title": "Krumplis-kolbászos egytálleves",
     "sourceSite": "cookpad.com/hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Leves", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🥣",
-    "keywords": [
-      "leves",
-      "burgonya",
-      "krumpli",
-      "kolbász",
-      "sárgarépa",
-      "gyors"
-    ],
+    "keywords": ["leves", "burgonya", "krumpli", "kolbász", "sárgarépa", "gyors"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 10,
-        "unit": "g"
-      }
+      { "name": "Burgonya", "qty": 0.6, "unit": "kg" },
+      { "name": "Füstölt kolbász", "qty": 0.2, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.2, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Fűszerpaprika", "qty": 10, "unit": "g" }
     ],
     "steps": "1. A hagymán és kolbászon megfuttatjuk a zöldségeket, felöntjük vízzel és puhára főzzük."
   },
@@ -5050,41 +2612,16 @@
     "title": "Bundás almafahéjas palacsintatésztában",
     "sourceSite": "cookpad.com/hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Gyors"
-    ],
+    "tags": ["Online", "Gyors"],
     "time": "20 perc",
     "servings": 4,
     "icon": "🥞",
-    "keywords": [
-      "palacsinta",
-      "liszt",
-      "tej",
-      "tojás",
-      "gyors"
-    ],
+    "keywords": ["palacsinta", "liszt", "tej", "tojás", "gyors"],
     "ingredients": [
-      {
-        "name": "Liszt",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Tej",
-        "qty": 0.25,
-        "unit": "l"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.2,
-        "unit": "l"
-      }
+      { "name": "Liszt", "qty": 0.25, "unit": "kg" },
+      { "name": "Tej", "qty": 0.25, "unit": "l" },
+      { "name": "Tojás", "qty": 2, "unit": "db" },
+      { "name": "Étolaj", "qty": 0.2, "unit": "l" }
     ],
     "steps": "1. Sűrű palacsintatésztát keverünk, és forró olajban kisütjük."
   },
@@ -5093,57 +2630,19 @@
     "title": "Bácskai rizses hús sertéscombból",
     "sourceSite": "sobors.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "50 perc",
     "servings": 4,
     "icon": "🍚",
-    "keywords": [
-      "rizses hús",
-      "rizs",
-      "sertés",
-      "sertéscomb",
-      "hús"
-    ],
+    "keywords": ["rizses hús", "rizs", "sertés", "sertéscomb", "hús"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.4,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.08,
-        "unit": "l"
-      }
+      { "name": "Sertéscomb", "qty": 0.6, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.4, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "TV paprika", "qty": 2, "unit": "db" },
+      { "name": "Paradicsom", "qty": 1, "unit": "db" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" },
+      { "name": "Étolaj", "qty": 0.08, "unit": "l" }
     ],
     "steps": "1. A hagymás, fűszerpaprikás alapon megpirítjuk a kockázott sertéscombot, hozzáadjuk a paprikát és paradicsomot.\n2. Belekeverjük az átmosott rizst, felöntjük kétszeres mennyiségű vízzel, és fedő alatt puhára pároljuk."
   },
@@ -5152,58 +2651,19 @@
     "title": "Magyaros zöldséges csirkeraguleves",
     "sourceSite": "sobors.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves"
-    ],
+    "tags": ["Online", "Magyaros", "Leves"],
     "time": "45 perc",
     "servings": 4,
     "icon": "🥣",
-    "keywords": [
-      "leves",
-      "raguleves",
-      "csirke",
-      "csirkemell",
-      "sárgarépa",
-      "tejföl"
-    ],
+    "keywords": ["leves", "raguleves", "csirke", "csirkemell", "sárgarépa", "tejföl"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Fehérrépa",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.05,
-        "unit": "kg"
-      }
+      { "name": "Csirkemell", "qty": 0.5, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.3, "unit": "kg" },
+      { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" },
+      { "name": "Burgonya", "qty": 0.3, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Tejföl", "qty": 200, "unit": "g" },
+      { "name": "Liszt", "qty": 0.05, "unit": "kg" }
     ],
     "steps": "1. A hagymán megpirítjuk a felkockázott csirkemellet és a karikázott gyökérzöldségeket.\n2. Felöntjük vízzel, hozzáadjuk a kockázott burgonyát és puhára főzzük.\n3. Tejfölös habarással sűrítjük és citromlével ízesítjük."
   },
@@ -5212,49 +2672,17 @@
     "title": "Sajtos-tejfölös rakott tészta",
     "sourceSite": "sobors.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "rakott tészta",
-      "tészta",
-      "sajt",
-      "trappista",
-      "tejföl",
-      "tojás",
-      "gyors"
-    ],
+    "keywords": ["rakott tészta", "tészta", "sajt", "trappista", "tejföl", "tojás", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 300,
-        "unit": "g"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 40,
-        "unit": "g"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Tejföl", "qty": 300, "unit": "g" },
+      { "name": "Tojás", "qty": 2, "unit": "db" },
+      { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" },
+      { "name": "Vaj", "qty": 40, "unit": "g" }
     ],
     "steps": "1. A tésztát sós vízben kifőzzük és leszűrjük.\n2. Összekeverjük a tejföllel, a felvert tojással és a reszelt sajttal.\n3. Vajazott tálba simítjuk, sajttal megszórva 190 °C-on 20 percig sütjük."
   },
@@ -5263,59 +2691,19 @@
     "title": "Paprikás csirkemell tejszínes-tejfölös mártással",
     "sourceSite": "sobors.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirkemell",
-      "paprikás",
-      "tejföl",
-      "fűszerpaprika",
-      "rizs",
-      "gyors"
-    ],
+    "keywords": ["csirkemell", "paprikás", "tejföl", "fűszerpaprika", "rizs", "gyors"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.75,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 300,
-        "unit": "g"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.35,
-        "unit": "kg"
-      },
-      {
-        "name": "Étolaj",
-        "qty": 0.06,
-        "unit": "l"
-      }
+      { "name": "Csirkemell", "qty": 0.75, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" },
+      { "name": "TV paprika", "qty": 2, "unit": "db" },
+      { "name": "Tejföl", "qty": 300, "unit": "g" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" },
+      { "name": "Rizs", "qty": 0.35, "unit": "kg" },
+      { "name": "Étolaj", "qty": 0.06, "unit": "l" }
     ],
     "steps": "1. A hagymát megdinszteljük, megszórjuk fűszerpaprikával, rádobjuk a csíkozott csirkemellet és paprikát.\n2. Puhára pároljuk, tejföllel sűrítjük, párolt rizzsel tálaljuk."
   },
@@ -5324,43 +2712,16 @@
     "title": "Fokhagymás-sajtos pirítós reggeli",
     "sourceSite": "sobors.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Gyors"
-    ],
+    "tags": ["Online", "Gyors"],
     "time": "15 perc",
     "servings": 4,
     "icon": "🥖",
-    "keywords": [
-      "pirítós",
-      "kenyér",
-      "fokhagyma",
-      "sajt",
-      "trappista",
-      "vaj",
-      "gyors"
-    ],
+    "keywords": ["pirítós", "kenyér", "fokhagyma", "sajt", "trappista", "vaj", "gyors"],
     "ingredients": [
-      {
-        "name": "Kenyér",
-        "qty": 0.4,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 50,
-        "unit": "g"
-      }
+      { "name": "Kenyér", "qty": 0.4, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" },
+      { "name": "Vaj", "qty": 50, "unit": "g" }
     ],
     "steps": "1. A kenyérszeleteket megpirítjuk, bedörzsöljük fokhagymával és megkenjük vajjal.\n2. Sajtot olvasztunk a tetejére."
   },
@@ -5369,58 +2730,19 @@
     "title": "Marhapörkölt galuskával",
     "sourceSite": "sobors.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "110 perc",
     "servings": 4,
     "icon": "🥩",
-    "keywords": [
-      "marhapörkölt",
-      "pörkölt",
-      "marha",
-      "marhalábszár",
-      "galuska",
-      "nokedli"
-    ],
+    "keywords": ["marhapörkölt", "pörkölt", "marha", "marhalábszár", "galuska", "nokedli"],
     "ingredients": [
-      {
-        "name": "Marhalábszár",
-        "qty": 0.85,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 25,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.4,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      }
+      { "name": "Marhalábszár", "qty": 0.85, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.3, "unit": "kg" },
+      { "name": "TV paprika", "qty": 2, "unit": "db" },
+      { "name": "Paradicsom", "qty": 1, "unit": "db" },
+      { "name": "Fűszerpaprika", "qty": 25, "unit": "g" },
+      { "name": "Liszt", "qty": 0.4, "unit": "kg" },
+      { "name": "Tojás", "qty": 2, "unit": "db" }
     ],
     "steps": "1. A marhalábszárat hagymás, fűszerpaprikás alapon lassú tűzön puhára pároljuk.\n2. Friss galuskával tálaljuk."
   },
@@ -5429,48 +2751,17 @@
     "title": "Tejfölös-fokhagymás rakott karaj",
     "sourceSite": "sobors.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "60 perc",
     "servings": 4,
     "icon": "🍖",
-    "keywords": [
-      "sertés",
-      "sertéscomb",
-      "burgonya",
-      "tejföl",
-      "sajt",
-      "fokhagyma"
-    ],
+    "keywords": ["sertés", "sertéscomb", "burgonya", "tejföl", "sajt", "fokhagyma"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.75,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.9,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 350,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      }
+      { "name": "Sertéscomb", "qty": 0.75, "unit": "kg" },
+      { "name": "Burgonya", "qty": 0.9, "unit": "kg" },
+      { "name": "Tejföl", "qty": 350, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" }
     ],
     "steps": "1. A szeletelt húst és a karikázott burgonyát tepsibe rétegezzük.\n2. Fokhagymás tejföllel és sajttal befedve 185 °C-on 45 percig sütjük."
   },
@@ -5479,48 +2770,17 @@
     "title": "Krémes zeller- és burgonyaleves",
     "sourceSite": "sobors.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Leves", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🥣",
-    "keywords": [
-      "krémleves",
-      "leves",
-      "burgonya",
-      "tejföl",
-      "vaj",
-      "gyors"
-    ],
+    "keywords": ["krémleves", "leves", "burgonya", "tejföl", "vaj", "gyors"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 0.6,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 150,
-        "unit": "g"
-      },
-      {
-        "name": "Vaj",
-        "qty": 40,
-        "unit": "g"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.15,
-        "unit": "kg"
-      }
+      { "name": "Burgonya", "qty": 0.6, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Tejföl", "qty": 150, "unit": "g" },
+      { "name": "Vaj", "qty": 40, "unit": "g" },
+      { "name": "Kenyér", "qty": 0.15, "unit": "kg" }
     ],
     "steps": "1. A burgonyát és hagymát vajon megfuttatjuk, felöntjük vízzel, puhára főzzük és leturmixoljuk.\n2. Tejföllel és pirított kenyérkockákkal kínáljuk."
   },
@@ -5529,50 +2789,17 @@
     "title": "Túrós-tejfölös galuska szalonnával",
     "sourceSite": "sobors.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "túrós",
-      "galuska",
-      "nokedli",
-      "túró",
-      "tejföl",
-      "kolbász",
-      "gyors"
-    ],
+    "keywords": ["túrós", "galuska", "nokedli", "túró", "tejföl", "kolbász", "gyors"],
     "ingredients": [
-      {
-        "name": "Liszt",
-        "qty": 0.4,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Túró",
-        "qty": 400,
-        "unit": "g"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 300,
-        "unit": "g"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.15,
-        "unit": "kg"
-      }
+      { "name": "Liszt", "qty": 0.4, "unit": "kg" },
+      { "name": "Tojás", "qty": 2, "unit": "db" },
+      { "name": "Túró", "qty": 400, "unit": "g" },
+      { "name": "Tejföl", "qty": 300, "unit": "g" },
+      { "name": "Füstölt kolbász", "qty": 0.15, "unit": "kg" }
     ],
     "steps": "1. Nokedlit szaggatunk, kifőzzük.\n2. Összeforgatjuk túróval, tejföllel és ropogósra sütött kolbászkockákkal."
   },
@@ -5581,48 +2808,17 @@
     "title": "Darált húsos-paradicsomos penne",
     "sourceSite": "sobors.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Főétel", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "penne",
-      "tészta",
-      "darált hús",
-      "paradicsom",
-      "sajt",
-      "gyors"
-    ],
+    "keywords": ["penne", "tészta", "darált hús", "paradicsom", "sajt", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Darált hús",
-        "qty": 0.5,
-        "unit": "kg"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 5,
-        "unit": "db"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Darált hús", "qty": 0.5, "unit": "kg" },
+      { "name": "Paradicsom", "qty": 5, "unit": "db" },
+      { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" }
     ],
     "steps": "1. Fokhagymán lepirítjuk a darált húst, hozzáadjuk a paradicsomot.\n2. Kifőtt pennével és sajttal tálaljuk."
   },
@@ -5631,49 +2827,17 @@
     "title": "Magyaros kolbászos rántotta reggelire",
     "sourceSite": "sobors.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Gyors"],
     "time": "15 perc",
     "servings": 4,
     "icon": "🍳",
-    "keywords": [
-      "rántotta",
-      "tojás",
-      "kolbász",
-      "hagyma",
-      "paprika",
-      "kenyér",
-      "gyors"
-    ],
+    "keywords": ["rántotta", "tojás", "kolbász", "hagyma", "paprika", "kenyér", "gyors"],
     "ingredients": [
-      {
-        "name": "Tojás",
-        "qty": 8,
-        "unit": "db"
-      },
-      {
-        "name": "Füstölt kolbász",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.1,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 1,
-        "unit": "db"
-      },
-      {
-        "name": "Kenyér",
-        "qty": 0.3,
-        "unit": "kg"
-      }
+      { "name": "Tojás", "qty": 8, "unit": "db" },
+      { "name": "Füstölt kolbász", "qty": 0.15, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.1, "unit": "kg" },
+      { "name": "TV paprika", "qty": 1, "unit": "db" },
+      { "name": "Kenyér", "qty": 0.3, "unit": "kg" }
     ],
     "steps": "1. Megpirítjuk a kolbászt, hagymát és paprikát.\n2. Ráöntjük a felvert tojásokat és lágyra sütjük, friss kenyérrel kínáljuk."
   },
@@ -5682,41 +2846,16 @@
     "title": "Tepsis csirkemell paradicsommal és sajttal",
     "sourceSite": "sobors.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel"
-    ],
+    "tags": ["Online", "Főétel"],
     "time": "40 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirke",
-      "csirkemell",
-      "paradicsom",
-      "sajt",
-      "rizs"
-    ],
+    "keywords": ["csirke", "csirkemell", "paradicsom", "sajt", "rizs"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.75,
-        "unit": "kg"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 3,
-        "unit": "db"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.35,
-        "unit": "kg"
-      }
+      { "name": "Csirkemell", "qty": 0.75, "unit": "kg" },
+      { "name": "Paradicsom", "qty": 3, "unit": "db" },
+      { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.35, "unit": "kg" }
     ],
     "steps": "1. A fűszerezett csirkemellekre paradicsomkarikákat és reszelt sajtot teszünk.\n2. 185 °C-on 30 percig sütjük, párolt rizzsel tálaljuk."
   },
@@ -5725,48 +2864,17 @@
     "title": "Sertéscomb vadasan tésztával",
     "sourceSite": "sobors.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "65 perc",
     "servings": 4,
     "icon": "🥩",
-    "keywords": [
-      "sertés",
-      "sertéscomb",
-      "sárgarépa",
-      "fehérrépa",
-      "tejföl",
-      "tészta"
-    ],
+    "keywords": ["sertés", "sertéscomb", "sárgarépa", "fehérrépa", "tejföl", "tészta"],
     "ingredients": [
-      {
-        "name": "Sertéscomb",
-        "qty": 0.75,
-        "unit": "kg"
-      },
-      {
-        "name": "Sárgarépa",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Fehérrépa",
-        "qty": 0.2,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Tészta",
-        "qty": 400,
-        "unit": "g"
-      }
+      { "name": "Sertéscomb", "qty": 0.75, "unit": "kg" },
+      { "name": "Sárgarépa", "qty": 0.3, "unit": "kg" },
+      { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Tészta", "qty": 400, "unit": "g" }
     ],
     "steps": "1. A sertéscombot a gyökérzöldségekkel puhára pároljuk.\n2. A zöldséges mártást leturmixoljuk, tejföllel krémesítjük, kifőtt tésztával tálaljuk."
   },
@@ -5775,48 +2883,17 @@
     "title": "Gyors zöldségkrémleves sajttal",
     "sourceSite": "sobors.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Leves",
-      "Gyors"
-    ],
+    "tags": ["Online", "Leves", "Gyors"],
     "time": "25 perc",
     "servings": 4,
     "icon": "🥣",
-    "keywords": [
-      "leves",
-      "krémleves",
-      "sárgarépa",
-      "burgonya",
-      "sajt",
-      "gyors"
-    ],
+    "keywords": ["leves", "krémleves", "sárgarépa", "burgonya", "sajt", "gyors"],
     "ingredients": [
-      {
-        "name": "Sárgarépa",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Burgonya",
-        "qty": 0.3,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 30,
-        "unit": "g"
-      }
+      { "name": "Sárgarépa", "qty": 0.3, "unit": "kg" },
+      { "name": "Burgonya", "qty": 0.3, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" },
+      { "name": "Vaj", "qty": 30, "unit": "g" }
     ],
     "steps": "1. A zöldségeket puhára főzzük, leturmixoljuk.\n2. Reszelt sajtot olvasztunk bele."
   },
@@ -5825,42 +2902,16 @@
     "title": "Krumplis-tojásos rakott egytálétel",
     "sourceSite": "sobors.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "50 perc",
     "servings": 4,
     "icon": "🥘",
-    "keywords": [
-      "rakott",
-      "burgonya",
-      "tojás",
-      "tejföl",
-      "sajt"
-    ],
+    "keywords": ["rakott", "burgonya", "tojás", "tejföl", "sajt"],
     "ingredients": [
-      {
-        "name": "Burgonya",
-        "qty": 1.1,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 6,
-        "unit": "db"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 400,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.2,
-        "unit": "kg"
-      }
+      { "name": "Burgonya", "qty": 1.1, "unit": "kg" },
+      { "name": "Tojás", "qty": 6, "unit": "db" },
+      { "name": "Tejföl", "qty": 400, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }
     ],
     "steps": "1. A főtt krumplit és tojást felkarikázzuk, tejföllel és sajttal tepsibe rétegezzük.\n2. 190 °C-on 25 percig sütjük."
   },
@@ -5869,41 +2920,16 @@
     "title": "Fűszeres-fokhagymás csirkecomb rizzsel",
     "sourceSite": "sobors.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Főétel"
-    ],
+    "tags": ["Online", "Főétel"],
     "time": "55 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirke",
-      "csirkemell",
-      "fokhagyma",
-      "rizs",
-      "fűszerpaprika"
-    ],
+    "keywords": ["csirke", "csirkemell", "fokhagyma", "rizs", "fűszerpaprika"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.8,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.35,
-        "unit": "kg"
-      },
-      {
-        "name": "Fokhagyma",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      }
+      { "name": "Csirkemell", "qty": 0.8, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.35, "unit": "kg" },
+      { "name": "Fokhagyma", "qty": 2, "unit": "db" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }
     ],
     "steps": "1. A húst fokhagymával és fűszerpaprikával bedörzsölve megsütjük.\n2. Párolt rizzsel kínáljuk."
   },
@@ -5912,44 +2938,16 @@
     "title": "Túrós-tejfölös csusza kolbász nélkül",
     "sourceSite": "sobors.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "20 perc",
     "servings": 4,
     "icon": "🍝",
-    "keywords": [
-      "túrós csusza",
-      "tészta",
-      "túró",
-      "tejföl",
-      "vaj",
-      "gyors"
-    ],
+    "keywords": ["túrós csusza", "tészta", "túró", "tejföl", "vaj", "gyors"],
     "ingredients": [
-      {
-        "name": "Tészta",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Túró",
-        "qty": 500,
-        "unit": "g"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 400,
-        "unit": "g"
-      },
-      {
-        "name": "Vaj",
-        "qty": 40,
-        "unit": "g"
-      }
+      { "name": "Tészta", "qty": 500, "unit": "g" },
+      { "name": "Túró", "qty": 500, "unit": "g" },
+      { "name": "Tejföl", "qty": 400, "unit": "g" },
+      { "name": "Vaj", "qty": 40, "unit": "g" }
     ],
     "steps": "1. A kifőtt tésztát vajon átforgatjuk.\n2. Összekeverjük a túróval és tejföllel."
   },
@@ -5958,49 +2956,17 @@
     "title": "Paprikás-paradicsomos csirkeragu",
     "sourceSite": "sobors.hu",
     "category": "Gyors",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel",
-      "Gyors"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel", "Gyors"],
     "time": "30 perc",
     "servings": 4,
     "icon": "🍗",
-    "keywords": [
-      "csirke",
-      "csirkemell",
-      "paprika",
-      "paradicsom",
-      "rizs",
-      "gyors"
-    ],
+    "keywords": ["csirke", "csirkemell", "paprika", "paradicsom", "rizs", "gyors"],
     "ingredients": [
-      {
-        "name": "Csirkemell",
-        "qty": 0.7,
-        "unit": "kg"
-      },
-      {
-        "name": "TV paprika",
-        "qty": 3,
-        "unit": "db"
-      },
-      {
-        "name": "Paradicsom",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Rizs",
-        "qty": 0.35,
-        "unit": "kg"
-      }
+      { "name": "Csirkemell", "qty": 0.7, "unit": "kg" },
+      { "name": "TV paprika", "qty": 3, "unit": "db" },
+      { "name": "Paradicsom", "qty": 2, "unit": "db" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Rizs", "qty": 0.35, "unit": "kg" }
     ],
     "steps": "1. Hagymán lepirítjuk a csirkemellet, hozzáadjuk a paprikát és paradicsomot.\n2. Párolt rizzsel tálaljuk."
   },
@@ -6009,53 +2975,18 @@
     "title": "Hagyományos tejfölös bableves",
     "sourceSite": "sobors.hu",
     "category": "Leves",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Leves"
-    ],
+    "tags": ["Online", "Magyaros", "Leves"],
     "time": "50 perc",
     "servings": 4,
     "icon": "🍲",
-    "keywords": [
-      "bableves",
-      "leves",
-      "sárgarépa",
-      "fehérrépa",
-      "tejföl",
-      "fűszerpaprika"
-    ],
+    "keywords": ["bableves", "leves", "sárgarépa", "fehérrépa", "tejföl", "fűszerpaprika"],
     "ingredients": [
-      {
-        "name": "Sárgarépa",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Fehérrépa",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Vöröshagyma",
-        "qty": 0.15,
-        "unit": "kg"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Fűszerpaprika",
-        "qty": 15,
-        "unit": "g"
-      },
-      {
-        "name": "Liszt",
-        "qty": 0.04,
-        "unit": "kg"
-      }
+      { "name": "Sárgarépa", "qty": 0.25, "unit": "kg" },
+      { "name": "Fehérrépa", "qty": 0.15, "unit": "kg" },
+      { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" },
+      { "name": "Tejföl", "qty": 250, "unit": "g" },
+      { "name": "Fűszerpaprika", "qty": 15, "unit": "g" },
+      { "name": "Liszt", "qty": 0.04, "unit": "kg" }
     ],
     "steps": "1. A zöldségeket puhára főzzük fűszerpaprikás lében.\n2. Tejfölös habarással sűrítjük."
   },
@@ -6064,48 +2995,17 @@
     "title": "Sajtos-tejfölös galuska tepsiben sütve",
     "sourceSite": "sobors.hu",
     "category": "Főétel",
-    "tags": [
-      "Online",
-      "Magyaros",
-      "Főétel"
-    ],
+    "tags": ["Online", "Magyaros", "Főétel"],
     "time": "40 perc",
     "servings": 4,
     "icon": "🧀",
-    "keywords": [
-      "galuska",
-      "nokedli",
-      "sajt",
-      "tejföl",
-      "liszt",
-      "tojás"
-    ],
+    "keywords": ["galuska", "nokedli", "sajt", "tejföl", "liszt", "tojás"],
     "ingredients": [
-      {
-        "name": "Liszt",
-        "qty": 0.45,
-        "unit": "kg"
-      },
-      {
-        "name": "Tojás",
-        "qty": 2,
-        "unit": "db"
-      },
-      {
-        "name": "Tejföl",
-        "qty": 300,
-        "unit": "g"
-      },
-      {
-        "name": "Trappista sajt",
-        "qty": 0.25,
-        "unit": "kg"
-      },
-      {
-        "name": "Vaj",
-        "qty": 40,
-        "unit": "g"
-      }
+      { "name": "Liszt", "qty": 0.45, "unit": "kg" },
+      { "name": "Tojás", "qty": 2, "unit": "db" },
+      { "name": "Tejföl", "qty": 300, "unit": "g" },
+      { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" },
+      { "name": "Vaj", "qty": 40, "unit": "g" }
     ],
     "steps": "1. A kifőtt nokedlit összekeverjük tejföllel és sajttal.\n2. Vajazott tepsiben 190 °C-on 20 perc alatt aranybarnára sütjük."
   }
@@ -6660,11 +3560,14 @@
           <div class="item-left">
             <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleItemCheck('${item.id}')" />
             <div>
-              <div class="item-name">${item.name}</div>
-              <div class="item-qty">Mennyiség: <strong>${item.qty} ${item.unit}</strong></div>
+              <div class="item-name">${escapeHtml(item.name)}</div>
+              <div class="item-qty">Mennyiség: <strong>${item.qty} ${escapeHtml(item.unit)}</strong></div>
             </div>
           </div>
-          <button class="btn btn-sm" onclick="removeShoppingItem('${item.id}')">🗑️</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <a class="gvh-link" href="${getGvhSearchUrl(item.name)}" target="_blank" rel="noopener noreferrer" title="Keresés a GVH Árfigyelőben">GVH keresés ↗</a>
+            <button class="btn btn-sm" onclick="removeShoppingItem('${item.id}')">🗑️</button>
+          </div>
         </div>
 
         <div class="cheapest-row">
@@ -6819,12 +3722,14 @@
     updateCartBadges();
   }
 
-  // Indítás: alapértelmezetten betölti mind a 100 magyar receptet
+  // Indítás
+  renderPriceStatusBar();
   renderExclusions();
   renderRecipes();
   renderStores();
   renderPromos();
   updateCartBadges();
+  loadExternalPriceJson(false);
 </script>
 </body>
 </html>
