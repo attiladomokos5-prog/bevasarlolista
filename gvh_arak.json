@@ -1,0 +1,375 @@
+{
+  "updated_at": "2026. 12. 16. 07:00",
+  "source": "GVH Árfigyelő (napi JSON)",
+  "items": {
+    "csirkemell": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1890,
+        "aldi": 1920,
+        "spar": 2190,
+        "tesco": 1990,
+        "penny": 1850,
+        "auchan": 1950,
+        "cba": 2290,
+        "coop": 2350,
+        "real": 2250,
+        "kifli": 2390
+      }
+    },
+    "sertéscomb": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1790,
+        "aldi": 1820,
+        "spar": 1990,
+        "tesco": 1850,
+        "penny": 1750,
+        "auchan": 1790,
+        "cba": 2090,
+        "coop": 2150,
+        "real": 2050,
+        "kifli": 2190
+      }
+    },
+    "marhalábszár": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3690,
+        "aldi": 3750,
+        "spar": 3990,
+        "tesco": 3890,
+        "penny": 3650,
+        "auchan": 3790,
+        "cba": 4190,
+        "coop": 4290,
+        "kifli": 4390
+      }
+    },
+    "darált hús": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1990,
+        "aldi": 2050,
+        "spar": 2290,
+        "tesco": 2150,
+        "penny": 1950,
+        "auchan": 2090,
+        "cba": 2390,
+        "coop": 2450,
+        "kifli": 2490
+      }
+    },
+    "füstölt kolbász": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3490,
+        "aldi": 3590,
+        "spar": 3890,
+        "tesco": 3690,
+        "penny": 3390,
+        "auchan": 3550,
+        "cba": 3790,
+        "coop": 3850,
+        "real": 3750,
+        "kifli": 4190
+      }
+    },
+    "burgonya": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 299,
+        "aldi": 319,
+        "spar": 369,
+        "tesco": 329,
+        "penny": 289,
+        "auchan": 310,
+        "cba": 389,
+        "coop": 399,
+        "real": 379,
+        "kifli": 420
+      }
+    },
+    "vöröshagyma": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 349,
+        "aldi": 359,
+        "spar": 419,
+        "tesco": 379,
+        "penny": 329,
+        "auchan": 349,
+        "cba": 429,
+        "coop": 439,
+        "real": 419,
+        "kifli": 450
+      }
+    },
+    "fokhagyma": {
+      "unit": "db",
+      "prices": {
+        "lidl": 180,
+        "aldi": 185,
+        "spar": 210,
+        "tesco": 195,
+        "penny": 175,
+        "auchan": 189,
+        "cba": 220,
+        "coop": 225,
+        "kifli": 240
+      }
+    },
+    "tv paprika": {
+      "unit": "db",
+      "prices": {
+        "lidl": 199,
+        "aldi": 209,
+        "spar": 239,
+        "tesco": 219,
+        "penny": 189,
+        "auchan": 199,
+        "cba": 249,
+        "coop": 259,
+        "kifli": 269
+      }
+    },
+    "paradicsom": {
+      "unit": "db",
+      "prices": {
+        "lidl": 149,
+        "aldi": 159,
+        "spar": 179,
+        "tesco": 165,
+        "penny": 139,
+        "auchan": 149,
+        "cba": 185,
+        "coop": 189,
+        "kifli": 199
+      }
+    },
+    "sárgarépa": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 369,
+        "aldi": 379,
+        "spar": 429,
+        "tesco": 389,
+        "penny": 349,
+        "auchan": 369,
+        "cba": 449,
+        "coop": 459,
+        "kifli": 479
+      }
+    },
+    "fehérrépa": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 690,
+        "aldi": 720,
+        "spar": 790,
+        "tesco": 740,
+        "penny": 670,
+        "auchan": 699,
+        "cba": 820,
+        "coop": 850,
+        "kifli": 890
+      }
+    },
+    "savanyú káposzta": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 790,
+        "aldi": 820,
+        "spar": 890,
+        "tesco": 840,
+        "penny": 760,
+        "auchan": 799,
+        "cba": 920,
+        "coop": 950,
+        "kifli": 990
+      }
+    },
+    "tejföl": {
+      "unit": "g",
+      "per": 100,
+      "prices": {
+        "lidl": 165,
+        "aldi": 169,
+        "spar": 195,
+        "tesco": 179,
+        "penny": 159,
+        "auchan": 169,
+        "cba": 199,
+        "coop": 205,
+        "real": 195,
+        "kifli": 215
+      }
+    },
+    "tej": {
+      "unit": "l",
+      "prices": {
+        "lidl": 349,
+        "aldi": 349,
+        "spar": 389,
+        "tesco": 359,
+        "penny": 339,
+        "auchan": 349,
+        "cba": 399,
+        "coop": 409,
+        "real": 395,
+        "kifli": 419
+      }
+    },
+    "tojás": {
+      "unit": "db",
+      "prices": {
+        "lidl": 75,
+        "aldi": 76,
+        "spar": 85,
+        "tesco": 79,
+        "penny": 72,
+        "auchan": 76,
+        "cba": 88,
+        "coop": 89,
+        "real": 85,
+        "kifli": 95
+      }
+    },
+    "trappista sajt": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 2590,
+        "aldi": 2650,
+        "spar": 2990,
+        "tesco": 2750,
+        "penny": 2490,
+        "auchan": 2690,
+        "cba": 3090,
+        "coop": 3150,
+        "kifli": 3190
+      }
+    },
+    "túró": {
+      "unit": "g",
+      "per": 250,
+      "prices": {
+        "lidl": 499,
+        "aldi": 509,
+        "spar": 569,
+        "tesco": 529,
+        "penny": 479,
+        "auchan": 499,
+        "cba": 589,
+        "coop": 599,
+        "kifli": 629
+      }
+    },
+    "vaj": {
+      "unit": "g",
+      "per": 100,
+      "prices": {
+        "lidl": 399,
+        "aldi": 409,
+        "spar": 459,
+        "tesco": 429,
+        "penny": 389,
+        "auchan": 399,
+        "cba": 469,
+        "coop": 479,
+        "kifli": 499
+      }
+    },
+    "étolaj": {
+      "unit": "l",
+      "prices": {
+        "lidl": 599,
+        "aldi": 609,
+        "spar": 659,
+        "tesco": 619,
+        "penny": 589,
+        "auchan": 599,
+        "cba": 679,
+        "coop": 689,
+        "ecofamily": 579,
+        "kifli": 699
+      }
+    },
+    "liszt": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 219,
+        "aldi": 225,
+        "spar": 259,
+        "tesco": 229,
+        "penny": 209,
+        "auchan": 219,
+        "cba": 269,
+        "coop": 275,
+        "ecofamily": 215,
+        "kifli": 279
+      }
+    },
+    "rizs": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 549,
+        "aldi": 559,
+        "spar": 629,
+        "tesco": 579,
+        "penny": 529,
+        "auchan": 549,
+        "cba": 649,
+        "coop": 659,
+        "ecofamily": 519,
+        "kifli": 679
+      }
+    },
+    "tészta": {
+      "unit": "g",
+      "per": 500,
+      "prices": {
+        "lidl": 379,
+        "aldi": 389,
+        "spar": 449,
+        "tesco": 399,
+        "penny": 359,
+        "auchan": 379,
+        "cba": 459,
+        "coop": 469,
+        "ecofamily": 349,
+        "kifli": 489
+      }
+    },
+    "fűszerpaprika": {
+      "unit": "g",
+      "per": 100,
+      "prices": {
+        "lidl": 449,
+        "aldi": 459,
+        "spar": 519,
+        "tesco": 479,
+        "penny": 429,
+        "auchan": 449,
+        "cba": 529,
+        "coop": 539,
+        "ecofamily": 419,
+        "kifli": 559
+      }
+    },
+    "kenyér": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 699,
+        "aldi": 719,
+        "spar": 799,
+        "tesco": 749,
+        "penny": 679,
+        "auchan": 719,
+        "cba": 829,
+        "coop": 849,
+        "real": 819,
+        "kifli": 890
+      }
+    }
+  }
+}
