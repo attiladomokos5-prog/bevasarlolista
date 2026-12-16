@@ -24,22 +24,23 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "csirkemell",
         "unit": "kg",
         "must_contain": ["csirkemell"],
-        "exclude": ["sajt", "kenheto", "felvagott", "pástétom", "pastetom", "konzerv"],
-        "min_price": 800,
-        "max_price": 6000,
+        "exclude": ["sajt", "kenheto", "felvagott", "pástétom", "pastetom", "konzerv", "sonkas", "sonkás"],
+        "min_price": 900,
+        "max_price": 5500,
     },
     "sertéscomb": {
         "query": "sertéscomb",
         "unit": "kg",
         "must_contain": ["sertescomb"],
-        "exclude": ["konzerv", "felvagott"],
-        "min_price": 800,
-        "max_price": 6000,
+        "exclude": ["konzerv", "felvagott", "sonka"],
+        "min_price": 900,
+        "max_price": 5500,
     },
     "marhalábszár": {
         "query": "marhalábszár",
         "unit": "kg",
         "must_contain": ["marha"],
+        "exclude": ["konzerv", "kutya", "macska"],
         "min_price": 1500,
         "max_price": 12000,
     },
@@ -47,8 +48,9 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "darált hús",
         "unit": "kg",
         "must_contain": ["daralt"],
-        "min_price": 800,
-        "max_price": 7000,
+        "exclude": ["kutya", "macska"],
+        "min_price": 900,
+        "max_price": 6500,
     },
     "füstölt kolbász": {
         "query": "füstölt kolbász",
@@ -61,21 +63,23 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "burgonya",
         "unit": "kg",
         "must_contain": ["burgonya"],
-        "exclude": ["csipsz", "chips", "püré", "pure", "pehely"],
-        "min_price": 100,
+        "exclude": ["csipsz", "chips", "püré", "pure", "pehely", "krokett"],
+        "min_price": 120,
         "max_price": 1500,
     },
     "vöröshagyma": {
         "query": "vöröshagyma",
         "unit": "kg",
         "must_contain": ["hagyma"],
-        "min_price": 100,
+        "exclude": ["sult", "sült", "granulatum", "por"],
+        "min_price": 120,
         "max_price": 1500,
     },
     "fokhagyma": {
         "query": "fokhagyma",
         "unit": "db",
         "must_contain": ["fokhagyma"],
+        "exclude": ["krem", "krém", "paszta", "granulatum", "por"],
         "min_price": 30,
         "max_price": 1500,
     },
@@ -83,7 +87,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "paprika",
         "unit": "db",
         "must_contain": ["paprika"],
-        "exclude": ["fűszerpaprika", "fuszerpaprika", "őrölt", "orolt", "krém", "krem"],
+        "exclude": ["fűszerpaprika", "fuszerpaprika", "őrölt", "orolt", "krém", "krem", "csipos", "csípős"],
         "min_price": 40,
         "max_price": 1500,
     },
@@ -91,7 +95,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "paradicsom",
         "unit": "db",
         "must_contain": ["paradicsom"],
-        "exclude": ["püré", "pure", "sűrítmény", "suritmeny", "lé", "le", "szósz", "szosz"],
+        "exclude": ["püré", "pure", "sűrítmény", "suritmeny", "lé", "le", "szósz", "szosz", "konzerv", "passata"],
         "min_price": 40,
         "max_price": 1500,
     },
@@ -99,14 +103,15 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "sárgarépa",
         "unit": "kg",
         "must_contain": ["repa"],
-        "min_price": 100,
+        "exclude": ["le", "lé"],
+        "min_price": 120,
         "max_price": 1500,
     },
     "fehérrépa": {
         "query": "fehérrépa",
         "unit": "kg",
         "must_contain": ["repa"],
-        "min_price": 100,
+        "min_price": 120,
         "max_price": 2000,
     },
     "savanyú káposzta": {
@@ -128,15 +133,15 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "tej",
         "unit": "l",
         "must_contain": ["tej"],
-        "exclude": ["sűrített", "suritett", "kókusz", "kokusz", "mandula", "zab", "szója", "szoja", "tejpor"],
-        "min_price": 150,
+        "exclude": ["sűrített", "suritett", "kókusz", "kokusz", "mandula", "zab", "szója", "szoja", "tejpor", "rizs", "kakaó", "kakaos"],
+        "min_price": 180,
         "max_price": 1200,
     },
     "tojás": {
         "query": "tojás",
         "unit": "db",
         "must_contain": ["tojas"],
-        "exclude": ["tészta", "teszta", "likőr", "likor", "festék", "festek"],
+        "exclude": ["tészta", "teszta", "likőr", "likor", "festék", "festek", "hab"],
         "min_price": 40,
         "max_price": 300,
     },
@@ -144,15 +149,15 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "trappista",
         "unit": "kg",
         "must_contain": ["trappista"],
-        "min_price": 1200,
-        "max_price": 8000,
+        "min_price": 1400,
+        "max_price": 7500,
     },
     "túró": {
         "query": "túró",
         "unit": "g",
         "per": 250,
         "must_contain": ["turo"],
-        "exclude": ["rudi", "krém", "krem", "desszert", "gombóc", "gomboc"],
+        "exclude": ["rudi", "krém", "krem", "desszert", "gombóc", "gomboc", "torta"],
         "min_price": 150,
         "max_price": 2000,
     },
@@ -161,7 +166,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "unit": "g",
         "per": 100,
         "must_contain": ["vaj"],
-        "exclude": ["krém", "krem", "margarin", "mogyoróvaj", "mogyorovaj"],
+        "exclude": ["krém", "krem", "margarin", "mogyoróvaj", "mogyorovaj", "sós", "sos"],
         "min_price": 150,
         "max_price": 2000,
     },
@@ -169,6 +174,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "étolaj",
         "unit": "l",
         "must_contain": ["olaj"],
+        "exclude": ["motor", "keno", "naptej", "illó", "illo"],
         "min_price": 350,
         "max_price": 3500,
     },
@@ -176,14 +182,14 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "query": "liszt",
         "unit": "kg",
         "must_contain": ["liszt"],
-        "min_price": 100,
+        "min_price": 120,
         "max_price": 1500,
     },
     "rizs": {
         "query": "rizs",
         "unit": "kg",
         "must_contain": ["rizs"],
-        "exclude": ["tejberizs", "puding"],
+        "exclude": ["tejberizs", "puding", "ital", "tej"],
         "min_price": 200,
         "max_price": 2500,
     },
@@ -276,49 +282,59 @@ def parse_number(val: Any) -> float | None:
     return None
 
 
-def normalize_price_from_gvh(
+def compute_normalized_price(
     amount: float,
     unit_amount: float | None,
     product_unit: str,
     packaging: str,
     target_cfg: dict[str, Any],
-) -> int:
+) -> int | None:
+    """
+    A GVH-nál:
+    - unitAmount: egységár a termék `unit` mezőjére (pl. Ft/kg, Ft/l, Ft/db)
+    - amount: csomagolási/akciós ár
+    - packaging: kiszerelés (pl. "0.1" kg, "0.14" kg)
+    """
     target_unit = target_cfg["unit"]
     per = target_cfg.get("per", 1)
     u_norm = normalize_text(product_unit)
     pkg_num = parse_number(packaging)
 
-    qty = unit_amount if (unit_amount is not None and unit_amount > 0) else (pkg_num or 1.0)
+    # Ha van unitAmount, az már a termék `unit` egységére vetített ár
+    base_unit_price: float | None = unit_amount if (unit_amount is not None and unit_amount > 0) else None
+    if base_unit_price is None:
+        if pkg_num is not None and pkg_num > 0:
+            base_unit_price = amount / pkg_num
+        else:
+            base_unit_price = amount
 
     if target_unit == "kg":
-        if u_norm in ("kg",):
-            return round(amount / qty) if qty != 1.0 else round(amount)
+        if u_norm in ("kg", ""):
+            return round(base_unit_price)
         if u_norm in ("g", "dkg"):
-            grams = qty * (10.0 if u_norm == "dkg" else 1.0)
-            return round((amount / grams) * 1000)
-        return round(amount)
+            mult = 100.0 if u_norm == "dkg" else 1000.0
+            return round(base_unit_price * mult)
+        return round(base_unit_price)
 
     if target_unit == "l":
-        if u_norm in ("l", "liter"):
-            return round(amount / qty) if qty != 1.0 else round(amount)
+        if u_norm in ("l", "liter", ""):
+            return round(base_unit_price)
         if u_norm in ("dl", "cl", "ml"):
-            mult = 100.0 if u_norm == "dl" else (10.0 if u_norm == "cl" else 1.0)
-            ml = qty * mult
-            return round((amount / ml) * 1000)
-        return round(amount)
+            mult = 10.0 if u_norm == "dl" else (100.0 if u_norm == "cl" else 1000.0)
+            return round(base_unit_price * mult)
+        return round(base_unit_price)
 
     if target_unit == "g":
-        if u_norm in ("kg",):
-            price_per_kg = amount / qty
-            return round((price_per_kg / 1000.0) * per)
+        if u_norm in ("kg", ""):
+            return round((base_unit_price / 1000.0) * per)
         if u_norm in ("g", "dkg"):
-            grams = qty * (10.0 if u_norm == "dkg" else 1.0)
-            return round((amount / grams) * per)
-        return round(amount)
+            grams_per_unit = 10.0 if u_norm == "dkg" else 1.0
+            price_per_g = base_unit_price / grams_per_unit
+            return round(price_per_g * per)
+        return round(base_unit_price)
 
-    if qty > 1.0:
-        return round(amount / qty)
-    return round(amount)
+    # db esetén
+    return round(base_unit_price)
 
 
 def fetch_search_products(term: str) -> list[dict[str, Any]]:
@@ -337,25 +353,6 @@ def fetch_search_products(term: str) -> list[dict[str, Any]]:
             raw = resp.read().decode("utf-8", errors="replace")
             data = json.loads(raw)
             products = data.get("products") if isinstance(data, dict) else None
-            if term == "csirkemell" and isinstance(products, list):
-                sample = []
-                for p in products[:3]:
-                    if not isinstance(p, dict):
-                        continue
-                    chains_sample = []
-                    for ch in (p.get("pricesOfChainStores") or [])[:2]:
-                        if isinstance(ch, dict):
-                            chains_sample.append({
-                                "chain": ch.get("name"),
-                                "prices": (ch.get("prices") or [])[:2],
-                            })
-                    sample.append({
-                        "name": p.get("name"),
-                        "unit": p.get("unit"),
-                        "packaging": p.get("packaging"),
-                        "chains": chains_sample,
-                    })
-                print(f"DEBUG_CSIRKEMELL: {json.dumps(sample, ensure_ascii=False)}")
             if isinstance(products, list):
                 return [p for p in products if isinstance(p, dict)]
     except HTTPError as exc:
@@ -405,14 +402,14 @@ def extract_prices_for_item(products: list[dict[str, Any]], target_cfg: dict[str
                 if amount is None:
                     continue
                 unit_amount = parse_number(p_entry.get("unitAmount"))
-                converted = normalize_price_from_gvh(
+                converted = compute_normalized_price(
                     amount=amount,
                     unit_amount=unit_amount,
                     product_unit=product_unit,
                     packaging=packaging,
                     target_cfg=target_cfg,
                 )
-                if min_price <= converted <= max_price:
+                if converted is not None and min_price <= converted <= max_price:
                     if store_id not in best_by_store or converted < best_by_store[store_id]:
                         best_by_store[store_id] = converted
 
