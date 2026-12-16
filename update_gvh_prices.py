@@ -20,31 +20,196 @@ USER_AGENT = (
 )
 
 TRACKED_ITEMS: dict[str, dict[str, Any]] = {
-    "csirkemell": {"query": "csirkemell", "unit": "kg", "must_contain": ["csirkemell"]},
-    "sertéscomb": {"query": "sertéscomb", "unit": "kg", "must_contain": ["sertescomb"]},
-    "marhalábszár": {"query": "marhalábszár", "unit": "kg", "must_contain": ["marha"]},
-    "darált hús": {"query": "darált hús", "unit": "kg", "must_contain": ["daralt"]},
-    "füstölt kolbász": {"query": "füstölt kolbász", "unit": "kg", "must_contain": ["kolbasz"]},
-    "burgonya": {"query": "burgonya", "unit": "kg", "must_contain": ["burgonya"]},
-    "vöröshagyma": {"query": "vöröshagyma", "unit": "kg", "must_contain": ["hagyma"]},
-    "fokhagyma": {"query": "fokhagyma", "unit": "db", "must_contain": ["fokhagyma"]},
-    "tv paprika": {"query": "paprika", "unit": "db", "must_contain": ["paprika"]},
-    "paradicsom": {"query": "paradicsom", "unit": "db", "must_contain": ["paradicsom"]},
-    "sárgarépa": {"query": "sárgarépa", "unit": "kg", "must_contain": ["repa"]},
-    "fehérrépa": {"query": "fehérrépa", "unit": "kg", "must_contain": ["repa"]},
-    "savanyú káposzta": {"query": "savanyú káposzta", "unit": "kg", "must_contain": ["kaposzta"]},
-    "tejföl": {"query": "tejföl", "unit": "g", "per": 100, "must_contain": ["tejfol"]},
-    "tej": {"query": "tej", "unit": "l", "must_contain": ["tej"]},
-    "tojás": {"query": "tojás", "unit": "db", "must_contain": ["tojas"]},
-    "trappista sajt": {"query": "trappista", "unit": "kg", "must_contain": ["trappista"]},
-    "túró": {"query": "túró", "unit": "g", "per": 250, "must_contain": ["turo"]},
-    "vaj": {"query": "vaj", "unit": "g", "per": 100, "must_contain": ["vaj"]},
-    "étolaj": {"query": "étolaj", "unit": "l", "must_contain": ["olaj"]},
-    "liszt": {"query": "liszt", "unit": "kg", "must_contain": ["liszt"]},
-    "rizs": {"query": "rizs", "unit": "kg", "must_contain": ["rizs"]},
-    "tészta": {"query": "tészta", "unit": "g", "per": 500, "must_contain": ["teszta"]},
-    "fűszerpaprika": {"query": "fűszerpaprika", "unit": "g", "per": 100, "must_contain": ["paprika"]},
-    "kenyér": {"query": "kenyér", "unit": "kg", "must_contain": ["kenyer"]},
+    "csirkemell": {
+        "query": "csirkemell",
+        "unit": "kg",
+        "must_contain": ["csirkemell"],
+        "exclude": ["sajt", "kenheto", "felvagott", "pástétom", "pastetom", "konzerv"],
+        "min_price": 800,
+        "max_price": 6000,
+    },
+    "sertéscomb": {
+        "query": "sertéscomb",
+        "unit": "kg",
+        "must_contain": ["sertescomb"],
+        "exclude": ["konzerv", "felvagott"],
+        "min_price": 800,
+        "max_price": 6000,
+    },
+    "marhalábszár": {
+        "query": "marhalábszár",
+        "unit": "kg",
+        "must_contain": ["marha"],
+        "min_price": 1500,
+        "max_price": 12000,
+    },
+    "darált hús": {
+        "query": "darált hús",
+        "unit": "kg",
+        "must_contain": ["daralt"],
+        "min_price": 800,
+        "max_price": 7000,
+    },
+    "füstölt kolbász": {
+        "query": "füstölt kolbász",
+        "unit": "kg",
+        "must_contain": ["kolbasz"],
+        "min_price": 1200,
+        "max_price": 10000,
+    },
+    "burgonya": {
+        "query": "burgonya",
+        "unit": "kg",
+        "must_contain": ["burgonya"],
+        "exclude": ["csipsz", "chips", "püré", "pure", "pehely"],
+        "min_price": 100,
+        "max_price": 1500,
+    },
+    "vöröshagyma": {
+        "query": "vöröshagyma",
+        "unit": "kg",
+        "must_contain": ["hagyma"],
+        "min_price": 100,
+        "max_price": 1500,
+    },
+    "fokhagyma": {
+        "query": "fokhagyma",
+        "unit": "db",
+        "must_contain": ["fokhagyma"],
+        "min_price": 30,
+        "max_price": 1500,
+    },
+    "tv paprika": {
+        "query": "paprika",
+        "unit": "db",
+        "must_contain": ["paprika"],
+        "exclude": ["fűszerpaprika", "fuszerpaprika", "őrölt", "orolt", "krém", "krem"],
+        "min_price": 40,
+        "max_price": 1500,
+    },
+    "paradicsom": {
+        "query": "paradicsom",
+        "unit": "db",
+        "must_contain": ["paradicsom"],
+        "exclude": ["püré", "pure", "sűrítmény", "suritmeny", "lé", "le", "szósz", "szosz"],
+        "min_price": 40,
+        "max_price": 1500,
+    },
+    "sárgarépa": {
+        "query": "sárgarépa",
+        "unit": "kg",
+        "must_contain": ["repa"],
+        "min_price": 100,
+        "max_price": 1500,
+    },
+    "fehérrépa": {
+        "query": "fehérrépa",
+        "unit": "kg",
+        "must_contain": ["repa"],
+        "min_price": 100,
+        "max_price": 2000,
+    },
+    "savanyú káposzta": {
+        "query": "savanyú káposzta",
+        "unit": "kg",
+        "must_contain": ["kaposzta"],
+        "min_price": 150,
+        "max_price": 2500,
+    },
+    "tejföl": {
+        "query": "tejföl",
+        "unit": "g",
+        "per": 100,
+        "must_contain": ["tejfol"],
+        "min_price": 50,
+        "max_price": 800,
+    },
+    "tej": {
+        "query": "tej",
+        "unit": "l",
+        "must_contain": ["tej"],
+        "exclude": ["sűrített", "suritett", "kókusz", "kokusz", "mandula", "zab", "szója", "szoja", "tejpor"],
+        "min_price": 150,
+        "max_price": 1200,
+    },
+    "tojás": {
+        "query": "tojás",
+        "unit": "db",
+        "must_contain": ["tojas"],
+        "exclude": ["tészta", "teszta", "likőr", "likor", "festék", "festek"],
+        "min_price": 40,
+        "max_price": 300,
+    },
+    "trappista sajt": {
+        "query": "trappista",
+        "unit": "kg",
+        "must_contain": ["trappista"],
+        "min_price": 1200,
+        "max_price": 8000,
+    },
+    "túró": {
+        "query": "túró",
+        "unit": "g",
+        "per": 250,
+        "must_contain": ["turo"],
+        "exclude": ["rudi", "krém", "krem", "desszert", "gombóc", "gomboc"],
+        "min_price": 150,
+        "max_price": 2000,
+    },
+    "vaj": {
+        "query": "vaj",
+        "unit": "g",
+        "per": 100,
+        "must_contain": ["vaj"],
+        "exclude": ["krém", "krem", "margarin", "mogyoróvaj", "mogyorovaj"],
+        "min_price": 150,
+        "max_price": 2000,
+    },
+    "étolaj": {
+        "query": "étolaj",
+        "unit": "l",
+        "must_contain": ["olaj"],
+        "min_price": 350,
+        "max_price": 3500,
+    },
+    "liszt": {
+        "query": "liszt",
+        "unit": "kg",
+        "must_contain": ["liszt"],
+        "min_price": 100,
+        "max_price": 1500,
+    },
+    "rizs": {
+        "query": "rizs",
+        "unit": "kg",
+        "must_contain": ["rizs"],
+        "exclude": ["tejberizs", "puding"],
+        "min_price": 200,
+        "max_price": 2500,
+    },
+    "tészta": {
+        "query": "tészta",
+        "unit": "g",
+        "per": 500,
+        "must_contain": ["teszta"],
+        "min_price": 120,
+        "max_price": 2000,
+    },
+    "fűszerpaprika": {
+        "query": "fűszerpaprika",
+        "unit": "g",
+        "per": 100,
+        "must_contain": ["paprika"],
+        "min_price": 150,
+        "max_price": 4000,
+    },
+    "kenyér": {
+        "query": "kenyér",
+        "unit": "kg",
+        "must_contain": ["kenyer"],
+        "min_price": 250,
+        "max_price": 3000,
+    },
 }
 
 STORE_ALIASES: dict[str, str] = {
@@ -170,8 +335,6 @@ def fetch_search_products(term: str) -> list[dict[str, Any]]:
     try:
         with urlopen(req, timeout=15) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
-            if term == "csirkemell":
-                print(f"DEBUG ({term}) status={resp.status} len={len(raw)} head={raw[:300]!r}")
             data = json.loads(raw)
             if isinstance(data, dict) and isinstance(data.get("products"), list):
                 return [p for p in data["products"] if isinstance(p, dict)]
@@ -187,10 +350,15 @@ def fetch_search_products(term: str) -> list[dict[str, Any]]:
 def extract_prices_for_item(products: list[dict[str, Any]], target_cfg: dict[str, Any]) -> dict[str, int]:
     best_by_store: dict[str, int] = {}
     must_contain = [normalize_text(tok) for tok in target_cfg.get("must_contain", [])]
+    exclude_tokens = [normalize_text(tok) for tok in target_cfg.get("exclude", [])]
+    min_price = target_cfg.get("min_price", 1)
+    max_price = target_cfg.get("max_price", 1_000_000)
 
     for prod in products:
         prod_name_norm = normalize_text(str(prod.get("name") or ""))
         if must_contain and not any(tok in prod_name_norm for tok in must_contain):
+            continue
+        if exclude_tokens and any(tok in prod_name_norm for tok in exclude_tokens):
             continue
 
         product_unit = str(prod.get("unit") or prod.get("unitTitle") or "")
@@ -224,7 +392,7 @@ def extract_prices_for_item(products: list[dict[str, Any]], target_cfg: dict[str
                     packaging=packaging,
                     target_cfg=target_cfg,
                 )
-                if converted > 0:
+                if min_price <= converted <= max_price:
                     if store_id not in best_by_store or converted < best_by_store[store_id]:
                         best_by_store[store_id] = converted
 
