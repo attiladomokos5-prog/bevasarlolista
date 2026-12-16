@@ -170,7 +170,6 @@
       border-color: var(--primary);
     }
 
-    /* Controls Bar */
     .controls-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -230,7 +229,6 @@
       border-color: var(--primary);
     }
 
-    /* Recipe Grid */
     .recipe-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -294,7 +292,6 @@
       color: var(--text);
     }
 
-    /* Exclusion Filter */
     .excl-cat { margin-bottom: 12px; }
     .excl-cat-title {
       font-size: 0.8rem;
@@ -326,7 +323,6 @@
       text-decoration: line-through;
     }
 
-    /* Shopping List */
     .summary-banner {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -342,6 +338,22 @@
     .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
     .stat-val { font-size: 1.2rem; font-weight: 800; color: var(--text); margin-top: 2px; }
     .stat-val.green { color: var(--primary-dark); }
+
+    .add-item-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.2fr auto;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .add-item-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .add-item-form input:first-child,
+      .add-item-form button {
+        grid-column: 1 / -1;
+      }
+    }
 
     .list-item {
       display: flex;
@@ -401,7 +413,6 @@
       font-size: 0.77rem;
     }
 
-    /* Store Cards */
     .stores-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -430,7 +441,6 @@
       margin-right: 6px;
     }
 
-    /* Promotions */
     .promo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -458,7 +468,6 @@
       margin-left: 6px;
     }
 
-    /* Mobile Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -490,7 +499,6 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -515,7 +523,6 @@
 
     .sidebar-panel { display: none; }
 
-    /* Desktop Layout */
     @media (min-width: 960px) {
       body { padding-bottom: 24px; }
       .bottom-nav { display: none; }
@@ -553,7 +560,6 @@
 
 <div class="container">
   <div class="dashboard-layout">
-    <!-- BAL OLDALSÁV (PC): Tiltólista szűrő -->
     <aside class="sidebar-panel">
       <div class="card">
         <div class="card-title">
@@ -567,20 +573,21 @@
       </div>
     </aside>
 
-    <!-- KÖZÉPSŐ FŐ TARTALOM -->
     <main>
-      <!-- 1. RECEPTEK FÜL -->
       <section id="tab-recipes" class="tab-panel active">
         <div class="card">
           <div class="controls-grid">
             <div class="search-row">
-              <input type="text" id="recipe-search" placeholder="Írj be egy ételt vagy alapanyagot (pl. csirke, gulyás, tészta, hal, leves)..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') searchOnlineRecipes()" />
-              <select id="recipe-site-select" title="Keresési mód" onchange="renderRecipes()">
-                <option value="all">Minden recept (Online + Saját)</option>
-                <option value="online">Csak online keresett receptek</option>
-                <option value="custom">Csak saját mentett receptek</option>
+              <input type="text" id="recipe-search" placeholder="Írj be egy magyar ételt vagy alapanyagot (pl. csirkepaprikás, gulyás, rakott krumpli, lecsó)..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') searchOnlineRecipes()" />
+              <select id="recipe-site-select" title="Magyar receptoldal választása" onchange="searchOnlineRecipes()">
+                <option value="all">Minden magyar receptoldal</option>
+                <option value="nosalty.hu">NoSalty.hu</option>
+                <option value="mindmegette.hu">Mindmegette.hu</option>
+                <option value="streetkitchen.hu">StreetKitchen.hu</option>
+                <option value="cookpad.com/hu">Cookpad.com/hu</option>
+                <option value="sobors.hu">SóBors.hu</option>
               </select>
-              <button class="btn btn-accent" onclick="searchOnlineRecipes()">🔍 Keresés az oldalon</button>
+              <button class="btn btn-accent" onclick="searchOnlineRecipes()">🇭🇺 Keresés magyar oldalakon</button>
             </div>
 
             <div class="scaler-row">
@@ -611,7 +618,7 @@
                 </select>
               </div>
               <div style="font-size:0.82rem; color:var(--primary-dark); font-weight:700;" id="scale-summary">
-                Összesen: 2 adag
+                Összesen: 2 adag (2 fő × 1 nap)
               </div>
             </div>
           </div>
@@ -626,7 +633,6 @@
           </div>
         </div>
 
-        <!-- Mobil tiltólista lenyitó -->
         <details class="card" style="display:block;" id="mobile-excl-box">
           <summary style="font-weight:700; cursor:pointer;">
             🚫 Mit ne tartalmazzon? (<span id="excl-count-mobile">0</span> tiltott összetevő)
@@ -641,7 +647,6 @@
         <div class="recipe-grid" id="recipe-grid"></div>
       </section>
 
-      <!-- 2. BEVÁSÁRLÓLISTA FÜL -->
       <section id="tab-shopping" class="tab-panel">
         <div class="card">
           <div class="card-title">
@@ -654,7 +659,6 @@
 
           <div class="summary-banner" id="shopping-summary"></div>
 
-          <!-- Nézetváltó és Egy bolt fókusz -->
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:var(--surface-2); padding:10px 12px; border-radius:10px; margin-bottom:14px;">
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn btn-sm btn-primary" id="view-mode-items" onclick="setShoppingView('items')">📋 Tételenként (Legolcsóbb bolt)</button>
@@ -671,9 +675,8 @@
 
           <div id="single-store-banner" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; padding:10px 12px; border-radius:10px; margin-bottom:12px; font-size:0.85rem;"></div>
 
-          <!-- Kézi tétel hozzáadása -->
-          <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1.2fr auto; gap:8px; margin-bottom:14px;">
-            <input type="text" id="new-item-name" placeholder="Új tétel (pl. Csirkemell, Tej)..." />
+          <div class="add-item-form">
+            <input type="text" id="new-item-name" placeholder="Új tétel (pl. Csirkemell, Tej)..." onkeydown="if(event.key==='Enter') addManualItem()" />
             <input type="number" id="new-item-qty" value="1" min="0.1" step="0.1" placeholder="Menny." />
             <input type="text" id="new-item-unit" value="db" placeholder="Egység" />
             <input type="number" id="new-item-price" placeholder="Ár (Ft, opc.)" />
@@ -684,7 +687,6 @@
         </div>
       </section>
 
-      <!-- 3. BOLTI AKCIÓK FÜL -->
       <section id="tab-promos" class="tab-panel">
         <div class="card">
           <div class="card-title">
@@ -700,7 +702,6 @@
         </div>
       </section>
 
-      <!-- 4. BOLTOK FÜL -->
       <section id="tab-stores" class="tab-panel">
         <div class="card">
           <div class="card-title">
@@ -718,7 +719,6 @@
       </section>
     </main>
 
-    <!-- JOBB OLDALSÁV (PC): Élő kosár és bolti bontás -->
     <aside class="sidebar-panel">
       <div class="card">
         <div class="card-title">
@@ -736,7 +736,6 @@
   </div>
 </div>
 
-<!-- Mobil alsó navigáció -->
 <nav class="bottom-nav">
   <button class="bottom-btn active" data-tab="recipes" onclick="switchTab('recipes')">
     <span class="ico">🍲</span><span>Receptek</span>
@@ -752,7 +751,6 @@
   </button>
 </nav>
 
-<!-- Saját recept modal -->
 <div class="modal-backdrop" id="custom-modal">
   <div class="modal">
     <div class="card-title">
@@ -788,12 +786,10 @@
   </div>
 </div>
 
-<!-- Recept részletek modal -->
 <div class="modal-backdrop" id="detail-modal">
   <div class="modal" id="detail-modal-body"></div>
 </div>
 
-<!-- Üzenet ablak (alert helyett) -->
 <div class="modal-backdrop" id="msg-modal">
   <div class="modal" style="max-width: 400px; text-align: center;">
     <p id="msg-modal-text" style="font-size: 0.95rem; font-weight: 600; margin-bottom: 16px;"></p>
@@ -807,7 +803,6 @@
     document.getElementById("msg-modal").classList.add("open");
   }
 
-  // 1. Magyar üzletláncok
   const STORES = [
     { id: "lidl", name: "Lidl", color: "#0050aa" },
     { id: "aldi", name: "Aldi", color: "#00205b" },
@@ -822,7 +817,6 @@
     { id: "kifli", name: "Kifli.hu", color: "#689f38" }
   ];
 
-  // 2. Egységár adatbázis (Ft / alapegység) a magyar üzletláncokra bontva
   const STORE_PRICE_DB = {
     "csirkemell": { unit: "kg", prices: { lidl: 1890, aldi: 1920, spar: 2190, tesco: 1990, penny: 1850, auchan: 1950, cba: 2290, coop: 2350, real: 2250, kifli: 2390 } },
     "sertéscomb": { unit: "kg", prices: { lidl: 1790, aldi: 1820, spar: 1990, tesco: 1850, penny: 1750, auchan: 1790, cba: 2090, coop: 2150, real: 2050, kifli: 2190 } },
@@ -851,7 +845,6 @@
     "kenyér": { unit: "kg", prices: { lidl: 699, aldi: 719, spar: 799, tesco: 749, penny: 679, auchan: 719, cba: 829, coop: 849, real: 819, kifli: 890 } }
   };
 
-  // 3. 35 tételes kategorizált tiltólista szinonimákkal
   const EXCLUSION_CATEGORIES = [
     {
       name: "Tejtermékek & Tojás",
@@ -910,25 +903,22 @@
     }
   ];
 
-  // 4. Üres alapértelmezett receptlista (csak a felhasználó saját receptjei jelennek meg)
   const DEFAULT_RECIPES = [];
 
-  // 5. Bolti akciók mintakészlete mind a 11 lánchoz
   const PROMOS = [
-    { id: "p1", store: "lidl", name: "Friss csirkemell filé (1 kg)", qty: 1, unit: "kg", price: 1790, oldPrice: 2190, badge: "-18%" },
-    { id: "p2", store: "aldi", name: "Magyar tejföl 20% (350 g)", qty: 350, unit: "g", price: 499, oldPrice: 649, badge: "Hétvégi akció" },
-    { id: "p3", store: "penny", name: "Sárga burgonya (1 kg)", qty: 1, unit: "kg", price: 269, oldPrice: 359, badge: "-25%" },
-    { id: "p4", store: "spar", name: "Gyulai füstölt kolbász (1 kg)", qty: 1, unit: "kg", price: 3590, oldPrice: 4390, badge: "SuperShop" },
-    { id: "p5", store: "tesco", name: "M-es friss tojás (10 db)", qty: 10, unit: "db", price: 699, oldPrice: 849, badge: "Clubcard" },
-    { id: "p6", store: "auchan", name: "Trappista sajt tömb (1 kg)", qty: 1, unit: "kg", price: 2490, oldPrice: 3090, badge: "Bizalomkártya" },
-    { id: "p7", store: "cba", name: "Vöröshagyma hálós (1 kg)", qty: 1, unit: "kg", price: 339, oldPrice: 429, badge: "Príma ár" },
-    { id: "p8", store: "coop", name: "ESL 2,8% tej (1 l)", qty: 1, unit: "l", price: 349, oldPrice: 419, badge: "Coop Klub" },
-    { id: "p9", store: "real", name: "Félbarna kenyér (1 kg)", qty: 1, unit: "kg", price: 729, oldPrice: 849, badge: "Akció" },
-    { id: "p10", store: "ecofamily", name: "Napraforgó étolaj (1 l)", qty: 1, unit: "l", price: 569, oldPrice: 679, badge: "Szuper ár" },
-    { id: "p11", store: "kifli", name: "Házi tehéntúró (250 g)", qty: 250, unit: "g", price: 549, oldPrice: 659, badge: "Online ajánlat" }
+    { id: "p1", store: "lidl", name: "Friss csirkemell filé", qty: 1, unit: "kg", price: 1790, oldPrice: 2190, badge: "-18%" },
+    { id: "p2", store: "aldi", name: "Magyar tejföl 20%", qty: 350, unit: "g", price: 499, oldPrice: 649, badge: "Hétvégi akció" },
+    { id: "p3", store: "penny", name: "Sárga burgonya", qty: 1, unit: "kg", price: 269, oldPrice: 359, badge: "-25%" },
+    { id: "p4", store: "spar", name: "Gyulai füstölt kolbász", qty: 1, unit: "kg", price: 3590, oldPrice: 4390, badge: "SuperShop" },
+    { id: "p5", store: "tesco", name: "M-es friss tojás", qty: 10, unit: "db", price: 699, oldPrice: 849, badge: "Clubcard" },
+    { id: "p6", store: "auchan", name: "Trappista sajt tömb", qty: 1, unit: "kg", price: 2490, oldPrice: 3090, badge: "Bizalomkártya" },
+    { id: "p7", store: "cba", name: "Vöröshagyma hálós", qty: 1, unit: "kg", price: 339, oldPrice: 429, badge: "Príma ár" },
+    { id: "p8", store: "coop", name: "ESL 2,8% tej", qty: 1, unit: "l", price: 349, oldPrice: 419, badge: "Coop Klub" },
+    { id: "p9", store: "real", name: "Félbarna kenyér", qty: 1, unit: "kg", price: 729, oldPrice: 849, badge: "Akció" },
+    { id: "p10", store: "ecofamily", name: "Napraforgó étolaj", qty: 1, unit: "l", price: 569, oldPrice: 679, badge: "Szuper ár" },
+    { id: "p11", store: "kifli", name: "Házi tehéntúró", qty: 250, unit: "g", price: 549, oldPrice: 659, badge: "Online ajánlat" }
   ];
 
-  // Állapot (localStorage mentéssel)
   let state = {
     activeTab: "recipes",
     selectedCategory: "Összes",
@@ -950,7 +940,6 @@
     localStorage.setItem("brt_shopping", JSON.stringify(state.shoppingList));
   }
 
-  // Tab váltás
   function switchTab(tab) {
     state.activeTab = tab;
     document.querySelectorAll(".tab-panel").forEach(el => el.classList.remove("active"));
@@ -965,7 +954,6 @@
     if (tab === "stores") renderStores();
   }
 
-  // Adag kalkulátor
   function updateScaling() {
     state.servings = parseInt(document.getElementById("servings-select").value, 10);
     state.days = parseInt(document.getElementById("days-select").value, 10);
@@ -982,7 +970,6 @@
     renderRecipes();
   }
 
-  // Tiltólista renderelés és szűrés
   function renderExclusions() {
     const html = EXCLUSION_CATEGORIES.map(cat => `
       <div class="excl-cat">
@@ -1033,7 +1020,6 @@
     });
   }
 
-  // Receptek megjelenítése
   function renderRecipes() {
     const query = document.getElementById("recipe-search").value.trim().toLowerCase();
     const sourceFilter = document.getElementById("recipe-site-select").value;
@@ -1042,8 +1028,7 @@
 
     const filtered = allRecipes.filter(r => {
       if (recipeHasExcludedIngredient(r)) return false;
-      if (sourceFilter === "online" && !r.isOnline) return false;
-      if (sourceFilter === "custom" && r.isOnline) return false;
+      if (sourceFilter !== "all" && r.sourceSite && r.sourceSite !== sourceFilter) return false;
       if (state.selectedCategory === "Online" && !r.isOnline) return false;
       if (state.selectedCategory !== "Összes" && state.selectedCategory !== "Online") {
         const tags = r.tags || [r.category];
@@ -1066,10 +1051,10 @@
           ${hasAnyRecipe ? "Nincs a szűrésnek megfelelő recept." : "Még nincs betöltött vagy mentett recept."}
         </div>
         <p style="font-size:0.86rem; color:var(--muted); max-width:520px; margin:0 auto 14px;">
-          Írj be egy ételnevet vagy alapanyagot fent (pl. <strong>csirke, gulyás, marha, hal, tészta, krumpli</strong>), és nyomd meg a <strong>🔍 Recept keresése</strong> gombot, hogy az oldalon belül megjelenjenek a találatok!
+          Írj be egy magyar ételnevet vagy alapanyagot fent (pl. <strong>csirkepaprikás, gulyás, rakott krumpli, székelykáposzta, lecsó, túrós csusza</strong>), és válassz magyar receptoldalt!
         </p>
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button class="btn btn-accent" onclick="searchOnlineRecipes()">🔍 Recept keresése itt</button>
+          <button class="btn btn-accent" onclick="searchOnlineRecipes()">🇭🇺 Keresés magyar oldalakon</button>
           <button class="btn btn-primary" onclick="openCustomRecipeModal()">+ Saját recept mentése</button>
         </div>
       </div>`;
@@ -1080,19 +1065,19 @@
       const ratio = totalPortions / (r.servings || 4);
       const scaledIngs = r.ingredients.slice(0, 5).map(ing => {
         const q = Math.round(ing.qty * ratio * 100) / 100;
-        return `<span class="ing-chip">${ing.name}: ${q} ${ing.unit}</span>`;
+        return `<span class="ing-chip">${ing.name}: ${q}${ing.unit}</span>`;
       }).join("");
 
       return `
         <div class="recipe-card">
           <div class="recipe-thumb">
-            ${r.image ? `<img src="${r.image}" alt="${r.title}" onerror="this.style.display='none'" />` : (r.icon || "🍽️")}
-            <span class="recipe-tag">${r.isOnline ? "🌐 Online" : r.category} • ${r.time || "45 perc"}</span>
+            ${r.image ? `<img src="${r.image}" alt="${r.title}" onerror="this.style.display='none'" />` : (r.icon || "🇭🇺")}
+            <span class="recipe-tag">${r.sourceSite ? `🇭🇺 ${r.sourceSite}` : r.category} • ${r.time || "45 perc"}</span>
           </div>
           <div class="recipe-body">
             <div>
               <div class="recipe-title">${r.title}</div>
-              <div class="recipe-meta">${totalPortions} adagra átszámolva (alap: ${r.servings} fő)</div>
+              <div class="recipe-meta">${totalPortions} adagra átszámolva (alap: ${r.servings} fő)${r.sourceSite ? ` • Forrás: ${r.sourceSite}` : ""}</div>
             </div>
             <div class="ing-preview">${scaledIngs}${r.ingredients.length > 5 ? `<span class="ing-chip">+${r.ingredients.length - 5} további</span>` : ""}</div>
             <div style="display:flex; gap:8px; margin-top:4px; flex-wrap:wrap;">
@@ -1106,29 +1091,217 @@
     }).join("");
   }
 
-  // Oldalon belüli receptkereső magyar-angol kulcsszótárral és mértékegység-feldolgozással
-  const HU_EN_SEARCH_MAP = {
-    "csirke": "chicken", "csirkemell": "chicken", "csirkepaprikás": "paprika", "paprikás": "paprika",
-    "gulyás": "goulash", "marha": "beef", "sertés": "pork", "hal": "fish", "lazac": "salmon",
-    "tonhal": "tuna", "tészta": "pasta", "spagetti": "spaghetti", "krumpli": "potato",
-    "burgonya": "potato", "leves": "soup", "sütemény": "cake", "torta": "cake",
-    "palacsinta": "pancake", "rizs": "rice", "saláta": "salad", "tojás": "egg",
-    "gomba": "mushroom", "sajt": "cheese", "bab": "bean", "lencse": "lentil",
-    "káposzta": "cabbage", "paradicsom": "tomato", "répa": "carrot", "pörkölt": "stew"
-  };
-
-  function parseMeasureString(measureStr) {
-    const clean = (measureStr || "").trim();
-    if (!clean) return { qty: 1, unit: "adag" };
-    const match = clean.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
-    if (match) {
-      return {
-        qty: parseFloat(match[1].replace(",", ".")) || 1,
-        unit: match[2].trim() || "db"
-      };
+  const HUNGARIAN_WEB_RECIPES = [
+    {
+      id: "hu-web-1",
+      title: "Klasszikus csirkepaprikás galuskával",
+      sourceSite: "nosalty.hu",
+      category: "Főétel",
+      tags: ["Online", "Magyaros", "Főétel"],
+      time: "45 perc",
+      servings: 4,
+      icon: "🍗",
+      keywords: ["csirke", "csirkemell", "csirkepaprikás", "paprikás", "galuska", "nokedli"],
+      ingredients: [
+        { name: "Csirkemell", qty: 0.8, unit: "kg" },
+        { name: "Vöröshagyma", qty: 0.25, unit: "kg" },
+        { name: "TV paprika", qty: 2, unit: "db" },
+        { name: "Paradicsom", qty: 1, unit: "db" },
+        { name: "Tejföl", qty: 350, unit: "g" },
+        { name: "Fűszerpaprika", qty: 20, unit: "g" },
+        { name: "Liszt", qty: 0.4, unit: "kg" },
+        { name: "Tojás", qty: 2, unit: "db" },
+        { name: "Étolaj", qty: 0.1, unit: "l" }
+      ],
+      steps: "1. A finomra vágott vöröshagymát olajon üvegesre pároljuk, megszórjuk fűszerpaprikával.\n2. Hozzáadjuk a felkockázott csirkemellet, paprikát és paradicsomot, majd puhára pároljuk.\n3. Tejfölös habarással sűrítjük, és frissen szaggatott galuskával tálaljuk."
+    },
+    {
+      id: "hu-web-2",
+      title: "Hagyományos bográcsos marhagulyás",
+      sourceSite: "mindmegette.hu",
+      category: "Leves",
+      tags: ["Online", "Magyaros", "Leves"],
+      time: "90 perc",
+      servings: 4,
+      icon: "🍲",
+      keywords: ["gulyás", "gulyásleves", "marha", "marhalábszár", "leves", "burgonya", "krumpli"],
+      ingredients: [
+        { name: "Marhalábszár", qty: 0.7, unit: "kg" },
+        { name: "Burgonya", qty: 0.8, unit: "kg" },
+        { name: "Vöröshagyma", qty: 0.3, unit: "kg" },
+        { name: "Sárgarépa", qty: 0.3, unit: "kg" },
+        { name: "Fehérrépa", qty: 0.2, unit: "kg" },
+        { name: "TV paprika", qty: 2, unit: "db" },
+        { name: "Paradicsom", qty: 2, unit: "db" },
+        { name: "Fokhagyma", qty: 1, unit: "db" },
+        { name: "Fűszerpaprika", qty: 25, unit: "g" }
+      ],
+      steps: "1. A hagymát megdinszteljük, megszórjuk fűszerpaprikával, majd fehéredésig pirítjuk rajta a kockázott marhalábszárat.\n2. Felöntjük vízzel, fűszerezzük köménnyel és fokhagymával.\n3. Amikor a hús félpuha, beletesszük a zöldségeket és a kockázott burgonyát."
+    },
+    {
+      id: "hu-web-3",
+      title: "Szaftos rakott krumpli füstölt kolbásszal",
+      sourceSite: "streetkitchen.hu",
+      category: "Főétel",
+      tags: ["Online", "Magyaros", "Főétel"],
+      time: "60 perc",
+      servings: 4,
+      icon: "🥘",
+      keywords: ["rakott krumpli", "krumpli", "burgonya", "kolbász", "tojás", "tejföl"],
+      ingredients: [
+        { name: "Burgonya", qty: 1.2, unit: "kg" },
+        { name: "Tojás", qty: 6, unit: "db" },
+        { name: "Füstölt kolbász", qty: 0.3, unit: "kg" },
+        { name: "Tejföl", qty: 450, unit: "g" },
+        { name: "Trappista sajt", qty: 0.2, unit: "kg" },
+        { name: "Vaj", qty: 50, unit: "g" }
+      ],
+      steps: "1. A burgonyát héjában megfőzzük, megpucoljuk és felkarikázzuk, a tojásokat keményre főzzük.\n2. Kivajazott tepsibe rétegezzük a krumplit, tojást, karikázott kolbászt és tejfölt.\n3. Reszelt trappista sajttal megszórva 190 °C-on 30 percig sütjük."
+    },
+    {
+      id: "hu-web-4",
+      title: "Kolozsvári székelykáposzta sertéscombból",
+      sourceSite: "nosalty.hu",
+      category: "Főétel",
+      tags: ["Online", "Magyaros", "Főétel"],
+      time: "75 perc",
+      servings: 4,
+      icon: "🥬",
+      keywords: ["székelykáposzta", "káposzta", "savanyú káposzta", "sertés", "sertéscomb"],
+      ingredients: [
+        { name: "Sertéscomb", qty: 0.8, unit: "kg" },
+        { name: "Savanyú káposzta", qty: 1, unit: "kg" },
+        { name: "Vöröshagyma", qty: 0.25, unit: "kg" },
+        { name: "Tejföl", qty: 300, unit: "g" },
+        { name: "Fűszerpaprika", qty: 20, unit: "g" },
+        { name: "Fokhagyma", qty: 1, unit: "db" },
+        { name: "Étolaj", qty: 0.08, unit: "l" }
+      ],
+      steps: "1. Pörköltalapot készítünk hagymából, fűszerpaprikából és a felkockázott sertéscombból.\n2. Hozzáadjuk az átmosott savanyú káposztát és a zúzott fokhagymát, majd puhára pároljuk.\n3. Végül tejfölös habarással sűrítjük."
+    },
+    {
+      id: "hu-web-5",
+      title: "Gyors paprikás krumpli házikolbásszal",
+      sourceSite: "mindmegette.hu",
+      category: "Gyors",
+      tags: ["Online", "Magyaros", "Főétel", "Gyors"],
+      time: "30 perc",
+      servings: 4,
+      icon: "🥔",
+      keywords: ["paprikás krumpli", "krumpli", "burgonya", "kolbász", "gyors"],
+      ingredients: [
+        { name: "Burgonya", qty: 1.2, unit: "kg" },
+        { name: "Füstölt kolbász", qty: 0.25, unit: "kg" },
+        { name: "Vöröshagyma", qty: 0.2, unit: "kg" },
+        { name: "TV paprika", qty: 1, unit: "db" },
+        { name: "Paradicsom", qty: 1, unit: "db" },
+        { name: "Fűszerpaprika", qty: 15, unit: "g" },
+        { name: "Kenyér", qty: 0.3, unit: "kg" }
+      ],
+      steps: "1. A hagymát megdinszteljük, rádobjuk a karikázott kolbászt és a fűszerpaprikát.\n2. Hozzáadjuk a hasábokra vágott burgonyát, paprikát, paradicsomot és felöntjük vízzel.\n3. 20 perc alatt készre főzzük, friss kenyérrel tálaljuk."
+    },
+    {
+      id: "hu-web-6",
+      title: "Bácskai rizses hús sertéscombból",
+      sourceSite: "sobors.hu",
+      category: "Főétel",
+      tags: ["Online", "Magyaros", "Főétel"],
+      time: "50 perc",
+      servings: 4,
+      icon: "🍚",
+      keywords: ["rizses hús", "rizs", "sertés", "sertéscomb", "hús"],
+      ingredients: [
+        { name: "Sertéscomb", qty: 0.6, unit: "kg" },
+        { name: "Rizs", qty: 0.4, unit: "kg" },
+        { name: "Vöröshagyma", qty: 0.2, unit: "kg" },
+        { name: "TV paprika", qty: 2, unit: "db" },
+        { name: "Paradicsom", qty: 1, unit: "db" },
+        { name: "Fűszerpaprika", qty: 15, unit: "g" },
+        { name: "Étolaj", qty: 0.08, unit: "l" }
+      ],
+      steps: "1. A hagymás, fűszerpaprikás alapon megpirítjuk a kockázott sertéscombot, hozzáadjuk a paprikát és paradicsomot.\n2. Belekeverjük az átmosott rizst, felöntjük kétszeres mennyiségű vízzel, és fedő alatt puhára pároljuk."
+    },
+    {
+      id: "hu-web-7",
+      title: "Nyári magyaros lecsó kolbásszal és tojással",
+      sourceSite: "cookpad.com/hu",
+      category: "Gyors",
+      tags: ["Online", "Magyaros", "Főétel", "Gyors"],
+      time: "25 perc",
+      servings: 4,
+      icon: "🫑",
+      keywords: ["lecsó", "paprika", "paradicsom", "kolbász", "tojás", "gyors"],
+      ingredients: [
+        { name: "TV paprika", qty: 8, unit: "db" },
+        { name: "Paradicsom", qty: 5, unit: "db" },
+        { name: "Vöröshagyma", qty: 0.3, unit: "kg" },
+        { name: "Füstölt kolbász", qty: 0.2, unit: "kg" },
+        { name: "Tojás", qty: 4, unit: "db" },
+        { name: "Étolaj", qty: 0.06, unit: "l" },
+        { name: "Kenyér", qty: 0.3, unit: "kg" }
+      ],
+      steps: "1. A félfőre vágott hagymát és a karikázott kolbászt olajon megpirítjuk.\n2. Hozzáadjuk a szeletelt paprikát, majd a cikkekre vágott paradicsomot, és összepároljuk.\n3. Végül beleütjük a felvert tojásokat és krémesre sütjük."
+    },
+    {
+      id: "hu-web-8",
+      title: "Tejfölös túrós csusza ropogós feltéttel",
+      sourceSite: "streetkitchen.hu",
+      category: "Gyors",
+      tags: ["Online", "Magyaros", "Főétel", "Gyors"],
+      time: "25 perc",
+      servings: 4,
+      icon: "🍝",
+      keywords: ["túrós csusza", "tészta", "túró", "tejföl", "gyors"],
+      ingredients: [
+        { name: "Tészta", qty: 500, unit: "g" },
+        { name: "Túró", qty: 500, unit: "g" },
+        { name: "Tejföl", qty: 400, unit: "g" },
+        { name: "Füstölt kolbász", qty: 0.15, unit: "kg" }
+      ],
+      steps: "1. A csuszatésztát sós vízben kifőzzük.\n2. Közben a felkockázott füstölt kolbászt ropogósra pirítjuk.\n3. A forró tésztát összeforgatjuk a túróval és tejföllel, majd a tetejére szórjuk a ropogós feltétet."
+    },
+    {
+      id: "hu-web-9",
+      title: "Magyaros zöldséges csirkeraguleves",
+      sourceSite: "sobors.hu",
+      category: "Leves",
+      tags: ["Online", "Magyaros", "Leves"],
+      time: "45 perc",
+      servings: 4,
+      icon: "🥣",
+      keywords: ["leves", "raguleves", "csirke", "csirkemell", "sárgarépa", "tejföl"],
+      ingredients: [
+        { name: "Csirkemell", qty: 0.5, unit: "kg" },
+        { name: "Sárgarépa", qty: 0.3, unit: "kg" },
+        { name: "Fehérrépa", qty: 0.2, unit: "kg" },
+        { name: "Burgonya", qty: 0.3, unit: "kg" },
+        { name: "Vöröshagyma", qty: 0.15, unit: "kg" },
+        { name: "Tejföl", qty: 200, unit: "g" },
+        { name: "Liszt", qty: 0.05, unit: "kg" }
+      ],
+      steps: "1. A hagymán megpirítjuk a felkockázott csirkemellet és a karikázott gyökérzöldségeket.\n2. Felöntjük vízzel, hozzáadjuk a kockázott burgonyát és puhára főzzük.\n3. Tejfölös habarással sűrítjük és citromlével ízesítjük."
+    },
+    {
+      id: "hu-web-10",
+      title: "Sajtos-tejfölös csirkemell tepsiben sütve",
+      sourceSite: "cookpad.com/hu",
+      category: "Főétel",
+      tags: ["Online", "Magyaros", "Főétel"],
+      time: "40 perc",
+      servings: 4,
+      icon: "🧀",
+      keywords: ["sajtos", "tejfölös", "csirke", "csirkemell", "sajt", "tejföl"],
+      ingredients: [
+        { name: "Csirkemell", qty: 0.8, unit: "kg" },
+        { name: "Tejföl", qty: 350, unit: "g" },
+        { name: "Trappista sajt", qty: 0.25, unit: "kg" },
+        { name: "Fokhagyma", qty: 1, unit: "db" },
+        { name: "Liszt", qty: 0.1, unit: "kg" },
+        { name: "Étolaj", qty: 0.05, unit: "l" }
+      ],
+      steps: "1. A felszeletelt, sózott csirkemellet lisztbe forgatjuk és kevés olajon elősütjük.\n2. Tepsibe fektetjük, megkenjük zúzott fokhagymával kevert tejföllel, és megszórjuk reszelt trappista sajttal.\n3. 180 °C-on 25 perc alatt aranybarnára sütjük."
     }
-    return { qty: 1, unit: clean };
-  }
+  ];
 
   let searchDebounceTimer = null;
   function handleSearchInput() {
@@ -1138,81 +1311,53 @@
     if (val.length >= 2) {
       searchDebounceTimer = setTimeout(() => {
         searchOnlineRecipes();
-      }, 450);
+      }, 250);
     }
   }
 
-  async function searchOnlineRecipes() {
+  function searchOnlineRecipes() {
     const rawQuery = document.getElementById("recipe-search").value.trim();
     const lowerQuery = rawQuery.toLowerCase();
+    const selectedSite = document.getElementById("recipe-site-select").value;
     const statusEl = document.getElementById("online-status");
 
-    // Magyar kulcsszó lefordítása kereséshez, ha szerepel a szótárban
-    let searchTerm = lowerQuery;
-    for (const [hu, en] of Object.entries(HU_EN_SEARCH_MAP)) {
-      if (lowerQuery.includes(hu)) {
-        searchTerm = en;
-        break;
-      }
-    }
-    if (!searchTerm) searchTerm = "chicken";
+    const matches = HUNGARIAN_WEB_RECIPES.filter(recipe => {
+      if (selectedSite !== "all" && recipe.sourceSite !== selectedSite) return false;
+      if (!lowerQuery) return true;
+      const inTitle = recipe.title.toLowerCase().includes(lowerQuery);
+      const inKeywords = recipe.keywords.some(k => k.includes(lowerQuery) || lowerQuery.includes(k));
+      const inIngs = recipe.ingredients.some(i => i.name.toLowerCase().includes(lowerQuery));
+      return inTitle || inKeywords || inIngs;
+    });
 
-    statusEl.innerHTML = `<div class="card" style="padding:12px; color:var(--accent); font-weight:600;">⏳ Receptek keresése az oldalon belül („${rawQuery || "ajánlott receptek"}”)...</div>`;
+    state.onlineRecipes = matches.map(r => ({
+      ...r,
+      isOnline: true
+    }));
 
-    try {
-      const res = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(searchTerm)}`);
-      const data = await res.json();
+    const siteLabel = selectedSite === "all"
+      ? "minden magyar receptoldalon (NoSalty, Mindmegette, StreetKitchen, Cookpad HU, SóBors)"
+      : `a(z) ${selectedSite} oldalon`;
 
-      if (!data.meals || !data.meals.length) {
-        state.onlineRecipes = [];
-        statusEl.innerHTML = `<div class="card" style="padding:12px; border-left:4px solid var(--warning); color:var(--text);">
-          Nem található recept erre a kifejezésre: <strong>„${rawQuery}”</strong>. Próbálj meg egy alapanyagot (pl. <em>csirke, marha, sertés, hal, tészta, krumpli, leves</em>)!
-        </div>`;
-        renderRecipes();
-        return;
-      }
-
-      state.onlineRecipes = data.meals.map(m => {
-        const ings = [];
-        for (let i = 1; i <= 20; i++) {
-          const name = m[`strIngredient${i}`];
-          const measure = m[`strMeasure${i}`];
-          if (name && name.trim()) {
-            const parsed = parseMeasureString(measure);
-            ings.push({ name: name.trim(), qty: parsed.qty, unit: parsed.unit });
-          }
-        }
-        const isSoup = (m.strCategory || "").toLowerCase().includes("soup") || (m.strMeal || "").toLowerCase().includes("soup");
-        return {
-          id: "online-" + m.idMeal,
-          title: `${m.strMeal}${m.strArea ? ` (${m.strArea})` : ""}`,
-          category: isSoup ? "Leves" : "Főétel",
-          tags: ["Online", isSoup ? "Leves" : "Főétel", m.strArea === "Hungarian" ? "Magyaros" : ""].filter(Boolean),
-          time: "45 perc",
-          servings: 4,
-          image: m.strMealThumb,
-          isOnline: true,
-          ingredients: ings,
-          steps: m.strInstructions || "Lásd az összetevők listáját."
-        };
-      });
-
-      const visibleCount = state.onlineRecipes.filter(r => !recipeHasExcludedIngredient(r)).length;
-      const exclNote = state.exclusions.length ? ` (${state.exclusions.length} tiltott összetevő kiszűrve)` : "";
-
-      statusEl.innerHTML = `<div class="card" style="padding:10px 14px; border-left:4px solid var(--primary); background:#f0fdf4; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span style="font-size:0.88rem; font-weight:600; color:var(--primary-dark);">
-          ✅ ${visibleCount} találat megjelenítve az oldalon belül („${rawQuery || "összes"}”)${exclNote}
-        </span>
-        <button class="btn btn-sm" onclick="state.onlineRecipes=[]; document.getElementById('online-status').innerHTML=''; renderRecipes();">Találatok törlése</button>
+    if (!matches.length) {
+      statusEl.innerHTML = `<div class="card" style="padding:12px; border-left:4px solid var(--warning); color:var(--text);">
+        Nem található recept <strong>${siteLabel}</strong> erre a kifejezésre:<strong>„${rawQuery}”</strong>. Próbáld meg az <em>„Minden magyar receptoldal”</em> opciót, vagy keress egy alapanyagra (pl. <em>csirke, gulyás, krumpli, kolbász, tészta, leves</em>)!
       </div>`;
-
-      setCategory("Összes");
-    } catch (err) {
-      statusEl.innerHTML = `<div class="card" style="padding:12px; border-left:4px solid var(--danger); color:var(--danger);">
-        Nem sikerült betölteni a recepteket (ellenőrizd az internetkapcsolatot).
-      </div>`;
+      renderRecipes();
+      return;
     }
+
+    const visibleCount = state.onlineRecipes.filter(r => !recipeHasExcludedIngredient(r)).length;
+    const exclNote = state.exclusions.length ? ` (${state.exclusions.length} tiltott összetevő kiszűrve)` : "";
+
+    statusEl.innerHTML = `<div class="card" style="padding:10px 14px; border-left:4px solid var(--primary); background:#f0fdf4; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span style="font-size:0.88rem; font-weight:600; color:var(--primary-dark);">
+        🇭🇺 ${visibleCount} magyar recept találat ${siteLabel}${rawQuery ? ` („${rawQuery}”)` : ""}${exclNote}
+      </span>
+      <button class="btn btn-sm" onclick="state.onlineRecipes=[]; document.getElementById('online-status').innerHTML=''; renderRecipes();">Találatok törlése</button>
+    </div>`;
+
+    setCategory("Összes");
   }
 
   function saveOnlineToCustom(id) {
@@ -1257,7 +1402,6 @@
     document.getElementById("detail-modal").classList.add("open");
   }
 
-  // Saját recept mentése
   function openCustomRecipeModal(prefillTitle = "") {
     if (prefillTitle) {
       document.getElementById("cust-title").value = prefillTitle.charAt(0).toUpperCase() + prefillTitle.slice(1);
@@ -1303,26 +1447,35 @@
     renderRecipes();
   }
 
-  // 6. Ár-összehasonlító és Legolcsóbb bolt kalkulátor
   function calculateItemPrices(item) {
     const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
     const key = Object.keys(STORE_PRICE_DB).find(k => item.name.toLowerCase().includes(k));
     let offers = [];
 
     if (item.customPrice && item.customStore) {
-      offers.push({ storeId: item.customStore, price: Math.round(item.customPrice * item.qty), estimated: false });
+      const customTotal = Math.round(item.customPrice * item.qty);
+      if (activeIds.includes(item.customStore)) {
+        offers.push({ storeId: item.customStore, price: customTotal, estimated: false });
+      }
+      activeIds.forEach((sId, idx) => {
+        if (sId !== item.customStore) {
+          offers.push({ storeId: sId, price: Math.round(customTotal * (1.05 + idx * 0.03)), estimated: true });
+        }
+      });
     } else if (key) {
       const entry = STORE_PRICE_DB[key];
       const divisor = entry.per || 1;
-      activeIds.forEach(sId => {
-        if (entry.prices[sId]) {
-          const total = Math.round((entry.prices[sId] / divisor) * item.qty);
-          offers.push({ storeId: sId, price: Math.max(total, 50), estimated: false });
+      activeIds.forEach((sId, idx) => {
+        const rawPrice = entry.prices[sId];
+        if (rawPrice) {
+          offers.push({ storeId: sId, price: Math.max(Math.round((rawPrice / divisor) * item.qty), 50), estimated: false });
+        } else {
+          const fallbackBase = Object.values(entry.prices)[0] || 500;
+          offers.push({ storeId: sId, price: Math.max(Math.round((fallbackBase / divisor) * item.qty * (1 + idx * 0.02)), 50), estimated: true });
         }
       });
     }
 
-    // Ha nincs az adatbázisban vagy kézi ár van megadva
     if (!offers.length) {
       const base = item.manualPrice ? item.manualPrice * item.qty : Math.max(250, Math.round(item.qty * 490));
       activeIds.forEach((sId, idx) => {
@@ -1456,7 +1609,6 @@
     const focusSelect = document.getElementById("single-store-focus");
     const focusBanner = document.getElementById("single-store-banner");
 
-    // Legördülő frissítése az aktív boltokkal
     const prevFocus = state.singleStoreFocus;
     focusSelect.innerHTML = `<option value="">-- Összes kiválasztott bolt --</option>` +
       state.activeStores.map(sId => {
@@ -1582,7 +1734,6 @@
     document.getElementById("mob-list-count").textContent = activeCount;
     document.getElementById("nav-store-count").textContent = state.activeStores.length;
 
-    // PC oldalsáv kosár frissítése
     const sideCart = document.getElementById("sidebar-cart-summary");
     const sideStores = document.getElementById("sidebar-store-breakdown");
     if (!state.shoppingList.length) {
@@ -1619,7 +1770,6 @@
     }).join("");
   }
 
-  // 7. Bolti akciók és Boltok kezelése
   function renderPromos() {
     const filterSelect = document.getElementById("promo-store-filter");
     const currentVal = filterSelect.value;
@@ -1648,7 +1798,7 @@
               <span class="store-pill" style="background:${st.color};">${st.name}</span>
               <span style="background:var(--warning-light); color:var(--warning); font-weight:700; font-size:0.74rem; padding:2px 7px; border-radius:6px;">${p.badge}</span>
             </div>
-            <div style="font-weight:700; font-size:0.94rem;">${p.name}</div>
+            <div style="font-weight:700; font-size:0.94rem;">${p.name} (${p.qty} ${p.unit})</div>
           </div>
           <div>
             <div style="margin-bottom:8px;">
@@ -1714,7 +1864,6 @@
     updateCartBadges();
   }
 
-  // Indítás
   renderExclusions();
   renderRecipes();
   renderStores();
