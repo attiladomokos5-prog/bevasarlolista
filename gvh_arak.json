@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026. 12. 16. 14:27",
-  "source": "GVH Árfigyelő élő lekérés (19/25 tétel frissítve)",
+  "updated_at": "2026. 12. 16. 14:36",
+  "source": "GVH Árfigyelő élő lekérés (4/25 tétel frissítve)",
   "items": {
     "csirkemell": {
       "unit": "kg",
@@ -93,12 +93,12 @@
     "vöröshagyma": {
       "unit": "kg",
       "prices": {
-        "lidl": 1,
+        "lidl": 269,
         "aldi": 1,
         "spar": 1,
         "tesco": 1,
         "penny": 1,
-        "auchan": 1,
+        "auchan": 269,
         "cba": 429,
         "coop": 439,
         "real": 419,
@@ -152,10 +152,10 @@
       "prices": {
         "lidl": 1,
         "aldi": 1,
-        "spar": 1,
-        "tesco": 1,
-        "penny": 1,
-        "auchan": 1,
+        "spar": 499,
+        "tesco": 449,
+        "penny": 499,
+        "auchan": 399,
         "cba": 449,
         "coop": 459,
         "kifli": 479
@@ -213,7 +213,7 @@
         "spar": 1,
         "tesco": 1,
         "penny": 1,
-        "auchan": 1,
+        "auchan": 329,
         "cba": 399,
         "coop": 409,
         "real": 395,
@@ -312,12 +312,12 @@
     "rizs": {
       "unit": "kg",
       "prices": {
-        "lidl": 1,
+        "lidl": 419,
         "aldi": 419,
-        "spar": 1,
-        "tesco": 1,
-        "penny": 1,
-        "auchan": 1,
+        "spar": 419,
+        "tesco": 489,
+        "penny": 419,
+        "auchan": 295,
         "cba": 649,
         "coop": 659,
         "ecofamily": 519,
