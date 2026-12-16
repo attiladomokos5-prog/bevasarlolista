@@ -574,13 +574,13 @@
         <div class="card">
           <div class="controls-grid">
             <div class="search-row">
-              <input type="text" id="recipe-search" placeholder="Keresés receptre vagy alapanyagra (pl. csirke, gulyás, tészta, hal, leves)..." oninput="renderRecipes()" onkeydown="if(event.key==='Enter') searchOnlineRecipes()" />
-              <select id="recipe-site-select" title="Keresési mód">
+              <input type="text" id="recipe-search" placeholder="Írj be egy ételt vagy alapanyagot (pl. csirke, gulyás, tészta, hal, leves)..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') searchOnlineRecipes()" />
+              <select id="recipe-site-select" title="Keresési mód" onchange="renderRecipes()">
                 <option value="all">Minden recept (Online + Saját)</option>
-                <option value="online">Csak internetes receptek</option>
+                <option value="online">Csak online keresett receptek</option>
                 <option value="custom">Csak saját mentett receptek</option>
               </select>
-              <button class="btn btn-accent" onclick="searchOnlineRecipes()">🔍 Recept keresése</button>
+              <button class="btn btn-accent" onclick="searchOnlineRecipes()">🔍 Keresés az oldalon</button>
             </div>
 
             <div class="scaler-row">
@@ -1128,6 +1128,18 @@
       };
     }
     return { qty: 1, unit: clean };
+  }
+
+  let searchDebounceTimer = null;
+  function handleSearchInput() {
+    renderRecipes();
+    clearTimeout(searchDebounceTimer);
+    const val = document.getElementById("recipe-search").value.trim();
+    if (val.length >= 2) {
+      searchDebounceTimer = setTimeout(() => {
+        searchOnlineRecipes();
+      }, 450);
+    }
   }
 
   async function searchOnlineRecipes() {
