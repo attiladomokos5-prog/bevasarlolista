@@ -1,0 +1,37 @@
+name: Napi GVH árak frissítése
+
+on:
+  schedule:
+    # 06:00 UTC = 07:00 CET (téli időszámítás; nyári időszámításnál 05:00 UTC = 07:00 CEST)
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repó lehúzása
+        uses: actions/checkout@v4
+
+      - name: Python beállítása
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Árak frissítése (gvh_arak.json)
+        run: python update_gvh_prices.py
+
+      - name: Változások commitolása és pusholása
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gvh_arak.json
+          if git diff --staged --quiet; then
+            echo "Nem történt módosítás a gvh_arak.json fájlban."
+          else
+            git commit -m "chore: napi gvh_arak.json frissítés"
+            git push
+          fi
