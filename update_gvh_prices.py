@@ -336,8 +336,28 @@ def fetch_search_products(term: str) -> list[dict[str, Any]]:
         with urlopen(req, timeout=15) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
             data = json.loads(raw)
-            if isinstance(data, dict) and isinstance(data.get("products"), list):
-                return [p for p in data["products"] if isinstance(p, dict)]
+            products = data.get("products") if isinstance(data, dict) else None
+            if term == "csirkemell" and isinstance(products, list):
+                sample = []
+                for p in products[:3]:
+                    if not isinstance(p, dict):
+                        continue
+                    chains_sample = []
+                    for ch in (p.get("pricesOfChainStores") or [])[:2]:
+                        if isinstance(ch, dict):
+                            chains_sample.append({
+                                "chain": ch.get("name"),
+                                "prices": (ch.get("prices") or [])[:2],
+                            })
+                    sample.append({
+                        "name": p.get("name"),
+                        "unit": p.get("unit"),
+                        "packaging": p.get("packaging"),
+                        "chains": chains_sample,
+                    })
+                print(f"DEBUG_CSIRKEMELL: {json.dumps(sample, ensure_ascii=False)}")
+            if isinstance(products, list):
+                return [p for p in products if isinstance(p, dict)]
     except HTTPError as exc:
         print(f"HTTP hiba ({term}): {exc.code} {exc.reason}")
     except URLError as exc:
