@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026. 12. 16. 17:19",
+  "updated_at": "2026. 12. 17. 07:52",
   "source": "GVH Árfigyelő élő lekérés (22/25 tétel frissítve)",
   "items": {
     "csirkemell": {
@@ -7,10 +7,10 @@
       "prices": {
         "lidl": 1859,
         "aldi": 1979,
-        "spar": 1979,
+        "spar": 1629,
         "tesco": 1639,
         "penny": 1859,
-        "auchan": 1967,
+        "auchan": 1669,
         "cba": 2290,
         "coop": 2350,
         "real": 2250,
@@ -37,7 +37,7 @@
       "prices": {
         "lidl": 3690,
         "aldi": 4278,
-        "spar": 4789,
+        "spar": 3990,
         "tesco": 3890,
         "penny": 3650,
         "auchan": 3249,
@@ -98,7 +98,7 @@
         "spar": 216,
         "tesco": 190,
         "penny": 195,
-        "auchan": 196,
+        "auchan": 195,
         "cba": 429,
         "coop": 439,
         "real": 419,
@@ -123,7 +123,7 @@
       "unit": "db",
       "prices": {
         "lidl": 93,
-        "aldi": 899,
+        "aldi": 999,
         "spar": 139,
         "tesco": 939,
         "penny": 1223,
@@ -155,7 +155,7 @@
         "spar": 489,
         "tesco": 449,
         "penny": 299,
-        "auchan": 219,
+        "auchan": 299,
         "cba": 449,
         "coop": 459,
         "kifli": 479
@@ -239,11 +239,11 @@
       "unit": "kg",
       "prices": {
         "lidl": 2229,
-        "aldi": 2165,
-        "spar": 2229,
+        "aldi": 2390,
+        "spar": 2190,
         "tesco": 2518,
         "penny": 2199,
-        "auchan": 2299,
+        "auchan": 2357,
         "cba": 3090,
         "coop": 3150,
         "kifli": 3190
@@ -256,7 +256,7 @@
         "aldi": 289,
         "spar": 468,
         "tesco": 529,
-        "penny": 324,
+        "penny": 306,
         "auchan": 309,
         "cba": 589,
         "coop": 599,
@@ -329,7 +329,7 @@
       "prices": {
         "lidl": 354,
         "aldi": 325,
-        "spar": 314,
+        "spar": 294,
         "tesco": 361,
         "penny": 325,
         "auchan": 294,
