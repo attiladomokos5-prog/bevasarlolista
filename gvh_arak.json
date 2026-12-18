@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026. 12. 17. 07:52",
+  "updated_at": "2026. 12. 18. 07:08",
   "source": "GVH Árfigyelő élő lekérés (22/25 tétel frissítve)",
   "items": {
     "csirkemell": {
@@ -49,11 +49,11 @@
     "darált hús": {
       "unit": "kg",
       "prices": {
-        "lidl": 1990,
-        "aldi": 2050,
-        "spar": 2290,
-        "tesco": 2150,
-        "penny": 1950,
+        "lidl": 1733,
+        "aldi": 2832,
+        "spar": 1610,
+        "tesco": 1899,
+        "penny": 1399,
         "auchan": 1699,
         "cba": 2390,
         "coop": 2450,
@@ -122,7 +122,7 @@
     "tv paprika": {
       "unit": "db",
       "prices": {
-        "lidl": 93,
+        "lidl": 1199,
         "aldi": 999,
         "spar": 139,
         "tesco": 939,
@@ -228,7 +228,7 @@
         "spar": 53,
         "tesco": 57,
         "penny": 50,
-        "auchan": 60,
+        "auchan": 54,
         "cba": 88,
         "coop": 89,
         "real": 85,
@@ -254,7 +254,7 @@
       "prices": {
         "lidl": 219,
         "aldi": 289,
-        "spar": 468,
+        "spar": 469,
         "tesco": 529,
         "penny": 306,
         "auchan": 309,
