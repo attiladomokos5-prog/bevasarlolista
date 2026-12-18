@@ -97,8 +97,6 @@
     .ing-chip { font-size: 0.74rem; background: var(--surface-2); padding: 2px 8px; border-radius: 6px; }
 
     .excl-scroll { max-height: 460px; overflow-y: auto; padding-right: 4px; }
-    .excl-cat { margin-bottom: 12px; }
-    .excl-cat-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
     .excl-grid { display: flex; flex-wrap: wrap; gap: 6px; }
     .excl-chip { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 0.8rem; cursor: pointer; user-select: none; }
     .excl-chip.blocked { background: var(--danger-light); border-color: #fca5a5; color: var(--danger); font-weight: 700; text-decoration: line-through; }
@@ -112,7 +110,7 @@
     .add-item-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr auto; gap: 8px; margin-bottom: 14px; align-items: center; }
     .combo-wrap { position: relative; width: 100%; }
     .combo-dropdown {
-      position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 300px; overflow-y: auto;
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 320px; overflow-y: auto;
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16); z-index: 35; display: none;
     }
@@ -295,7 +293,7 @@
 
           <div class="add-item-grid">
             <div class="combo-wrap" id="item-combo-wrap">
-              <input type="text" id="new-item-name" autocomplete="off" placeholder="Kattints: az ÖSSZES alapanyag itt van..." onfocus="openItemDropdown()" onblur="setTimeout(closeItemDropdown, 150)" oninput="handleItemComboInput()" onkeydown="handleItemComboKeydown(event)" />
+              <input type="text" id="new-item-name" autocomplete="off" placeholder="Válassz fajtát (pl. koktélparadicsom, 2,8% tej, spagetti)..." onfocus="openItemDropdown()" onblur="setTimeout(closeItemDropdown, 150)" oninput="handleItemComboInput()" onkeydown="handleItemComboKeydown(event)" />
               <div class="combo-dropdown" id="item-combo-dropdown" role="listbox"></div>
             </div>
             <input type="number" id="new-item-qty" value="1" min="0.1" step="any" />
@@ -388,8 +386,72 @@
     "trappista sajt": { unit: "kg", prices: { lidl: 2590, aldi: 2650, spar: 2990, tesco: 2750, penny: 2490, auchan: 2690, cba: 3090, coop: 3150, kifli: 3190 } },
     "rizs": { unit: "kg", prices: { lidl: 549, aldi: 559, spar: 629, tesco: 579, penny: 529, auchan: 549, cba: 649, coop: 659, kifli: 679 } },
     "tészta": { unit: "g", per: 500, prices: { lidl: 379, aldi: 389, spar: 449, tesco: 399, penny: 359, auchan: 379, cba: 459, coop: 469, kifli: 489 } },
-    "liszt": { unit: "kg", prices: { lidl: 219, aldi: 225, spar: 259, tesco: 229, penny: 209, auchan: 219, cba: 269, coop: 275, kifli: 279 } }
+    "liszt": { unit: "kg", prices: { lidl: 219, aldi: 225, spar: 259, tesco: 229, penny: 209, auchan: 219, cba: 269, coop: 275, kifli: 279 } },
+    "túró": { unit: "kg", prices: { lidl: 1890, aldi: 1950, spar: 2190, tesco: 1990, penny: 1790, auchan: 1920, cba: 2290, coop: 2350, kifli: 2450 } },
+    "vaj": { unit: "kg", prices: { lidl: 3290, aldi: 3390, spar: 3790, tesco: 3490, penny: 3190, auchan: 3350, cba: 3890, coop: 3990, kifli: 4090 } },
+    "vajkrém": { unit: "g", per: 100, prices: { lidl: 349, aldi: 359, spar: 419, tesco: 379, penny: 339, auchan: 369, cba: 429, coop: 439, kifli: 459 } }
   };
+
+  const ITEM_VARIANTS = [
+    // Paradicsom fajták
+    { name: "Koktélparadicsom", unit: "kg", baseKey: "paradicsom", mult: 3.2 },
+    { name: "Fürtös paradicsom", unit: "kg", baseKey: "paradicsom", mult: 2.8 },
+    { name: "Szilvaparadicsom", unit: "kg", baseKey: "paradicsom", mult: 2.6 },
+    { name: "Passzírozott paradicsom", unit: "ml", baseKey: "paradicsom", mult: 0.7 },
+    { name: "Sűrített paradicsom", unit: "g", baseKey: "paradicsom", mult: 2.2 },
+    { name: "Darabolt paradicsom (konzerv)", unit: "g", baseKey: "paradicsom", mult: 1.4 },
+    { name: "Szárított paradicsom", unit: "g", baseKey: "paradicsom", mult: 8.5 },
+
+    // Tej fajták
+    { name: "1,5% tej", unit: "l", baseKey: "tej", mult: 0.96 },
+    { name: "2,8% tej", unit: "l", baseKey: "tej", mult: 1.0 },
+    { name: "3,5% tej", unit: "l", baseKey: "tej", mult: 1.08 },
+    { name: "Laktózmentes tej", unit: "l", baseKey: "tej", mult: 1.35 },
+    { name: "Mandulatej", unit: "l", baseKey: "tej", mult: 2.2 },
+    { name: "Zabtej", unit: "l", baseKey: "tej", mult: 2.0 },
+    { name: "Szójatej", unit: "l", baseKey: "tej", mult: 1.9 },
+    { name: "Kókusztej", unit: "ml", baseKey: "tej", mult: 1.8 },
+
+    // Tejföl fajták
+    { name: "12% tejföl", unit: "g", baseKey: "tejföl", mult: 0.9 },
+    { name: "20% tejföl", unit: "g", baseKey: "tejföl", mult: 1.0 },
+    { name: "Laktózmentes tejföl", unit: "g", baseKey: "tejföl", mult: 1.35 },
+    { name: "Növényi tejföl", unit: "g", baseKey: "tejföl", mult: 1.6 },
+
+    // Tészta fajták
+    { name: "Spagetti", unit: "g", baseKey: "tészta", mult: 1.0 },
+    { name: "Penne", unit: "g", baseKey: "tészta", mult: 1.0 },
+    { name: "Fusilli", unit: "g", baseKey: "tészta", mult: 1.0 },
+    { name: "Szarvacska tészta", unit: "g", baseKey: "tészta", mult: 0.95 },
+    { name: "Csigatészta", unit: "g", baseKey: "tészta", mult: 1.05 },
+    { name: "Cérnametélt", unit: "g", baseKey: "tészta", mult: 1.1 },
+    { name: "Széles metélt", unit: "g", baseKey: "tészta", mult: 1.05 },
+    { name: "Lasagne lap", unit: "g", baseKey: "tészta", mult: 1.6 },
+    { name: "Durum tészta", unit: "g", baseKey: "tészta", mult: 1.25 },
+    { name: "Gluténmentes tészta", unit: "g", baseKey: "tészta", mult: 2.1 },
+
+    // Túró fajták
+    { name: "Félzsíros túró", unit: "g", baseKey: "túró", mult: 1.0 },
+    { name: "Zsíros túró", unit: "g", baseKey: "túró", mult: 1.12 },
+    { name: "Sovány túró", unit: "g", baseKey: "túró", mult: 0.95 },
+    { name: "Rögös túró", unit: "g", baseKey: "túró", mult: 1.08 },
+    { name: "Krémtúró", unit: "g", baseKey: "túró", mult: 1.2 },
+    { name: "Laktózmentes túró", unit: "g", baseKey: "túró", mult: 1.35 },
+
+    // Vaj fajták
+    { name: "82% vaj", unit: "g", baseKey: "vaj", mult: 1.0 },
+    { name: "Sózott vaj", unit: "g", baseKey: "vaj", mult: 1.05 },
+    { name: "Laktózmentes vaj", unit: "g", baseKey: "vaj", mult: 1.3 },
+    { name: "Tisztított vaj (ghí)", unit: "g", baseKey: "vaj", mult: 1.85 },
+    { name: "Növényi vaj / margarin", unit: "g", baseKey: "vaj", mult: 0.65 },
+
+    // Vajkrém fajták
+    { name: "Natúr vajkrém", unit: "g", baseKey: "vajkrém", mult: 1.0 },
+    { name: "Snidlinges vajkrém", unit: "g", baseKey: "vajkrém", mult: 1.08 },
+    { name: "Medvehagymás vajkrém", unit: "g", baseKey: "vajkrém", mult: 1.15 },
+    { name: "Fűszeres vajkrém", unit: "g", baseKey: "vajkrém", mult: 1.1 },
+    { name: "Laktózmentes vajkrém", unit: "g", baseKey: "vajkrém", mult: 1.35 }
+  ];
 
   let STORE_PRICE_DB = structuredClone(FALLBACK_PRICE_DB);
   let priceMeta = { updatedAt: "2026. 12. 16. 07:00", sourceLabel: "Beépített alapárak", isLiveJson: false };
@@ -440,10 +502,10 @@
   function getGvhSearchUrl(name) { return `https://arfigyelo.gvh.hu/kereses?q=${encodeURIComponent(name.trim())}`; }
 
   const BASE_RECIPES = [
-    { title: "Klasszikus csirkepaprikás galuskával", sourceSite: "nosalty.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "45 perc", servings: 4, icon: "🍗", ingredients: [{ name: "Csirkemell", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.25, unit: "kg" }, { name: "TV paprika", qty: 2, unit: "db" }, { name: "Tejföl", qty: 350, unit: "g" }, { name: "Liszt", qty: 0.4, unit: "kg" }], steps: "Hagymás-paprikás alapon megpároljuk, tejföllel sűrítjük." },
+    { title: "Klasszikus csirkepaprikás galuskával", sourceSite: "nosalty.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "45 perc", servings: 4, icon: "🍗", ingredients: [{ name: "Csirkemell", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.25, unit: "kg" }, { name: "TV paprika", qty: 2, unit: "db" }, { name: "20% tejföl", qty: 350, unit: "g" }, { name: "Liszt", qty: 0.4, unit: "kg" }], steps: "Hagymás-paprikás alapon megpároljuk, tejföllel sűrítjük." },
     { title: "Hagyományos bográcsos marhagulyás", sourceSite: "mindmegette.hu", category: "Leves", tags: ["Magyaros", "Leves"], time: "90 perc", servings: 4, icon: "🍲", ingredients: [{ name: "Marhalábszár", qty: 0.7, unit: "kg" }, { name: "Burgonya", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.3, unit: "kg" }, { name: "Sárgarépa", qty: 0.3, unit: "kg" }], steps: "Pörköltalapon lepirítjuk, zöldségekkel és burgonyával főzzük." },
-    { title: "Szaftos rakott krumpli füstölt kolbásszal", sourceSite: "streetkitchen.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "60 perc", servings: 4, icon: "🥘", ingredients: [{ name: "Burgonya", qty: 1.2, unit: "kg" }, { name: "Tojás", qty: 6, unit: "db" }, { name: "Füstölt kolbász", qty: 0.3, unit: "kg" }, { name: "Tejföl", qty: 450, unit: "g" }, { name: "Trappista sajt", qty: 0.2, unit: "kg" }], steps: "Rétegezzük a főtt hozzávalókat, sajttal sütjük." },
-    { title: "Sajtos-tejfölös tészta", sourceSite: "alapkatalog", category: "Gyors", tags: ["Gyors", "Főétel"], time: "25 perc", servings: 4, icon: "🍝", ingredients: [{ name: "Tészta", qty: 500, unit: "g" }, { name: "Tejföl", qty: 300, unit: "g" }, { name: "Trappista sajt", qty: 0.2, unit: "kg" }], steps: "Kifőzzük a tésztát, összeforgatjuk tejföllel és sajttal." },
+    { title: "Szaftos rakott krumpli füstölt kolbásszal", sourceSite: "streetkitchen.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "60 perc", servings: 4, icon: "🥘", ingredients: [{ name: "Burgonya", qty: 1.2, unit: "kg" }, { name: "Tojás", qty: 6, unit: "db" }, { name: "Füstölt kolbász", qty: 0.3, unit: "kg" }, { name: "20% tejföl", qty: 450, unit: "g" }, { name: "Trappista sajt", qty: 0.2, unit: "kg" }], steps: "Rétegezzük a főtt hozzávalókat, sajttal sütjük." },
+    { title: "Sajtos-tejfölös tészta", sourceSite: "alapkatalog", category: "Gyors", tags: ["Gyors", "Főétel"], time: "25 perc", servings: 4, icon: "🍝", ingredients: [{ name: "Spagetti", qty: 500, unit: "g" }, { name: "20% tejföl", qty: 300, unit: "g" }, { name: "Trappista sajt", qty: 0.2, unit: "kg" }], steps: "Kifőzzük a tésztát, összeforgatjuk tejföllel és sajttal." },
     { title: "Rizses hús zöldségekkel", sourceSite: "alapkatalog", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "50 perc", servings: 4, icon: "🍚", ingredients: [{ name: "Sertéscomb", qty: 0.7, unit: "kg" }, { name: "Rizs", qty: 0.4, unit: "kg" }, { name: "Vöröshagyma", qty: 0.2, unit: "kg" }, { name: "Sárgarépa", qty: 0.2, unit: "kg" }], steps: "A húst megpirítjuk, rizzsel és zöldséggel készre pároljuk." }
   ];
 
@@ -466,9 +528,9 @@
 
   const PROMOS = [
     { id: "p1", store: "lidl", name: "Friss csirkemell filé (1 kg)", qty: 1, unit: "kg", price: 1790, oldPrice: 2190, badge: "-18%" },
-    { id: "p2", store: "aldi", name: "Magyar tejföl 20% (350 g)", qty: 350, unit: "g", price: 499, oldPrice: 649, badge: "Akció" },
-    { id: "p3", store: "penny", name: "Sárga burgonya (1 kg)", qty: 1, unit: "kg", price: 269, oldPrice: 359, badge: "-25%" },
-    { id: "p4", store: "spar", name: "Gyulai füstölt kolbász (1 kg)", qty: 1, unit: "kg", price: 3590, oldPrice: 4390, badge: "SuperShop" }
+    { id: "p2", store: "aldi", name: "20% tejföl (350 g)", qty: 350, unit: "g", price: 499, oldPrice: 649, badge: "Akció" },
+    { id: "p3", store: "penny", name: "Burgonya (1 kg)", qty: 1, unit: "kg", price: 269, oldPrice: 359, badge: "-25%" },
+    { id: "p4", store: "spar", name: "Füstölt kolbász (1 kg)", qty: 1, unit: "kg", price: 3590, oldPrice: 4390, badge: "SuperShop" }
   ];
 
   function loadOwnRecipesInitial() {
@@ -501,6 +563,17 @@
 
   function slugId(str) { return "ing-" + str.toLowerCase().trim().replace(/[^a-z0-9áéíóöőúüű]+/gi, "_"); }
 
+  function estimateVariantPrice(variant) {
+    const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
+    const entry = STORE_PRICE_DB[variant.baseKey];
+    if (!entry) return null;
+    const prices = activeIds.map(id => entry.prices?.[id]).filter(v => typeof v === "number");
+    if (!prices.length) return null;
+    const minBase = Math.min(...prices);
+    const perUnit = (entry.unit === "kg" || entry.unit === "l") ? minBase : (minBase / (entry.per || 100));
+    return Math.round(perUnit * (variant.mult || 1));
+  }
+
   function collectAllIngredientsMap() {
     const map = new Map();
     const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
@@ -511,6 +584,11 @@
       const prices = activeIds.map(id => entry.prices?.[id]).filter(v => typeof v === "number");
       const best = prices.length ? Math.round(Math.min(...prices) / div) : null;
       map.set(key.toLowerCase(), { name: key.charAt(0).toUpperCase() + key.slice(1), unit, price: best, source: "Árlista" });
+    });
+
+    ITEM_VARIANTS.forEach(v => {
+      const k = v.name.toLowerCase();
+      map.set(k, { name: v.name, unit: v.unit, price: estimateVariantPrice(v), source: "Fajta" });
     });
 
     CATALOG_100.forEach(r => (r.ingredients || []).forEach(ing => {
@@ -599,7 +677,7 @@
     const unitSelect = document.getElementById("new-item-unit");
     if ([...unitSelect.options].some(o => o.value === chosen.unit)) { unitSelect.value = chosen.unit; manualUnitTouched = true; }
     const priceInput = document.getElementById("new-item-price");
-    if (chosen.price && !priceInput.value) priceInput.value = chosen.price;
+    if (chosen.price) priceInput.value = chosen.price;
     closeItemDropdown();
   }
   function handleItemComboKeydown(e) {
@@ -716,10 +794,16 @@
 
   function calculateItemPrices(item) {
     const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
-    const key = Object.keys(STORE_PRICE_DB).find(k => item.name.toLowerCase().includes(k));
+    const variant = ITEM_VARIANTS.find(v => v.name.toLowerCase() === item.name.toLowerCase());
+    const key = variant?.baseKey || Object.keys(STORE_PRICE_DB).find(k => item.name.toLowerCase().includes(k));
+    const mult = variant?.mult || 1;
     let offers = [];
     if (item.customPrice && item.customStore) offers.push({ storeId: item.customStore, price: Math.round(item.customPrice * item.qty) });
-    else if (key) { const entry = STORE_PRICE_DB[key]; const div = entry.per || 1; const conv = convertUnitAmount(item.qty, item.unit, entry.unit || "kg"); activeIds.forEach(sId => { if (entry.prices[sId]) offers.push({ storeId: sId, price: Math.max(Math.round((entry.prices[sId] / div) * conv), 50) }); }); }
+    else if (key && STORE_PRICE_DB[key]) {
+      const entry = STORE_PRICE_DB[key]; const div = entry.per || 1;
+      const conv = convertUnitAmount(item.qty, item.unit, entry.unit || "kg");
+      activeIds.forEach(sId => { if (entry.prices[sId]) offers.push({ storeId: sId, price: Math.max(Math.round((entry.prices[sId] / div) * conv * mult), 50) }); });
+    }
     if (!offers.length) { const base = item.manualPrice ? item.manualPrice * item.qty : Math.max(250, Math.round(item.qty * 490)); activeIds.forEach((sId, idx) => offers.push({ storeId: sId, price: Math.round(base * (1 + ((idx % 4) * 0.04))) })); }
     offers.sort((a, b) => a.price - b.price);
     return { cheapest: offers[0], offers, savings: Math.max(0, offers[offers.length - 1].price - offers[0].price) };
@@ -820,7 +904,10 @@
   manualUnitSelect.addEventListener("change", () => { manualUnitTouched = true; });
   manualNameInput.addEventListener("change", () => {
     if (manualUnitTouched) return;
-    const key = Object.keys(STORE_PRICE_DB).find(k => manualNameInput.value.trim().toLowerCase().includes(k));
+    const lower = manualNameInput.value.trim().toLowerCase();
+    const variant = ITEM_VARIANTS.find(v => v.name.toLowerCase() === lower);
+    if (variant && [...manualUnitSelect.options].some(o => o.value === variant.unit)) { manualUnitSelect.value = variant.unit; return; }
+    const key = Object.keys(STORE_PRICE_DB).find(k => lower.includes(k));
     const u = key ? STORE_PRICE_DB[key]?.unit : null;
     if (u && [...manualUnitSelect.options].some(o => o.value === u)) manualUnitSelect.value = u;
   });
