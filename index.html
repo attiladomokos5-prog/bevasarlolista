@@ -208,7 +208,7 @@
           <button class="btn btn-sm" onclick="clearExclusions()">Törlés</button>
         </div>
         <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">Tiltott: <strong id="excl-count-desktop">0</strong></p>
-        <input type="text" id="excl-filter-desktop" placeholder="Keresés az összes alapanyagban..." oninput="renderExclusions()" style="margin-bottom:10px; padding:6px 10px; font-size:0.84rem;" />
+        <input type="text" id="excl-filter-desktop" placeholder="Keresés a GVH alapanyagokban..." oninput="renderExclusions()" style="margin-bottom:10px; padding:6px 10px; font-size:0.84rem;" />
         <div class="excl-scroll" id="exclusions-desktop"></div>
       </div>
     </aside>
@@ -246,7 +246,7 @@
           <summary style="font-weight:700; cursor:pointer;">🚫 Tiltólista (<span id="excl-count-mobile">0</span> / <span id="excl-total-mobile">0</span>)</summary>
           <div style="margin-top:12px;">
             <button class="btn btn-sm" style="margin-bottom:10px;" onclick="clearExclusions()">Összes tiltás törlése</button>
-            <input type="text" id="excl-filter-mobile" placeholder="Keresés az összes alapanyagban..." oninput="renderExclusions()" style="margin-bottom:10px; padding:6px 10px; font-size:0.84rem;" />
+            <input type="text" id="excl-filter-mobile" placeholder="Keresés a GVH alapanyagokban..." oninput="renderExclusions()" style="margin-bottom:10px; padding:6px 10px; font-size:0.84rem;" />
             <div class="excl-scroll" id="exclusions-mobile"></div>
           </div>
         </details>
@@ -302,7 +302,7 @@
             <button class="btn btn-primary" onclick="addManualItem()">+ Hozzáad</button>
           </div>
           <div style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">
-            Tipp: A lista a GVH Árfigyelő termékkörét mutatja; importált <code>gvh_arak.json</code> esetén az abban szereplő árak és tételek automatikusan frissülnek.
+            Tipp: A receptek és a tételválasztó ugyanazt a GVH Árfigyelő termékkört használják; importált <code>gvh_arak.json</code> esetén az abban szereplő árak és tételek automatikusan frissülnek.
           </div>
 
           <div id="shopping-list-container"></div>
@@ -454,7 +454,7 @@
     externalGvhItems = parsedItems;
     priceMeta = { updatedAt: data.updated_at || new Date().toLocaleString("hu-HU"), sourceLabel: data.source || originNote || "GVH Árfigyelő", isLiveJson: true };
     localStorage.setItem("brt_cached_gvh_json", JSON.stringify({ data, originNote }));
-    renderPriceStatusBar(); renderExclusions(); updateCartBadges();
+    renderPriceStatusBar(); renderExclusions(); renderRecipes(); renderOwnRecipes(); updateCartBadges();
     if (state.activeTab === "shopping") renderShoppingList();
   }
 
@@ -483,12 +483,15 @@
 
   function getGvhSearchUrl(name) { return `https://arfigyelo.gvh.hu/kereses?q=${encodeURIComponent(name.trim())}`; }
 
+  // Receptek kizárólag a GVH Árfigyelő katalógus alapanyagaival
   const BASE_RECIPES = [
     { title: "Klasszikus csirkepaprikás galuskával", sourceSite: "nosalty.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "45 perc", servings: 4, icon: "🍗", ingredients: [{ name: "Csirkemell filé", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.25, unit: "kg" }, { name: "TV paprika", qty: 2, unit: "db" }, { name: "Tejföl 20%", qty: 350, unit: "g" }, { name: "Búzafinomliszt BL-55", qty: 0.4, unit: "kg" }], steps: "Hagymás-paprikás alapon megpároljuk, tejföllel sűrítjük." },
     { title: "Hagyományos bográcsos marhagulyás", sourceSite: "mindmegette.hu", category: "Leves", tags: ["Magyaros", "Leves"], time: "90 perc", servings: 4, icon: "🍲", ingredients: [{ name: "Marhalábszár", qty: 0.7, unit: "kg" }, { name: "Étkezési burgonya", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.3, unit: "kg" }, { name: "Sárgarépa", qty: 0.3, unit: "kg" }], steps: "Pörköltalapon lepirítjuk, zöldségekkel és burgonyával főzzük." },
     { title: "Szaftos rakott krumpli füstölt kolbásszal", sourceSite: "streetkitchen.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "60 perc", servings: 4, icon: "🥘", ingredients: [{ name: "Étkezési burgonya", qty: 1.2, unit: "kg" }, { name: "Friss tojás (M)", qty: 6, unit: "db" }, { name: "Füstölt kolbász", qty: 0.3, unit: "kg" }, { name: "Tejföl 20%", qty: 450, unit: "g" }, { name: "Trappista sajt", qty: 0.2, unit: "kg" }], steps: "Rétegezzük a főtt hozzávalókat, sajttal sütjük." },
     { title: "Sajtos-tejfölös tészta", sourceSite: "alapkatalog", category: "Gyors", tags: ["Gyors", "Főétel"], time: "25 perc", servings: 4, icon: "🍝", ingredients: [{ name: "Száraztészta (spagetti)", qty: 500, unit: "g" }, { name: "Tejföl 20%", qty: 300, unit: "g" }, { name: "Trappista sajt", qty: 0.2, unit: "kg" }], steps: "Kifőzzük a tésztát, összeforgatjuk tejföllel és sajttal." },
-    { title: "Rizses hús zöldségekkel", sourceSite: "alapkatalog", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "50 perc", servings: 4, icon: "🍚", ingredients: [{ name: "Sertéscomb", qty: 0.7, unit: "kg" }, { name: "Hosszú szemű rizs", qty: 0.4, unit: "kg" }, { name: "Vöröshagyma", qty: 0.2, unit: "kg" }, { name: "Sárgarépa", qty: 0.2, unit: "kg" }], steps: "A húst megpirítjuk, rizzsel és zöldséggel készre pároljuk." }
+    { title: "Rizses hús zöldségekkel", sourceSite: "alapkatalog", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "50 perc", servings: 4, icon: "🍚", ingredients: [{ name: "Sertéscomb", qty: 0.7, unit: "kg" }, { name: "Hosszú szemű rizs", qty: 0.4, unit: "kg" }, { name: "Vöröshagyma", qty: 0.2, unit: "kg" }, { name: "Sárgarépa", qty: 0.2, unit: "kg" }], steps: "A húst megpirítjuk, rizzsel és zöldséggel készre pároljuk." },
+    { title: "Túrós tészta tejföllel és vajjal", sourceSite: "nosalty.hu", category: "Gyors", tags: ["Magyaros", "Gyors", "Főétel"], time: "25 perc", servings: 4, icon: "🧀", ingredients: [{ name: "Száraztészta (fusilli)", qty: 500, unit: "g" }, { name: "Tehéntúró félzsíros", qty: 400, unit: "g" }, { name: "Tejföl 20%", qty: 250, unit: "g" }, { name: "Vaj 82%", qty: 80, unit: "g" }], steps: "A kifőtt tésztát vajon átforgatjuk, majd összekeverjük a túróval és tejföllel." },
+    { title: "Vajkrémes-paradicsomos reggeli tál", sourceSite: "streetkitchen.hu", category: "Gyors", tags: ["Gyors"], time: "15 perc", servings: 2, icon: "🍅", ingredients: [{ name: "Vajkrém natúr", qty: 150, unit: "g" }, { name: "Fürtös paradicsom", qty: 0.3, unit: "kg" }, { name: "Koktélparadicsom", qty: 0.2, unit: "kg" }, { name: "Friss tojás (M)", qty: 4, unit: "db" }, { name: "UHT tej 2,8%", qty: 0.2, unit: "l" }], steps: "Tejes rántottát készítünk, vajkrémmel és friss paradicsommal tálaljuk." }
   ];
 
   const SOURCES = ["nosalty.hu", "mindmegette.hu", "streetkitchen.hu", "alapkatalog"];
@@ -558,8 +561,6 @@
 
   function getSelectableCatalog() {
     const map = new Map();
-
-    // 1. Elsődlegesen a GVH Árfigyelő katalógus (vagy importált gvh_arak.json tételek)
     const gvhSource = externalGvhItems.length ? externalGvhItems : GVH_ARFIGYELO_CATALOG.map(v => ({
       name: v.name, unit: v.unit, price: estimateGvhPrice(v), source: "GVH"
     }));
@@ -567,25 +568,11 @@
       const k = item.name.trim().toLowerCase();
       if (k && !map.has(k)) map.set(k, item);
     });
-
-    // 2. Kiegészítésként a receptek/saját receptek még nem szereplő alapanyagai
-    CATALOG_100.forEach(r => (r.ingredients || []).forEach(ing => {
-      const k = ing.name.trim().toLowerCase();
-      if (k && !map.has(k)) map.set(k, { name: ing.name.trim(), unit: ing.unit || "db", price: null, source: "Recept" });
-    }));
-    state.ownRecipes.forEach(r => (r.ingredients || []).forEach(ing => {
-      const k = ing.name.trim().toLowerCase();
-      if (k && !map.has(k)) map.set(k, { name: ing.name.trim(), unit: ing.unit || "db", price: null, source: "Saját" });
-    }));
-
     return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, "hu"));
   }
 
   function getAllExclusionItems() {
-    const map = new Map();
-    getSelectableCatalog().forEach(i => map.set(i.name.toLowerCase(), i.name));
-    Object.keys(STORE_PRICE_DB).forEach(k => { if (!map.has(k)) map.set(k, k.charAt(0).toUpperCase() + k.slice(1)); });
-    return [...map.values()].sort((a, b) => a.localeCompare(b, "hu")).map(name => ({ id: slugId(name), label: name, match: name.toLowerCase() }));
+    return getSelectableCatalog().map(item => ({ id: slugId(item.name), label: item.name, match: item.name.toLowerCase() }));
   }
 
   function renderExclusions() {
@@ -608,7 +595,7 @@
     if (!state.exclusions.length) return false;
     const allItems = getAllExclusionItems();
     const blockedMatches = state.exclusions.map(id => allItems.find(i => i.id === id)?.match).filter(Boolean);
-    return recipe.ingredients.some(ing => blockedMatches.some(m => ing.name.toLowerCase().includes(m)));
+    return recipe.ingredients.some(ing => blockedMatches.some(m => ing.name.toLowerCase() === m || ing.name.toLowerCase().includes(m)));
   }
 
   function renderItemDropdown() {
