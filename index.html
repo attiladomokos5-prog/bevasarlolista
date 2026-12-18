@@ -136,6 +136,7 @@
     .item-qty { font-size: 0.84rem; color: var(--muted); }
     .cheapest-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.82rem; }
     .store-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 0.76rem; }
+    .unit-price-note { color: var(--muted); font-size: 0.79rem; margin-left: 6px; font-weight: 600; }
     .other-prices { color: var(--muted); font-size: 0.77rem; }
     .gvh-link { color: var(--accent); font-weight: 600; font-size: 0.76rem; text-decoration: none; }
 
@@ -483,7 +484,6 @@
 
   function getGvhSearchUrl(name) { return `https://arfigyelo.gvh.hu/kereses?q=${encodeURIComponent(name.trim())}`; }
 
-  // Receptek kizárólag a GVH Árfigyelő katalógus alapanyagaival
   const BASE_RECIPES = [
     { title: "Klasszikus csirkepaprikás galuskával", sourceSite: "nosalty.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "45 perc", servings: 4, icon: "🍗", ingredients: [{ name: "Csirkemell filé", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.25, unit: "kg" }, { name: "TV paprika", qty: 2, unit: "db" }, { name: "Tejföl 20%", qty: 350, unit: "g" }, { name: "Búzafinomliszt BL-55", qty: 0.4, unit: "kg" }], steps: "Hagymás-paprikás alapon megpároljuk, tejföllel sűrítjük." },
     { title: "Hagyományos bográcsos marhagulyás", sourceSite: "mindmegette.hu", category: "Leves", tags: ["Magyaros", "Leves"], time: "90 perc", servings: 4, icon: "🍲", ingredients: [{ name: "Marhalábszár", qty: 0.7, unit: "kg" }, { name: "Étkezési burgonya", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.3, unit: "kg" }, { name: "Sárgarépa", qty: 0.3, unit: "kg" }], steps: "Pörköltalapon lepirítjuk, zöldségekkel és burgonyával főzzük." },
@@ -724,6 +724,33 @@
     return qty;
   }
 
+  function getItemPricePerKg(item, chosenStoreId = null) {
+    const unit = String(item.unit || "db").toLowerCase().trim();
+    const massFactors = { kg: 1, g: 0.001, dkg: 0.01 };
+    const variant = GVH_ARFIGYELO_CATALOG.find(v => v.name.toLowerCase() === item.name.toLowerCase());
+    const key = variant?.baseKey || Object.keys(STORE_PRICE_DB).find(k => item.name.toLowerCase().includes(k));
+    const entry = key ? STORE_PRICE_DB[key] : null;
+    const mult = variant?.mult || 1;
+
+    if (entry && entry.unit === "kg" && chosenStoreId && typeof entry.prices?.[chosenStoreId] === "number") {
+      return Math.round(entry.prices[chosenStoreId] * mult);
+    }
+
+    if (unit in massFactors && item.qty > 0) {
+      const { cheapest, offers } = calculateItemPrices(item);
+      const offer = chosenStoreId ? (offers.find(o => o.storeId === chosenStoreId) || cheapest) : cheapest;
+      const kgAmount = item.qty * massFactors[unit];
+      if (offer && kgAmount > 0) return Math.round(offer.price / kgAmount);
+    }
+
+    if (entry && entry.unit === "kg") {
+      const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
+      const vals = activeIds.map(id => entry.prices?.[id]).filter(v => typeof v === "number");
+      if (vals.length) return Math.round(Math.min(...vals) * mult);
+    }
+    return null;
+  }
+
   function calculateItemPrices(item) {
     const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
     const variant = GVH_ARFIGYELO_CATALOG.find(v => v.name.toLowerCase() === item.name.toLowerCase());
@@ -803,8 +830,10 @@
   function renderSingleListItemHTML(item, calc, forcedStoreId = null) {
     const chosen = forcedStoreId ? (calc.offers.find(o => o.storeId === forcedStoreId) || calc.cheapest) : calc.cheapest;
     const st = getStoreObj(chosen.storeId);
+    const pricePerKg = getItemPricePerKg(item, chosen.storeId);
+    const kgText = pricePerKg ? `<span class="unit-price-note">(${pricePerKg.toLocaleString("hu-HU")} Ft/kg)</span>` : "";
     const alt = calc.offers.filter(o => o.storeId !== chosen.storeId).slice(0, 3).map(o => `${getStoreObj(o.storeId).name}: ${o.price.toLocaleString("hu-HU")} Ft`).join(" • ");
-    return `<div class="list-item ${item.checked ? "checked" : ""}"><div class="list-item-top"><div class="item-left"><input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleItemCheck('${item.id}')" /><div><div class="item-name">${escapeHtml(item.name)}</div><div class="item-qty">${item.qty} ${escapeHtml(item.unit)}</div></div></div><div style="display:flex; gap:6px;"><a class="gvh-link" href="${getGvhSearchUrl(item.name)}" target="_blank" rel="noopener noreferrer">GVH ↗</a><button class="btn btn-sm" onclick="removeShoppingItem('${item.id}')">🗑️</button></div></div><div class="cheapest-row"><div><span class="store-pill" style="background:${st.color};">${st.name}</span><strong style="margin-left:4px; color:var(--primary-dark);">${chosen.price.toLocaleString("hu-HU")} Ft</strong></div><div class="other-prices">${alt}</div></div></div>`;
+    return `<div class="list-item ${item.checked ? "checked" : ""}"><div class="list-item-top"><div class="item-left"><input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleItemCheck('${item.id}')" /><div><div class="item-name">${escapeHtml(item.name)}</div><div class="item-qty">${item.qty} ${escapeHtml(item.unit)}</div></div></div><div style="display:flex; gap:6px;"><a class="gvh-link" href="${getGvhSearchUrl(item.name)}" target="_blank" rel="noopener noreferrer">GVH ↗</a><button class="btn btn-sm" onclick="removeShoppingItem('${item.id}')">🗑️</button></div></div><div class="cheapest-row"><div><span class="store-pill" style="background:${st.color};">${st.name}</span><strong style="margin-left:4px; color:var(--primary-dark);">${chosen.price.toLocaleString("hu-HU")} Ft</strong>${kgText}</div><div class="other-prices">${alt}</div></div></div>`;
   }
 
   function updateCartBadges() {
