@@ -1,123 +1,1720 @@
 {
-  "updated_at": "2026. 12. 18. 12:57",
-  "source": "GVH Árfigyelő sablon (11 bolt, 104 árucikk, becsült alapárak)",
+  "updated_at": "2026. 12. 18. 17:24",
+  "source": "GVH Árfigyelő élő lekérés (97/104 tétel frissítve)",
   "stores": [
-    { "id": "lidl", "name": "Lidl" },
-    { "id": "aldi", "name": "Aldi" },
-    { "id": "spar", "name": "SPAR / INTERSPAR" },
-    { "id": "tesco", "name": "Tesco" },
-    { "id": "penny", "name": "Penny" },
-    { "id": "auchan", "name": "Auchan" },
-    { "id": "cba", "name": "CBA / Príma" },
-    { "id": "coop", "name": "Coop" },
-    { "id": "real", "name": "Reál" },
-    { "id": "ecofamily", "name": "EcoFamily" },
-    { "id": "kifli", "name": "Kifli.hu" }
+    {
+      "id": "lidl",
+      "name": "Lidl"
+    },
+    {
+      "id": "aldi",
+      "name": "Aldi"
+    },
+    {
+      "id": "spar",
+      "name": "SPAR / INTERSPAR"
+    },
+    {
+      "id": "tesco",
+      "name": "Tesco"
+    },
+    {
+      "id": "penny",
+      "name": "Penny"
+    },
+    {
+      "id": "auchan",
+      "name": "Auchan"
+    },
+    {
+      "id": "cba",
+      "name": "CBA / Príma"
+    },
+    {
+      "id": "coop",
+      "name": "Coop"
+    },
+    {
+      "id": "real",
+      "name": "Reál"
+    },
+    {
+      "id": "ecofamily",
+      "name": "EcoFamily"
+    },
+    {
+      "id": "kifli",
+      "name": "Kifli.hu"
+    }
   ],
   "items": {
-    "esl_tej_2_8": { "unit": "l", "prices": { "lidl": 412, "aldi": 420, "spar": 468, "tesco": 438, "penny": 403, "auchan": 429, "cba": 485, "coop": 493, "real": 476, "ecofamily": 446, "kifli": 515 } },
-    "esl_tej_1_5": { "unit": "l", "prices": { "lidl": 383, "aldi": 391, "spar": 435, "tesco": 407, "penny": 375, "auchan": 399, "cba": 451, "coop": 459, "real": 443, "ecofamily": 415, "kifli": 479 } },
-    "uht_tej_2_8": { "unit": "l", "prices": { "lidl": 354, "aldi": 362, "spar": 402, "tesco": 376, "penny": 347, "auchan": 369, "cba": 417, "coop": 424, "real": 410, "ecofamily": 384, "kifli": 443 } },
-    "uht_tej_1_5": { "unit": "l", "prices": { "lidl": 331, "aldi": 338, "spar": 376, "tesco": 352, "penny": 324, "auchan": 345, "cba": 390, "coop": 397, "real": 383, "ecofamily": 359, "kifli": 414 } },
-    "tejfol_20": { "unit": "g", "per": 100, "prices": { "lidl": 178, "aldi": 181, "spar": 202, "tesco": 189, "penny": 174, "auchan": 185, "cba": 209, "coop": 213, "real": 205, "ecofamily": 192, "kifli": 222 } },
-    "tejfol_12": { "unit": "g", "per": 100, "prices": { "lidl": 149, "aldi": 152, "spar": 169, "tesco": 158, "penny": 146, "auchan": 155, "cba": 175, "coop": 178, "real": 172, "ecofamily": 161, "kifli": 186 } },
-    "natur_joghurt": { "unit": "kg", "prices": { "lidl": 1046, "aldi": 1068, "spar": 1188, "tesco": 1112, "penny": 1025, "auchan": 1090, "cba": 1232, "coop": 1254, "real": 1210, "ecofamily": 1134, "kifli": 1308 } },
-    "kefir": { "unit": "kg", "prices": { "lidl": 1104, "aldi": 1127, "spar": 1254, "tesco": 1173, "penny": 1081, "auchan": 1150, "cba": 1300, "coop": 1323, "real": 1277, "ecofamily": 1196, "kifli": 1380 } },
-    "tehenturo": { "unit": "kg", "prices": { "lidl": 1910, "aldi": 1950, "spar": 2169, "tesco": 2030, "penny": 1871, "auchan": 1990, "cba": 2249, "coop": 2289, "real": 2209, "ecofamily": 2070, "kifli": 2388 } },
-    "gyumolcsjoghurt": { "unit": "kg", "prices": { "lidl": 1334, "aldi": 1362, "spar": 1515, "tesco": 1418, "penny": 1307, "auchan": 1390, "cba": 1571, "coop": 1599, "real": 1543, "ecofamily": 1446, "kifli": 1668 } },
-    "trappista_tomb": { "unit": "kg", "prices": { "lidl": 2678, "aldi": 2734, "spar": 3041, "tesco": 2846, "penny": 2623, "auchan": 2790, "cba": 3153, "coop": 3209, "real": 3097, "ecofamily": 2902, "kifli": 3348 } },
-    "trappista_darabolt": { "unit": "kg", "prices": { "lidl": 2870, "aldi": 2930, "spar": 3259, "tesco": 3050, "penny": 2811, "auchan": 2990, "cba": 3379, "coop": 3439, "real": 3319, "ecofamily": 3110, "kifli": 3588 } },
-    "trappista_szeletelt": { "unit": "kg", "prices": { "lidl": 3158, "aldi": 3224, "spar": 3586, "tesco": 3356, "penny": 3093, "auchan": 3290, "cba": 3718, "coop": 3784, "real": 3652, "ecofamily": 3422, "kifli": 3948 } },
-    "ementali": { "unit": "kg", "prices": { "lidl": 4310, "aldi": 4400, "spar": 4894, "tesco": 4580, "penny": 4221, "auchan": 4490, "cba": 5074, "coop": 5164, "real": 4984, "ecofamily": 4670, "kifli": 5388 } },
-    "cheddar": { "unit": "kg", "prices": { "lidl": 4502, "aldi": 4596, "spar": 5112, "tesco": 4784, "penny": 4409, "auchan": 4690, "cba": 5300, "coop": 5394, "real": 5206, "ecofamily": 4878, "kifli": 5628 } },
-    "gouda": { "unit": "kg", "prices": { "lidl": 3734, "aldi": 3812, "spar": 4240, "tesco": 3968, "penny": 3657, "auchan": 3890, "cba": 4396, "coop": 4474, "real": 4318, "ecofamily": 4046, "kifli": 4668 } },
-    "edami": { "unit": "kg", "prices": { "lidl": 3542, "aldi": 3616, "spar": 4022, "tesco": 3764, "penny": 3469, "auchan": 3690, "cba": 4170, "coop": 4244, "real": 4096, "ecofamily": 3838, "kifli": 4428 } },
-    "camambert": { "unit": "kg", "prices": { "lidl": 4790, "aldi": 4890, "spar": 5439, "tesco": 5090, "penny": 4691, "auchan": 4990, "cba": 5639, "coop": 5739, "real": 5539, "ecofamily": 5190, "kifli": 5988 } },
-    "brie": { "unit": "kg", "prices": { "lidl": 4982, "aldi": 5086, "spar": 5657, "tesco": 5294, "penny": 4879, "auchan": 5190, "cba": 5865, "coop": 5969, "real": 5761, "ecofamily": 5398, "kifli": 6228 } },
-    "feta": { "unit": "kg", "prices": { "lidl": 4214, "aldi": 4302, "spar": 4785, "tesco": 4478, "penny": 4127, "auchan": 4390, "cba": 4961, "coop": 5049, "real": 4873, "ecofamily": 4566, "kifli": 5268 } },
-    "mozzarella": { "unit": "kg", "prices": { "lidl": 3638, "aldi": 3714, "spar": 4131, "tesco": 3866, "penny": 3563, "auchan": 3790, "cba": 4283, "coop": 4359, "real": 4207, "ecofamily": 3942, "kifli": 4548 } },
-    "omlesztett_sajt": { "unit": "kg", "prices": { "lidl": 3062, "aldi": 3126, "spar": 3477, "tesco": 3254, "penny": 2999, "auchan": 3190, "cba": 3605, "coop": 3669, "real": 3541, "ecofamily": 3318, "kifli": 3828 } },
-    "margarin": { "unit": "kg", "prices": { "lidl": 1238, "aldi": 1264, "spar": 1406, "tesco": 1316, "penny": 1213, "auchan": 1290, "cba": 1458, "coop": 1484, "real": 1432, "ecofamily": 1342, "kifli": 1548 } },
-    "vaj": { "unit": "kg", "prices": { "lidl": 3542, "aldi": 3616, "spar": 4022, "tesco": 3764, "penny": 3469, "auchan": 3690, "cba": 4170, "coop": 4244, "real": 4096, "ecofamily": 3838, "kifli": 4428 } },
-    "vajkrem": { "unit": "g", "per": 100, "prices": { "lidl": 364, "aldi": 371, "spar": 413, "tesco": 387, "penny": 356, "auchan": 379, "cba": 428, "coop": 436, "real": 421, "ecofamily": 394, "kifli": 455 } },
-    "sutomargarin": { "unit": "kg", "prices": { "lidl": 1094, "aldi": 1117, "spar": 1243, "tesco": 1163, "penny": 1072, "auchan": 1140, "cba": 1288, "coop": 1311, "real": 1265, "ecofamily": 1186, "kifli": 1368 } },
-    "tojas": { "unit": "db", "prices": { "lidl": 76, "aldi": 77, "spar": 86, "tesco": 81, "penny": 74, "auchan": 79, "cba": 89, "coop": 91, "real": 88, "ecofamily": 82, "kifli": 95 } },
-    "fozotejszin": { "unit": "l", "prices": { "lidl": 1430, "aldi": 1460, "spar": 1624, "tesco": 1520, "penny": 1401, "auchan": 1490, "cba": 1684, "coop": 1714, "real": 1654, "ecofamily": 1550, "kifli": 1788 } },
-    "habtejszin": { "unit": "l", "prices": { "lidl": 1718, "aldi": 1754, "spar": 1951, "tesco": 1826, "penny": 1683, "auchan": 1790, "cba": 2023, "coop": 2059, "real": 1987, "ecofamily": 1862, "kifli": 2148 } },
-    "turodesszert": { "unit": "kg", "prices": { "lidl": 2390, "aldi": 2440, "spar": 2714, "tesco": 2540, "penny": 2341, "auchan": 2490, "cba": 2814, "coop": 2864, "real": 2764, "ecofamily": 2590, "kifli": 2988 } },
-    "sertescomb": { "unit": "kg", "prices": { "lidl": 1814, "aldi": 1852, "spar": 2060, "tesco": 1928, "penny": 1777, "auchan": 1890, "cba": 2136, "coop": 2174, "real": 2098, "ecofamily": 1966, "kifli": 2268 } },
-    "serteskaraj": { "unit": "kg", "prices": { "lidl": 2064, "aldi": 2107, "spar": 2344, "tesco": 2193, "penny": 2021, "auchan": 2150, "cba": 2430, "coop": 2473, "real": 2387, "ecofamily": 2236, "kifli": 2580 } },
-    "daralt_serteshus": { "unit": "kg", "prices": { "lidl": 1910, "aldi": 1950, "spar": 2169, "tesco": 2030, "penny": 1871, "auchan": 1990, "cba": 2249, "coop": 2289, "real": 2209, "ecofamily": 2070, "kifli": 2388 } },
-    "sertesoldalas": { "unit": "kg", "prices": { "lidl": 2198, "aldi": 2244, "spar": 2496, "tesco": 2336, "penny": 2153, "auchan": 2290, "cba": 2588, "coop": 2634, "real": 2542, "ecofamily": 2382, "kifli": 2748 } },
-    "sertestarja": { "unit": "kg", "prices": { "lidl": 2294, "aldi": 2342, "spar": 2605, "tesco": 2438, "penny": 2247, "auchan": 2390, "cba": 2701, "coop": 2749, "real": 2653, "ecofamily": 2486, "kifli": 2868 } },
-    "egesz_csirke": { "unit": "kg", "prices": { "lidl": 1238, "aldi": 1264, "spar": 1406, "tesco": 1316, "penny": 1213, "auchan": 1290, "cba": 1458, "coop": 1484, "real": 1432, "ecofamily": 1342, "kifli": 1548 } },
-    "csirkemellfile": { "unit": "kg", "prices": { "lidl": 1968, "aldi": 2009, "spar": 2235, "tesco": 2091, "penny": 1927, "auchan": 2050, "cba": 2317, "coop": 2358, "real": 2276, "ecofamily": 2132, "kifli": 2460 } },
-    "csirkecomb": { "unit": "kg", "prices": { "lidl": 1238, "aldi": 1264, "spar": 1406, "tesco": 1316, "penny": 1213, "auchan": 1290, "cba": 1458, "coop": 1484, "real": 1432, "ecofamily": 1342, "kifli": 1548 } },
-    "csirkeszarny": { "unit": "kg", "prices": { "lidl": 1142, "aldi": 1166, "spar": 1297, "tesco": 1214, "penny": 1119, "auchan": 1190, "cba": 1345, "coop": 1369, "real": 1321, "ecofamily": 1238, "kifli": 1428 } },
-    "pulykamellfile": { "unit": "kg", "prices": { "lidl": 2486, "aldi": 2538, "spar": 2823, "tesco": 2642, "penny": 2435, "auchan": 2590, "cba": 2927, "coop": 2979, "real": 2875, "ecofamily": 2694, "kifli": 3108 } },
-    "marhalabszar": { "unit": "kg", "prices": { "lidl": 3830, "aldi": 3910, "spar": 4349, "tesco": 4070, "penny": 3751, "auchan": 3990, "cba": 4509, "coop": 4589, "real": 4429, "ecofamily": 4150, "kifli": 4788 } },
-    "daralt_marhahus": { "unit": "kg", "prices": { "lidl": 3350, "aldi": 3420, "spar": 3804, "tesco": 3560, "penny": 3281, "auchan": 3490, "cba": 3944, "coop": 4014, "real": 3874, "ecofamily": 3630, "kifli": 4188 } },
-    "feherpecsenye": { "unit": "kg", "prices": { "lidl": 2390, "aldi": 2440, "spar": 2714, "tesco": 2540, "penny": 2341, "auchan": 2490, "cba": 2814, "coop": 2864, "real": 2764, "ecofamily": 2590, "kifli": 2988 } },
-    "serteszsir": { "unit": "kg", "prices": { "lidl": 1238, "aldi": 1264, "spar": 1406, "tesco": 1316, "penny": 1213, "auchan": 1290, "cba": 1458, "coop": 1484, "real": 1432, "ecofamily": 1342, "kifli": 1548 } },
-    "virsli": { "unit": "kg", "prices": { "lidl": 2582, "aldi": 2636, "spar": 2932, "tesco": 2744, "penny": 2529, "auchan": 2690, "cba": 3040, "coop": 3094, "real": 2986, "ecofamily": 2798, "kifli": 3228 } },
-    "parizsi": { "unit": "kg", "prices": { "lidl": 1814, "aldi": 1852, "spar": 2060, "tesco": 1928, "penny": 1777, "auchan": 1890, "cba": 2136, "coop": 2174, "real": 2098, "ecofamily": 1966, "kifli": 2268 } },
-    "teliszalami": { "unit": "kg", "prices": { "lidl": 5270, "aldi": 5380, "spar": 5984, "tesco": 5600, "penny": 5161, "auchan": 5490, "cba": 6204, "coop": 6314, "real": 6094, "ecofamily": 5710, "kifli": 6588 } },
-    "pulykamell_sonka": { "unit": "kg", "prices": { "lidl": 3254, "aldi": 3322, "spar": 3695, "tesco": 3458, "penny": 3187, "auchan": 3390, "cba": 3831, "coop": 3899, "real": 3763, "ecofamily": 3526, "kifli": 4068 } },
-    "sonka_sertescomb": { "unit": "kg", "prices": { "lidl": 3062, "aldi": 3126, "spar": 3477, "tesco": 3254, "penny": 2999, "auchan": 3190, "cba": 3605, "coop": 3669, "real": 3541, "ecofamily": 3318, "kifli": 3828 } },
-    "szarazkolbasz": { "unit": "kg", "prices": { "lidl": 3638, "aldi": 3714, "spar": 4131, "tesco": 3866, "penny": 3563, "auchan": 3790, "cba": 4283, "coop": 4359, "real": 4207, "ecofamily": 3942, "kifli": 4548 } },
-    "csaszarszalonna": { "unit": "kg", "prices": { "lidl": 2774, "aldi": 2832, "spar": 3150, "tesco": 2948, "penny": 2717, "auchan": 2890, "cba": 3266, "coop": 3324, "real": 3208, "ecofamily": 3006, "kifli": 3468 } },
-    "kolozsvari_szalonna": { "unit": "kg", "prices": { "lidl": 3158, "aldi": 3224, "spar": 3586, "tesco": 3356, "penny": 3093, "auchan": 3290, "cba": 3718, "coop": 3784, "real": 3652, "ecofamily": 3422, "kifli": 3948 } },
-    "pontyszelet": { "unit": "kg", "prices": { "lidl": 3350, "aldi": 3420, "spar": 3804, "tesco": 3560, "penny": 3281, "auchan": 3490, "cba": 3944, "coop": 4014, "real": 3874, "ecofamily": 3630, "kifli": 4188 } },
-    "harcsafile": { "unit": "kg", "prices": { "lidl": 4790, "aldi": 4890, "spar": 5439, "tesco": 5090, "penny": 4691, "auchan": 4990, "cba": 5639, "coop": 5739, "real": 5539, "ecofamily": 5190, "kifli": 5988 } },
-    "tengeri_halfile": { "unit": "kg", "prices": { "lidl": 3734, "aldi": 3812, "spar": 4240, "tesco": 3968, "penny": 3657, "auchan": 3890, "cba": 4396, "coop": 4474, "real": 4318, "ecofamily": 4046, "kifli": 4668 } },
-    "alma": { "unit": "kg", "prices": { "lidl": 566, "aldi": 578, "spar": 643, "tesco": 602, "penny": 555, "auchan": 590, "cba": 667, "coop": 679, "real": 655, "ecofamily": 614, "kifli": 708 } },
-    "korte": { "unit": "kg", "prices": { "lidl": 758, "aldi": 774, "spar": 861, "tesco": 806, "penny": 743, "auchan": 790, "cba": 893, "coop": 909, "real": 877, "ecofamily": 822, "kifli": 948 } },
-    "foldieper": { "unit": "kg", "prices": { "lidl": 2390, "aldi": 2440, "spar": 2714, "tesco": 2540, "penny": 2341, "auchan": 2490, "cba": 2814, "coop": 2864, "real": 2764, "ecofamily": 2590, "kifli": 2988 } },
-    "banan": { "unit": "kg", "prices": { "lidl": 662, "aldi": 676, "spar": 752, "tesco": 704, "penny": 649, "auchan": 690, "cba": 780, "coop": 794, "real": 766, "ecofamily": 718, "kifli": 828 } },
-    "citrom": { "unit": "kg", "prices": { "lidl": 758, "aldi": 774, "spar": 861, "tesco": 806, "penny": 743, "auchan": 790, "cba": 893, "coop": 909, "real": 877, "ecofamily": 822, "kifli": 948 } },
-    "narancs": { "unit": "kg", "prices": { "lidl": 662, "aldi": 676, "spar": 752, "tesco": 704, "penny": 649, "auchan": 690, "cba": 780, "coop": 794, "real": 766, "ecofamily": 718, "kifli": 828 } },
-    "paradicsom": { "unit": "kg", "prices": { "lidl": 950, "aldi": 970, "spar": 1079, "tesco": 1010, "penny": 931, "auchan": 990, "cba": 1119, "coop": 1139, "real": 1099, "ecofamily": 1030, "kifli": 1188 } },
-    "zoldpaprika": { "unit": "kg", "prices": { "lidl": 1142, "aldi": 1166, "spar": 1297, "tesco": 1214, "penny": 1119, "auchan": 1190, "cba": 1345, "coop": 1369, "real": 1321, "ecofamily": 1238, "kifli": 1428 } },
-    "sargarepa": { "unit": "kg", "prices": { "lidl": 383, "aldi": 391, "spar": 435, "tesco": 407, "penny": 375, "auchan": 399, "cba": 451, "coop": 459, "real": 443, "ecofamily": 415, "kifli": 479 } },
-    "petrezselyemgyoker": { "unit": "kg", "prices": { "lidl": 1142, "aldi": 1166, "spar": 1297, "tesco": 1214, "penny": 1119, "auchan": 1190, "cba": 1345, "coop": 1369, "real": 1321, "ecofamily": 1238, "kifli": 1428 } },
-    "uborka": { "unit": "kg", "prices": { "lidl": 854, "aldi": 872, "spar": 970, "tesco": 908, "penny": 837, "auchan": 890, "cba": 1006, "coop": 1024, "real": 988, "ecofamily": 926, "kifli": 1068 } },
-    "fokhagyma": { "unit": "kg", "prices": { "lidl": 1814, "aldi": 1852, "spar": 2060, "tesco": 1928, "penny": 1777, "auchan": 1890, "cba": 2136, "coop": 2174, "real": 2098, "ecofamily": 1966, "kifli": 2268 } },
-    "voroshagyma": { "unit": "kg", "prices": { "lidl": 364, "aldi": 371, "spar": 413, "tesco": 387, "penny": 356, "auchan": 379, "cba": 428, "coop": 436, "real": 421, "ecofamily": 394, "kifli": 455 } },
-    "etkezesi_burgonya": { "unit": "kg", "prices": { "lidl": 325, "aldi": 332, "spar": 370, "tesco": 346, "penny": 319, "auchan": 339, "cba": 383, "coop": 390, "real": 376, "ecofamily": 353, "kifli": 407 } },
-    "etkezesi_ujburgonya": { "unit": "kg", "prices": { "lidl": 566, "aldi": 578, "spar": 643, "tesco": 602, "penny": 555, "auchan": 590, "cba": 667, "coop": 679, "real": 655, "ecofamily": 614, "kifli": 708 } },
-    "fejes_kaposzta": { "unit": "kg", "prices": { "lidl": 335, "aldi": 342, "spar": 380, "tesco": 356, "penny": 328, "auchan": 349, "cba": 394, "coop": 401, "real": 387, "ecofamily": 363, "kifli": 419 } },
-    "kelkaposzta": { "unit": "kg", "prices": { "lidl": 431, "aldi": 440, "spar": 489, "tesco": 458, "penny": 422, "auchan": 449, "cba": 507, "coop": 516, "real": 498, "ecofamily": 467, "kifli": 539 } },
-    "karfiol": { "unit": "kg", "prices": { "lidl": 662, "aldi": 676, "spar": 752, "tesco": 704, "penny": 649, "auchan": 690, "cba": 780, "coop": 794, "real": 766, "ecofamily": 718, "kifli": 828 } },
-    "brokkoli": { "unit": "kg", "prices": { "lidl": 950, "aldi": 970, "spar": 1079, "tesco": 1010, "penny": 931, "auchan": 990, "cba": 1119, "coop": 1139, "real": 1099, "ecofamily": 1030, "kifli": 1188 } },
-    "fagy_zoldborso": { "unit": "kg", "prices": { "lidl": 1046, "aldi": 1068, "spar": 1188, "tesco": 1112, "penny": 1025, "auchan": 1090, "cba": 1232, "coop": 1254, "real": 1210, "ecofamily": 1134, "kifli": 1308 } },
-    "hasabburgonya": { "unit": "kg", "prices": { "lidl": 950, "aldi": 970, "spar": 1079, "tesco": 1010, "penny": 931, "auchan": 990, "cba": 1119, "coop": 1139, "real": 1099, "ecofamily": 1030, "kifli": 1188 } },
-    "fagy_brokkoli": { "unit": "kg", "prices": { "lidl": 1142, "aldi": 1166, "spar": 1297, "tesco": 1214, "penny": 1119, "auchan": 1190, "cba": 1345, "coop": 1369, "real": 1321, "ecofamily": 1238, "kifli": 1428 } },
-    "feher_kenyer": { "unit": "kg", "prices": { "lidl": 691, "aldi": 706, "spar": 785, "tesco": 734, "penny": 677, "auchan": 720, "cba": 814, "coop": 828, "real": 799, "ecofamily": 749, "kifli": 864 } },
-    "felbarna_kenyer": { "unit": "kg", "prices": { "lidl": 758, "aldi": 774, "spar": 861, "tesco": 806, "penny": 743, "auchan": 790, "cba": 893, "coop": 909, "real": 877, "ecofamily": 822, "kifli": 948 } },
-    "tk_kenyer": { "unit": "kg", "prices": { "lidl": 950, "aldi": 970, "spar": 1079, "tesco": 1010, "penny": 931, "auchan": 990, "cba": 1119, "coop": 1139, "real": 1099, "ecofamily": 1030, "kifli": 1188 } },
-    "rozsos_kenyer": { "unit": "kg", "prices": { "lidl": 902, "aldi": 921, "spar": 1025, "tesco": 959, "penny": 884, "auchan": 940, "cba": 1062, "coop": 1081, "real": 1043, "ecofamily": 978, "kifli": 1128 } },
-    "zsemle": { "unit": "db", "prices": { "lidl": 76, "aldi": 77, "spar": 86, "tesco": 81, "penny": 74, "auchan": 79, "cba": 89, "coop": 91, "real": 88, "ecofamily": 82, "kifli": 95 } },
-    "szarazteszta": { "unit": "g", "per": 500, "prices": { "lidl": 402, "aldi": 411, "spar": 457, "tesco": 427, "penny": 394, "auchan": 419, "cba": 473, "coop": 482, "real": 465, "ecofamily": 436, "kifli": 503 } },
-    "haztartasi_keksz": { "unit": "kg", "prices": { "lidl": 1430, "aldi": 1460, "spar": 1624, "tesco": 1520, "penny": 1401, "auchan": 1490, "cba": 1684, "coop": 1714, "real": 1654, "ecofamily": 1550, "kifli": 1788 } },
-    "napraforgo_etolaj": { "unit": "l", "prices": { "lidl": 671, "aldi": 685, "spar": 762, "tesco": 713, "penny": 657, "auchan": 699, "cba": 790, "coop": 804, "real": 776, "ecofamily": 727, "kifli": 839 } },
-    "finomliszt": { "unit": "kg", "prices": { "lidl": 229, "aldi": 234, "spar": 261, "tesco": 244, "penny": 225, "auchan": 239, "cba": 270, "coop": 275, "real": 265, "ecofamily": 249, "kifli": 287 } },
-    "retesliszt": { "unit": "kg", "prices": { "lidl": 249, "aldi": 254, "spar": 282, "tesco": 264, "penny": 243, "auchan": 259, "cba": 293, "coop": 298, "real": 287, "ecofamily": 269, "kifli": 311 } },
-    "kristalycukor": { "unit": "kg", "prices": { "lidl": 402, "aldi": 411, "spar": 457, "tesco": 427, "penny": 394, "auchan": 419, "cba": 473, "coop": 482, "real": 465, "ecofamily": 436, "kifli": 503 } },
-    "porcukor": { "unit": "kg", "prices": { "lidl": 479, "aldi": 489, "spar": 544, "tesco": 509, "penny": 469, "auchan": 499, "cba": 564, "coop": 574, "real": 554, "ecofamily": 519, "kifli": 599 } },
-    "extra_szuz_olivaolaj": { "unit": "l", "prices": { "lidl": 4310, "aldi": 4400, "spar": 4894, "tesco": 4580, "penny": 4221, "auchan": 4490, "cba": 5074, "coop": 5164, "real": 4984, "ecofamily": 4670, "kifli": 5388 } },
-    "olivapogacsa_olaj": { "unit": "l", "prices": { "lidl": 2678, "aldi": 2734, "spar": 3041, "tesco": 2846, "penny": 2623, "auchan": 2790, "cba": 3153, "coop": 3209, "real": 3097, "ecofamily": 2902, "kifli": 3348 } },
-    "csemegekukorica": { "unit": "kg", "prices": { "lidl": 1526, "aldi": 1558, "spar": 1733, "tesco": 1622, "penny": 1495, "auchan": 1590, "cba": 1797, "coop": 1829, "real": 1765, "ecofamily": 1654, "kifli": 1908 } },
-    "csemegeuborka": { "unit": "kg", "prices": { "lidl": 1334, "aldi": 1362, "spar": 1515, "tesco": 1418, "penny": 1307, "auchan": 1390, "cba": 1571, "coop": 1599, "real": 1543, "ecofamily": 1446, "kifli": 1668 } },
-    "narancsle": { "unit": "l", "prices": { "lidl": 662, "aldi": 676, "spar": 752, "tesco": 704, "penny": 649, "auchan": 690, "cba": 780, "coop": 794, "real": 766, "ecofamily": 718, "kifli": 828 } },
-    "almale": { "unit": "l", "prices": { "lidl": 527, "aldi": 538, "spar": 598, "tesco": 560, "penny": 516, "auchan": 549, "cba": 620, "coop": 631, "real": 609, "ecofamily": 571, "kifli": 659 } },
-    "asvanyviz": { "unit": "l", "prices": { "lidl": 95, "aldi": 97, "spar": 108, "tesco": 101, "penny": 93, "auchan": 99, "cba": 112, "coop": 114, "real": 110, "ecofamily": 103, "kifli": 119 } },
-    "rizs": { "unit": "kg", "prices": { "lidl": 575, "aldi": 587, "spar": 653, "tesco": 611, "penny": 563, "auchan": 599, "cba": 677, "coop": 689, "real": 665, "ecofamily": 623, "kifli": 719 } },
-    "lencse": { "unit": "kg", "prices": { "lidl": 950, "aldi": 970, "spar": 1079, "tesco": 1010, "penny": 931, "auchan": 990, "cba": 1119, "coop": 1139, "real": 1099, "ecofamily": 1030, "kifli": 1188 } },
-    "foldimogyoro": { "unit": "kg", "prices": { "lidl": 1910, "aldi": 1950, "spar": 2169, "tesco": 2030, "penny": 1871, "auchan": 1990, "cba": 2249, "coop": 2289, "real": 2209, "ecofamily": 2070, "kifli": 2388 } },
-    "orolt_kave": { "unit": "kg", "prices": { "lidl": 4790, "aldi": 4890, "spar": 5439, "tesco": 5090, "penny": 4691, "auchan": 4990, "cba": 5639, "coop": 5739, "real": 5539, "ecofamily": 5190, "kifli": 5988 } },
-    "tea": { "unit": "kg", "prices": { "lidl": 6710, "aldi": 6850, "spar": 7619, "tesco": 7130, "penny": 6571, "auchan": 6990, "cba": 7899, "coop": 8039, "real": 7759, "ecofamily": 7270, "kifli": 8388 } },
-    "szemes_kave": { "unit": "kg", "prices": { "lidl": 5462, "aldi": 5576, "spar": 6202, "tesco": 5804, "penny": 5349, "auchan": 5690, "cba": 6430, "coop": 6544, "real": 6316, "ecofamily": 5918, "kifli": 6828 } },
-    "kakaopor_10_12": { "unit": "kg", "prices": { "lidl": 3350, "aldi": 3420, "spar": 3804, "tesco": 3560, "penny": 3281, "auchan": 3490, "cba": 3944, "coop": 4014, "real": 3874, "ecofamily": 3630, "kifli": 4188 } },
-    "kakaopor_20_22": { "unit": "kg", "prices": { "lidl": 4790, "aldi": 4890, "spar": 5439, "tesco": 5090, "penny": 4691, "auchan": 4990, "cba": 5639, "coop": 5739, "real": 5539, "ecofamily": 5190, "kifli": 5988 } }
+    "esl_tej_2_8": {
+      "unit": "l",
+      "prices": {
+        "lidl": 295,
+        "aldi": 295,
+        "spar": 295,
+        "tesco": 359,
+        "penny": 295,
+        "auchan": 289,
+        "cba": 485,
+        "coop": 493,
+        "real": 476,
+        "ecofamily": 446,
+        "kifli": 515
+      }
+    },
+    "esl_tej_1_5": {
+      "unit": "l",
+      "prices": {
+        "lidl": 279,
+        "aldi": 279,
+        "spar": 279,
+        "tesco": 392,
+        "penny": 279,
+        "auchan": 279,
+        "cba": 451,
+        "coop": 459,
+        "real": 443,
+        "ecofamily": 415,
+        "kifli": 479
+      }
+    },
+    "uht_tej_2_8": {
+      "unit": "l",
+      "prices": {
+        "lidl": 285,
+        "aldi": 315,
+        "spar": 269,
+        "tesco": 429,
+        "penny": 285,
+        "auchan": 259,
+        "cba": 417,
+        "coop": 424,
+        "real": 410,
+        "ecofamily": 384,
+        "kifli": 443
+      }
+    },
+    "uht_tej_1_5": {
+      "unit": "l",
+      "prices": {
+        "lidl": 255,
+        "aldi": 255,
+        "spar": 195,
+        "tesco": 359,
+        "penny": 257,
+        "auchan": 182,
+        "cba": 390,
+        "coop": 397,
+        "real": 383,
+        "ecofamily": 359,
+        "kifli": 414
+      }
+    },
+    "tejfol_20": {
+      "unit": "g",
+      "prices": {
+        "lidl": 100,
+        "aldi": 100,
+        "spar": 100,
+        "tesco": 100,
+        "penny": 100,
+        "auchan": 107,
+        "cba": 209,
+        "coop": 213,
+        "real": 205,
+        "ecofamily": 192,
+        "kifli": 222
+      },
+      "per": 100
+    },
+    "tejfol_12": {
+      "unit": "g",
+      "prices": {
+        "lidl": 80,
+        "aldi": 80,
+        "spar": 80,
+        "tesco": 80,
+        "penny": 80,
+        "auchan": 80,
+        "cba": 175,
+        "coop": 178,
+        "real": 172,
+        "ecofamily": 161,
+        "kifli": 186
+      },
+      "per": 100
+    },
+    "natur_joghurt": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 429,
+        "aldi": 429,
+        "spar": 455,
+        "tesco": 560,
+        "penny": 429,
+        "auchan": 429,
+        "cba": 1232,
+        "coop": 1254,
+        "real": 1210,
+        "ecofamily": 1134,
+        "kifli": 1308
+      }
+    },
+    "kefir": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 623,
+        "aldi": 789,
+        "spar": 623,
+        "tesco": 623,
+        "penny": 576,
+        "auchan": 529,
+        "cba": 1300,
+        "coop": 1323,
+        "real": 1277,
+        "ecofamily": 1196,
+        "kifli": 1380
+      }
+    },
+    "tehenturo": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 876,
+        "aldi": 1356,
+        "spar": 1796,
+        "tesco": 1664,
+        "penny": 1871,
+        "auchan": 1236,
+        "cba": 2249,
+        "coop": 2289,
+        "real": 2209,
+        "ecofamily": 2070,
+        "kifli": 2388
+      }
+    },
+    "gyumolcsjoghurt": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 698,
+        "aldi": 784,
+        "spar": 1500,
+        "tesco": 848,
+        "penny": 1307,
+        "auchan": 812,
+        "cba": 1571,
+        "coop": 1599,
+        "real": 1543,
+        "ecofamily": 1446,
+        "kifli": 1668
+      }
+    },
+    "trappista_tomb": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 2678,
+        "aldi": 2734,
+        "spar": 3041,
+        "tesco": 2846,
+        "penny": 2623,
+        "auchan": 2790,
+        "cba": 3153,
+        "coop": 3209,
+        "real": 3097,
+        "ecofamily": 2902,
+        "kifli": 3348
+      }
+    },
+    "trappista_darabolt": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 2870,
+        "aldi": 2930,
+        "spar": 3259,
+        "tesco": 3050,
+        "penny": 2811,
+        "auchan": 2990,
+        "cba": 3379,
+        "coop": 3439,
+        "real": 3319,
+        "ecofamily": 3110,
+        "kifli": 3588
+      }
+    },
+    "trappista_szeletelt": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3158,
+        "aldi": 3224,
+        "spar": 3586,
+        "tesco": 3356,
+        "penny": 3093,
+        "auchan": 3290,
+        "cba": 3718,
+        "coop": 3784,
+        "real": 3652,
+        "ecofamily": 3422,
+        "kifli": 3948
+      }
+    },
+    "ementali": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 2498,
+        "aldi": 4400,
+        "spar": 2498,
+        "tesco": 2990,
+        "penny": 2676,
+        "auchan": 4396,
+        "cba": 5074,
+        "coop": 5164,
+        "real": 4984,
+        "ecofamily": 4670,
+        "kifli": 5388
+      }
+    },
+    "cheddar": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 4502,
+        "aldi": 4596,
+        "spar": 5112,
+        "tesco": 4784,
+        "penny": 3795,
+        "auchan": 4690,
+        "cba": 5300,
+        "coop": 5394,
+        "real": 5206,
+        "ecofamily": 4878,
+        "kifli": 5628
+      }
+    },
+    "gouda": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3734,
+        "aldi": 2596,
+        "spar": 4240,
+        "tesco": 3968,
+        "penny": 3657,
+        "auchan": 3890,
+        "cba": 4396,
+        "coop": 4474,
+        "real": 4318,
+        "ecofamily": 4046,
+        "kifli": 4668
+      }
+    },
+    "edami": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 2299,
+        "aldi": 2316,
+        "spar": 2190,
+        "tesco": 2499,
+        "penny": 2396,
+        "auchan": 2599,
+        "cba": 4170,
+        "coop": 4244,
+        "real": 4096,
+        "ecofamily": 3838,
+        "kifli": 4428
+      }
+    },
+    "camambert": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3325,
+        "aldi": 3320,
+        "spar": 4575,
+        "tesco": 3325,
+        "penny": 2952,
+        "auchan": 2886,
+        "cba": 5639,
+        "coop": 5739,
+        "real": 5539,
+        "ecofamily": 5190,
+        "kifli": 5988
+      }
+    },
+    "brie": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3495,
+        "aldi": 5086,
+        "spar": 6990,
+        "tesco": 6145,
+        "penny": 3495,
+        "auchan": 4078,
+        "cba": 5865,
+        "coop": 5969,
+        "real": 5761,
+        "ecofamily": 5398,
+        "kifli": 6228
+      }
+    },
+    "feta": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 4645,
+        "aldi": 4645,
+        "spar": 4995,
+        "tesco": 4645,
+        "penny": 4636,
+        "auchan": 4390,
+        "cba": 4961,
+        "coop": 5049,
+        "real": 4873,
+        "ecofamily": 4566,
+        "kifli": 5268
+      }
+    },
+    "mozzarella": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 2596,
+        "aldi": 2712,
+        "spar": 2712,
+        "tesco": 2712,
+        "penny": 1992,
+        "auchan": 2690,
+        "cba": 4283,
+        "coop": 4359,
+        "real": 4207,
+        "ecofamily": 3942,
+        "kifli": 4548
+      }
+    },
+    "omlesztett_sajt": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1779,
+        "aldi": 3179,
+        "spar": 2271,
+        "tesco": 1660,
+        "penny": 2999,
+        "auchan": 1560,
+        "cba": 3605,
+        "coop": 3669,
+        "real": 3541,
+        "ecofamily": 3318,
+        "kifli": 3828
+      }
+    },
+    "margarin": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 638,
+        "aldi": 640,
+        "spar": 738,
+        "tesco": 782,
+        "penny": 612,
+        "auchan": 1212,
+        "cba": 1458,
+        "coop": 1484,
+        "real": 1432,
+        "ecofamily": 1342,
+        "kifli": 1548
+      }
+    },
+    "vaj": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1836,
+        "aldi": 1836,
+        "spar": 1836,
+        "tesco": 2345,
+        "penny": 1836,
+        "auchan": 2196,
+        "cba": 4170,
+        "coop": 4244,
+        "real": 4096,
+        "ecofamily": 3838,
+        "kifli": 4428
+      }
+    },
+    "vajkrem": {
+      "unit": "g",
+      "prices": {
+        "lidl": 240,
+        "aldi": 240,
+        "spar": 192,
+        "tesco": 240,
+        "penny": 240,
+        "auchan": 240,
+        "cba": 428,
+        "coop": 436,
+        "real": 421,
+        "ecofamily": 394,
+        "kifli": 455
+      },
+      "per": 100
+    },
+    "sutomargarin": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1094,
+        "aldi": 1298,
+        "spar": 904,
+        "tesco": 1284,
+        "penny": 820,
+        "auchan": 676,
+        "cba": 1288,
+        "coop": 1311,
+        "real": 1265,
+        "ecofamily": 1186,
+        "kifli": 1368
+      }
+    },
+    "tojas": {
+      "unit": "db",
+      "prices": {
+        "lidl": 50,
+        "aldi": 52,
+        "spar": 53,
+        "tesco": 57,
+        "penny": 50,
+        "auchan": 54,
+        "cba": 89,
+        "coop": 91,
+        "real": 88,
+        "ecofamily": 82,
+        "kifli": 95
+      }
+    },
+    "fozotejszin": {
+      "unit": "l",
+      "prices": {
+        "lidl": 790,
+        "aldi": 1129,
+        "spar": 795,
+        "tesco": 998,
+        "penny": 1758,
+        "auchan": 1190,
+        "cba": 1684,
+        "coop": 1714,
+        "real": 1654,
+        "ecofamily": 1550,
+        "kifli": 1788
+      }
+    },
+    "habtejszin": {
+      "unit": "l",
+      "prices": {
+        "lidl": 1795,
+        "aldi": 1795,
+        "spar": 1795,
+        "tesco": 2495,
+        "penny": 1945,
+        "auchan": 1795,
+        "cba": 2023,
+        "coop": 2059,
+        "real": 1987,
+        "ecofamily": 1862,
+        "kifli": 2148
+      }
+    },
+    "turodesszert": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 5596,
+        "aldi": 3055,
+        "spar": 4572,
+        "tesco": 3300,
+        "penny": 4451,
+        "auchan": 3300,
+        "cba": 2814,
+        "coop": 2864,
+        "real": 2764,
+        "ecofamily": 2590,
+        "kifli": 2988
+      }
+    },
+    "sertescomb": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1365,
+        "aldi": 1365,
+        "spar": 1365,
+        "tesco": 1928,
+        "penny": 1365,
+        "auchan": 1890,
+        "cba": 2136,
+        "coop": 2174,
+        "real": 2098,
+        "ecofamily": 1966,
+        "kifli": 2268
+      }
+    },
+    "serteskaraj": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1089,
+        "aldi": 1535,
+        "spar": 1538,
+        "tesco": 2193,
+        "penny": 2099,
+        "auchan": 2150,
+        "cba": 2430,
+        "coop": 2473,
+        "real": 2387,
+        "ecofamily": 2236,
+        "kifli": 2580
+      }
+    },
+    "daralt_serteshus": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1910,
+        "aldi": 1299,
+        "spar": 2169,
+        "tesco": 1749,
+        "penny": 1871,
+        "auchan": 1990,
+        "cba": 2249,
+        "coop": 2289,
+        "real": 2209,
+        "ecofamily": 2070,
+        "kifli": 2388
+      }
+    },
+    "sertesoldalas": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1599,
+        "aldi": 1599,
+        "spar": 1614,
+        "tesco": 2336,
+        "penny": 1599,
+        "auchan": 2290,
+        "cba": 2588,
+        "coop": 2634,
+        "real": 2542,
+        "ecofamily": 2382,
+        "kifli": 2748
+      }
+    },
+    "sertestarja": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 2224,
+        "aldi": 1689,
+        "spar": 1539,
+        "tesco": 3013,
+        "penny": 2698,
+        "auchan": 3098,
+        "cba": 2701,
+        "coop": 2749,
+        "real": 2653,
+        "ecofamily": 2486,
+        "kifli": 2868
+      }
+    },
+    "egesz_csirke": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1849,
+        "aldi": 1264,
+        "spar": 1213,
+        "tesco": 915,
+        "penny": 915,
+        "auchan": 899,
+        "cba": 1458,
+        "coop": 1484,
+        "real": 1432,
+        "ecofamily": 1342,
+        "kifli": 1548
+      }
+    },
+    "csirkemellfile": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1979,
+        "aldi": 1979,
+        "spar": 1629,
+        "tesco": 2486,
+        "penny": 1979,
+        "auchan": 1669,
+        "cba": 2317,
+        "coop": 2358,
+        "real": 2276,
+        "ecofamily": 2132,
+        "kifli": 2460
+      }
+    },
+    "csirkecomb": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 649,
+        "aldi": 769,
+        "spar": 1039,
+        "tesco": 1446,
+        "penny": 1213,
+        "auchan": 911,
+        "cba": 1458,
+        "coop": 1484,
+        "real": 1432,
+        "ecofamily": 1342,
+        "kifli": 1548
+      }
+    },
+    "csirkeszarny": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 689,
+        "aldi": 689,
+        "spar": 689,
+        "tesco": 689,
+        "penny": 689,
+        "auchan": 685,
+        "cba": 1345,
+        "coop": 1369,
+        "real": 1321,
+        "ecofamily": 1238,
+        "kifli": 1428
+      }
+    },
+    "pulykamellfile": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 2999,
+        "aldi": 2999,
+        "spar": 2990,
+        "tesco": 2642,
+        "penny": 2999,
+        "auchan": 2882,
+        "cba": 2927,
+        "coop": 2979,
+        "real": 2875,
+        "ecofamily": 2694,
+        "kifli": 3108
+      }
+    },
+    "marhalabszar": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3830,
+        "aldi": 4278,
+        "spar": 3990,
+        "tesco": 4070,
+        "penny": 3751,
+        "auchan": 3249,
+        "cba": 4509,
+        "coop": 4589,
+        "real": 4429,
+        "ecofamily": 4150,
+        "kifli": 4788
+      }
+    },
+    "daralt_marhahus": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 4998,
+        "aldi": 3420,
+        "spar": 3998,
+        "tesco": 3560,
+        "penny": 3281,
+        "auchan": 3490,
+        "cba": 3944,
+        "coop": 4014,
+        "real": 3874,
+        "ecofamily": 3630,
+        "kifli": 4188
+      }
+    },
+    "feherpecsenye": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 2390,
+        "aldi": 2440,
+        "spar": 5990,
+        "tesco": 2540,
+        "penny": 2341,
+        "auchan": 4819,
+        "cba": 2814,
+        "coop": 2864,
+        "real": 2764,
+        "ecofamily": 2590,
+        "kifli": 2988
+      }
+    },
+    "serteszsir": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1238,
+        "aldi": 1264,
+        "spar": 1406,
+        "tesco": 1316,
+        "penny": 1070,
+        "auchan": 1290,
+        "cba": 1458,
+        "coop": 1484,
+        "real": 1432,
+        "ecofamily": 1342,
+        "kifli": 1548
+      }
+    },
+    "virsli": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1110,
+        "aldi": 1518,
+        "spar": 1110,
+        "tesco": 1198,
+        "penny": 1518,
+        "auchan": 1999,
+        "cba": 3040,
+        "coop": 3094,
+        "real": 2986,
+        "ecofamily": 2798,
+        "kifli": 3228
+      }
+    },
+    "parizsi": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 978,
+        "aldi": 922,
+        "spar": 978,
+        "tesco": 803,
+        "penny": 978,
+        "auchan": 803,
+        "cba": 2136,
+        "coop": 2174,
+        "real": 2098,
+        "ecofamily": 1966,
+        "kifli": 2268
+      }
+    },
+    "teliszalami": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 10497,
+        "aldi": 4572,
+        "spar": 3700,
+        "tesco": 3664,
+        "penny": 10497,
+        "auchan": 3664,
+        "cba": 6204,
+        "coop": 6314,
+        "real": 6094,
+        "ecofamily": 5710,
+        "kifli": 6588
+      }
+    },
+    "pulykamell_sonka": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3254,
+        "aldi": 4990,
+        "spar": 3695,
+        "tesco": 3458,
+        "penny": 3187,
+        "auchan": 3390,
+        "cba": 3831,
+        "coop": 3899,
+        "real": 3763,
+        "ecofamily": 3526,
+        "kifli": 4068
+      }
+    },
+    "sonka_sertescomb": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3062,
+        "aldi": 3126,
+        "spar": 3477,
+        "tesco": 5690,
+        "penny": 2999,
+        "auchan": 3190,
+        "cba": 3605,
+        "coop": 3669,
+        "real": 3541,
+        "ecofamily": 3318,
+        "kifli": 3828
+      }
+    },
+    "szarazkolbasz": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3490,
+        "aldi": 3490,
+        "spar": 4131,
+        "tesco": 3866,
+        "penny": 4497,
+        "auchan": 7190,
+        "cba": 4283,
+        "coop": 4359,
+        "real": 4207,
+        "ecofamily": 3942,
+        "kifli": 4548
+      }
+    },
+    "csaszarszalonna": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 2990,
+        "aldi": 2563,
+        "spar": 2990,
+        "tesco": 2990,
+        "penny": 2990,
+        "auchan": 2390,
+        "cba": 3266,
+        "coop": 3324,
+        "real": 3208,
+        "ecofamily": 3006,
+        "kifli": 3468
+      }
+    },
+    "kolozsvari_szalonna": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3983,
+        "aldi": 4099,
+        "spar": 3989,
+        "tesco": 4179,
+        "penny": 3093,
+        "auchan": 3979,
+        "cba": 3718,
+        "coop": 3784,
+        "real": 3652,
+        "ecofamily": 3422,
+        "kifli": 3948
+      }
+    },
+    "pontyszelet": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 4398,
+        "aldi": 3420,
+        "spar": 3804,
+        "tesco": 3560,
+        "penny": 3281,
+        "auchan": 3490,
+        "cba": 3944,
+        "coop": 4014,
+        "real": 3874,
+        "ecofamily": 3630,
+        "kifli": 4188
+      }
+    },
+    "harcsafile": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3382,
+        "aldi": 3598,
+        "spar": 3298,
+        "tesco": 5090,
+        "penny": 4628,
+        "auchan": 4131,
+        "cba": 5639,
+        "coop": 5739,
+        "real": 5539,
+        "ecofamily": 5190,
+        "kifli": 5988
+      }
+    },
+    "tengeri_halfile": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3734,
+        "aldi": 3812,
+        "spar": 4240,
+        "tesco": 3968,
+        "penny": 3657,
+        "auchan": 3890,
+        "cba": 4396,
+        "coop": 4474,
+        "real": 4318,
+        "ecofamily": 4046,
+        "kifli": 4668
+      }
+    },
+    "alma": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 319,
+        "aldi": 323,
+        "spar": 399,
+        "tesco": 1199,
+        "penny": 555,
+        "auchan": 299,
+        "cba": 667,
+        "coop": 679,
+        "real": 655,
+        "ecofamily": 614,
+        "kifli": 708
+      }
+    },
+    "korte": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 529,
+        "aldi": 529,
+        "spar": 536,
+        "tesco": 535,
+        "penny": 2202,
+        "auchan": 607,
+        "cba": 893,
+        "coop": 909,
+        "real": 877,
+        "ecofamily": 822,
+        "kifli": 948
+      }
+    },
+    "foldieper": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 2390,
+        "aldi": 2440,
+        "spar": 2714,
+        "tesco": 3998,
+        "penny": 2341,
+        "auchan": 2490,
+        "cba": 2814,
+        "coop": 2864,
+        "real": 2764,
+        "ecofamily": 2590,
+        "kifli": 2988
+      }
+    },
+    "banan": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 599,
+        "aldi": 676,
+        "spar": 684,
+        "tesco": 1942,
+        "penny": 649,
+        "auchan": 749,
+        "cba": 780,
+        "coop": 794,
+        "real": 766,
+        "ecofamily": 718,
+        "kifli": 828
+      }
+    },
+    "citrom": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 758,
+        "aldi": 774,
+        "spar": 592,
+        "tesco": 428,
+        "penny": 419,
+        "auchan": 329,
+        "cba": 893,
+        "coop": 909,
+        "real": 877,
+        "ecofamily": 822,
+        "kifli": 948
+      }
+    },
+    "narancs": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 310,
+        "aldi": 648,
+        "spar": 499,
+        "tesco": 648,
+        "penny": 419,
+        "auchan": 400,
+        "cba": 780,
+        "coop": 794,
+        "real": 766,
+        "ecofamily": 718,
+        "kifli": 828
+      }
+    },
+    "paradicsom": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 499,
+        "aldi": 899,
+        "spar": 1144,
+        "tesco": 2767,
+        "penny": 931,
+        "auchan": 796,
+        "cba": 1119,
+        "coop": 1139,
+        "real": 1099,
+        "ecofamily": 1030,
+        "kifli": 1188
+      }
+    },
+    "zoldpaprika": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1142,
+        "aldi": 1166,
+        "spar": 1297,
+        "tesco": 1598,
+        "penny": 1119,
+        "auchan": 1190,
+        "cba": 1345,
+        "coop": 1369,
+        "real": 1321,
+        "ecofamily": 1238,
+        "kifli": 1428
+      }
+    },
+    "sargarepa": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 299,
+        "aldi": 489,
+        "spar": 489,
+        "tesco": 449,
+        "penny": 299,
+        "auchan": 299,
+        "cba": 451,
+        "coop": 459,
+        "real": 443,
+        "ecofamily": 415,
+        "kifli": 479
+      }
+    },
+    "petrezselyemgyoker": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 898,
+        "aldi": 1299,
+        "spar": 689,
+        "tesco": 1214,
+        "penny": 444,
+        "auchan": 689,
+        "cba": 1345,
+        "coop": 1369,
+        "real": 1321,
+        "ecofamily": 1238,
+        "kifli": 1428
+      }
+    },
+    "uborka": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 854,
+        "aldi": 289,
+        "spar": 970,
+        "tesco": 908,
+        "penny": 837,
+        "auchan": 890,
+        "cba": 1006,
+        "coop": 1024,
+        "real": 988,
+        "ecofamily": 926,
+        "kifli": 1068
+      }
+    },
+    "fokhagyma": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1814,
+        "aldi": 1299,
+        "spar": 1456,
+        "tesco": 1299,
+        "penny": 1550,
+        "auchan": 1273,
+        "cba": 2136,
+        "coop": 2174,
+        "real": 2098,
+        "ecofamily": 1966,
+        "kifli": 2268
+      }
+    },
+    "voroshagyma": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 190,
+        "aldi": 195,
+        "spar": 216,
+        "tesco": 190,
+        "penny": 195,
+        "auchan": 195,
+        "cba": 428,
+        "coop": 436,
+        "real": 421,
+        "ecofamily": 394,
+        "kifli": 455
+      }
+    },
+    "etkezesi_burgonya": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 325,
+        "aldi": 332,
+        "spar": 364,
+        "tesco": 346,
+        "penny": 319,
+        "auchan": 339,
+        "cba": 383,
+        "coop": 390,
+        "real": 376,
+        "ecofamily": 353,
+        "kifli": 407
+      }
+    },
+    "etkezesi_ujburgonya": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 566,
+        "aldi": 578,
+        "spar": 643,
+        "tesco": 602,
+        "penny": 555,
+        "auchan": 590,
+        "cba": 667,
+        "coop": 679,
+        "real": 655,
+        "ecofamily": 614,
+        "kifli": 708
+      }
+    },
+    "fejes_kaposzta": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 335,
+        "aldi": 205,
+        "spar": 380,
+        "tesco": 356,
+        "penny": 169,
+        "auchan": 195,
+        "cba": 394,
+        "coop": 401,
+        "real": 387,
+        "ecofamily": 363,
+        "kifli": 419
+      }
+    },
+    "kelkaposzta": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 431,
+        "aldi": 440,
+        "spar": 599,
+        "tesco": 458,
+        "penny": 422,
+        "auchan": 449,
+        "cba": 507,
+        "coop": 516,
+        "real": 498,
+        "ecofamily": 467,
+        "kifli": 539
+      }
+    },
+    "karfiol": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 662,
+        "aldi": 1199,
+        "spar": 752,
+        "tesco": 704,
+        "penny": 649,
+        "auchan": 690,
+        "cba": 780,
+        "coop": 794,
+        "real": 766,
+        "ecofamily": 718,
+        "kifli": 828
+      }
+    },
+    "brokkoli": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1198,
+        "aldi": 1198,
+        "spar": 1198,
+        "tesco": 1309,
+        "penny": 1198,
+        "auchan": 1307,
+        "cba": 1119,
+        "coop": 1139,
+        "real": 1099,
+        "ecofamily": 1030,
+        "kifli": 1188
+      }
+    },
+    "fagy_zoldborso": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1046,
+        "aldi": 1068,
+        "spar": 2498,
+        "tesco": 753,
+        "penny": 1025,
+        "auchan": 2548,
+        "cba": 1232,
+        "coop": 1254,
+        "real": 1210,
+        "ecofamily": 1134,
+        "kifli": 1308
+      }
+    },
+    "hasabburgonya": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 950,
+        "aldi": 899,
+        "spar": 1079,
+        "tesco": 1010,
+        "penny": 931,
+        "auchan": 990,
+        "cba": 1119,
+        "coop": 1139,
+        "real": 1099,
+        "ecofamily": 1030,
+        "kifli": 1188
+      }
+    },
+    "fagy_brokkoli": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1142,
+        "aldi": 1287,
+        "spar": 1297,
+        "tesco": 1214,
+        "penny": 1119,
+        "auchan": 1190,
+        "cba": 1345,
+        "coop": 1369,
+        "real": 1321,
+        "ecofamily": 1238,
+        "kifli": 1428
+      }
+    },
+    "feher_kenyer": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 398,
+        "aldi": 448,
+        "spar": 599,
+        "tesco": 849,
+        "penny": 849,
+        "auchan": 398,
+        "cba": 814,
+        "coop": 828,
+        "real": 799,
+        "ecofamily": 749,
+        "kifli": 864
+      }
+    },
+    "felbarna_kenyer": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 758,
+        "aldi": 774,
+        "spar": 861,
+        "tesco": 806,
+        "penny": 599,
+        "auchan": 790,
+        "cba": 893,
+        "coop": 909,
+        "real": 877,
+        "ecofamily": 822,
+        "kifli": 948
+      }
+    },
+    "tk_kenyer": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 448,
+        "aldi": 970,
+        "spar": 512,
+        "tesco": 1010,
+        "penny": 578,
+        "auchan": 448,
+        "cba": 1119,
+        "coop": 1139,
+        "real": 1099,
+        "ecofamily": 1030,
+        "kifli": 1188
+      }
+    },
+    "rozsos_kenyer": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1318,
+        "aldi": 921,
+        "spar": 918,
+        "tesco": 959,
+        "penny": 578,
+        "auchan": 940,
+        "cba": 1062,
+        "coop": 1081,
+        "real": 1043,
+        "ecofamily": 978,
+        "kifli": 1128
+      }
+    },
+    "zsemle": {
+      "unit": "db",
+      "prices": {
+        "lidl": 65,
+        "aldi": 65,
+        "spar": 86,
+        "tesco": 81,
+        "penny": 65,
+        "auchan": 79,
+        "cba": 89,
+        "coop": 91,
+        "real": 88,
+        "ecofamily": 82,
+        "kifli": 95
+      }
+    },
+    "szarazteszta": {
+      "unit": "g",
+      "prices": {
+        "lidl": 354,
+        "aldi": 411,
+        "spar": 294,
+        "tesco": 361,
+        "penny": 394,
+        "auchan": 294,
+        "cba": 473,
+        "coop": 482,
+        "real": 465,
+        "ecofamily": 436,
+        "kifli": 503
+      },
+      "per": 500
+    },
+    "haztartasi_keksz": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1199,
+        "aldi": 1460,
+        "spar": 895,
+        "tesco": 1199,
+        "penny": 1199,
+        "auchan": 989,
+        "cba": 1684,
+        "coop": 1714,
+        "real": 1654,
+        "ecofamily": 1550,
+        "kifli": 1788
+      }
+    },
+    "napraforgo_etolaj": {
+      "unit": "l",
+      "prices": {
+        "lidl": 671,
+        "aldi": 709,
+        "spar": 762,
+        "tesco": 709,
+        "penny": 657,
+        "auchan": 719,
+        "cba": 790,
+        "coop": 804,
+        "real": 776,
+        "ecofamily": 727,
+        "kifli": 839
+      }
+    },
+    "finomliszt": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 177,
+        "aldi": 177,
+        "spar": 177,
+        "tesco": 181,
+        "penny": 177,
+        "auchan": 177,
+        "cba": 270,
+        "coop": 275,
+        "real": 265,
+        "ecofamily": 249,
+        "kifli": 287
+      }
+    },
+    "retesliszt": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 205,
+        "aldi": 205,
+        "spar": 205,
+        "tesco": 209,
+        "penny": 205,
+        "auchan": 205,
+        "cba": 293,
+        "coop": 298,
+        "real": 287,
+        "ecofamily": 269,
+        "kifli": 311
+      }
+    },
+    "kristalycukor": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 315,
+        "aldi": 315,
+        "spar": 315,
+        "tesco": 326,
+        "penny": 315,
+        "auchan": 313,
+        "cba": 473,
+        "coop": 482,
+        "real": 465,
+        "ecofamily": 436,
+        "kifli": 503
+      }
+    },
+    "porcukor": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 510,
+        "aldi": 510,
+        "spar": 510,
+        "tesco": 510,
+        "penny": 498,
+        "auchan": 510,
+        "cba": 564,
+        "coop": 574,
+        "real": 554,
+        "ecofamily": 519,
+        "kifli": 599
+      }
+    },
+    "extra_szuz_olivaolaj": {
+      "unit": "l",
+      "prices": {
+        "lidl": 3099,
+        "aldi": 4279,
+        "spar": 5798,
+        "tesco": 8396,
+        "penny": 4221,
+        "auchan": 1625,
+        "cba": 5074,
+        "coop": 5164,
+        "real": 4984,
+        "ecofamily": 4670,
+        "kifli": 5388
+      }
+    },
+    "olivapogacsa_olaj": {
+      "unit": "l",
+      "prices": {
+        "lidl": 2678,
+        "aldi": 2499,
+        "spar": 2999,
+        "tesco": 2846,
+        "penny": 2623,
+        "auchan": 3239,
+        "cba": 3153,
+        "coop": 3209,
+        "real": 3097,
+        "ecofamily": 2902,
+        "kifli": 3348
+      }
+    },
+    "csemegekukorica": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1526,
+        "aldi": 1558,
+        "spar": 1733,
+        "tesco": 1622,
+        "penny": 1495,
+        "auchan": 1590,
+        "cba": 1797,
+        "coop": 1829,
+        "real": 1765,
+        "ecofamily": 1654,
+        "kifli": 1908
+      }
+    },
+    "csemegeuborka": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1275,
+        "aldi": 1275,
+        "spar": 1386,
+        "tesco": 1426,
+        "penny": 1711,
+        "auchan": 1397,
+        "cba": 1571,
+        "coop": 1599,
+        "real": 1543,
+        "ecofamily": 1446,
+        "kifli": 1668
+      }
+    },
+    "narancsle": {
+      "unit": "l",
+      "prices": {
+        "lidl": 529,
+        "aldi": 519,
+        "spar": 529,
+        "tesco": 689,
+        "penny": 689,
+        "auchan": 529,
+        "cba": 780,
+        "coop": 794,
+        "real": 766,
+        "ecofamily": 718,
+        "kifli": 828
+      }
+    },
+    "almale": {
+      "unit": "l",
+      "prices": {
+        "lidl": 349,
+        "aldi": 349,
+        "spar": 349,
+        "tesco": 459,
+        "penny": 349,
+        "auchan": 349,
+        "cba": 620,
+        "coop": 631,
+        "real": 609,
+        "ecofamily": 571,
+        "kifli": 659
+      }
+    },
+    "asvanyviz": {
+      "unit": "l",
+      "prices": {
+        "lidl": 66,
+        "aldi": 97,
+        "spar": 61,
+        "tesco": 99,
+        "penny": 66,
+        "auchan": 66,
+        "cba": 112,
+        "coop": 114,
+        "real": 110,
+        "ecofamily": 103,
+        "kifli": 119
+      }
+    },
+    "rizs": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 399,
+        "aldi": 738,
+        "spar": 399,
+        "tesco": 385,
+        "penny": 549,
+        "auchan": 399,
+        "cba": 677,
+        "coop": 689,
+        "real": 665,
+        "ecofamily": 623,
+        "kifli": 719
+      }
+    },
+    "lencse": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 738,
+        "aldi": 738,
+        "spar": 738,
+        "tesco": 738,
+        "penny": 798,
+        "auchan": 738,
+        "cba": 1119,
+        "coop": 1139,
+        "real": 1099,
+        "ecofamily": 1030,
+        "kifli": 1188
+      }
+    },
+    "foldimogyoro": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 1998,
+        "aldi": 2195,
+        "spar": 1758,
+        "tesco": 2997,
+        "penny": 1998,
+        "auchan": 1498,
+        "cba": 2249,
+        "coop": 2289,
+        "real": 2209,
+        "ecofamily": 2070,
+        "kifli": 2388
+      }
+    },
+    "orolt_kave": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 5196,
+        "aldi": 2916,
+        "spar": 5075,
+        "tesco": 5490,
+        "penny": 2916,
+        "auchan": 2916,
+        "cba": 5639,
+        "coop": 5739,
+        "real": 5539,
+        "ecofamily": 5190,
+        "kifli": 5988
+      }
+    },
+    "tea": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 6710,
+        "aldi": 6850,
+        "spar": 7619,
+        "tesco": 7130,
+        "penny": 6571,
+        "auchan": 6990,
+        "cba": 7899,
+        "coop": 8039,
+        "real": 7759,
+        "ecofamily": 7270,
+        "kifli": 8388
+      }
+    },
+    "szemes_kave": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3199,
+        "aldi": 5576,
+        "spar": 4999,
+        "tesco": 4999,
+        "penny": 3999,
+        "auchan": 2650,
+        "cba": 6430,
+        "coop": 6544,
+        "real": 6316,
+        "ecofamily": 5918,
+        "kifli": 6828
+      }
+    },
+    "kakaopor_10_12": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 3350,
+        "aldi": 3420,
+        "spar": 3804,
+        "tesco": 8190,
+        "penny": 4475,
+        "auchan": 6095,
+        "cba": 3944,
+        "coop": 4014,
+        "real": 3874,
+        "ecofamily": 3630,
+        "kifli": 4188
+      }
+    },
+    "kakaopor_20_22": {
+      "unit": "kg",
+      "prices": {
+        "lidl": 4790,
+        "aldi": 4890,
+        "spar": 5439,
+        "tesco": 5090,
+        "penny": 8495,
+        "auchan": 4990,
+        "cba": 5639,
+        "coop": 5739,
+        "real": 5539,
+        "ecofamily": 5190,
+        "kifli": 5988
+      }
+    }
   }
 }
