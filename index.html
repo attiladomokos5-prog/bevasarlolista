@@ -375,11 +375,56 @@
       margin-bottom: 14px;
       align-items: center;
     }
+    .combo-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .combo-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 260px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      z-index: 35;
+      display: none;
+    }
+    .combo-dropdown.open { display: block; }
+    .combo-option {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 9px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text);
+      border-bottom: 1px solid var(--surface-2);
+    }
+    .combo-option:last-child { border-bottom: none; }
+    .combo-option:hover,
+    .combo-option.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .combo-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
     @media (max-width: 720px) {
       .add-item-grid {
         grid-template-columns: 1fr 1fr;
       }
-      .add-item-grid #new-item-name {
+      .add-item-grid .combo-wrap {
         grid-column: 1 / -1;
       }
       .add-item-grid .btn {
@@ -566,7 +611,6 @@
 
     .sidebar-panel { display: none; }
 
-    /* Desktop Layout */
     @media (min-width: 960px) {
       body { padding-bottom: 24px; }
       .bottom-nav { display: none; }
@@ -735,9 +779,20 @@
 
           <div id="single-store-banner" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; padding:10px 12px; border-radius:10px; margin-bottom:12px; font-size:0.85rem;"></div>
 
-          <!-- Kézi tétel hozzáadása (legördülő mennyiségi egységgel) -->
+          <!-- Kézi tétel hozzáadása: kereshető legördülő tételválasztóval -->
           <div class="add-item-grid">
-            <input type="text" id="new-item-name" placeholder="Új tétel (pl. Csirkemell, Tej)..." onkeydown="if(event.key==='Enter') addManualItem()" />
+            <div class="combo-wrap" id="item-combo-wrap">
+              <input
+                type="text"
+                id="new-item-name"
+                autocomplete="off"
+                placeholder="Válassz tételt a listából vagy írj be újat..."
+                onfocus="openItemDropdown()"
+                oninput="handleItemComboInput()"
+                onkeydown="handleItemComboKeydown(event)"
+              />
+              <div class="combo-dropdown" id="item-combo-dropdown" role="listbox"></div>
+            </div>
             <input type="number" id="new-item-qty" value="1" min="0.1" step="any" placeholder="Menny." aria-label="Mennyiség" />
             <select id="new-item-unit" aria-label="Mennyiségi egység">
               <option value="db" selected>db</option>
@@ -978,7 +1033,7 @@
       };
       renderPriceStatusBar();
       if (showFeedback) {
-        showMessage("Helyi fájlként (file://) megnyitva a böngésző nem tudja automatikusan beolvasni a gvh_arak.json fájlt. Használd a 'JSON importálása' gombot, vagy indíts helyi szervert (pl. python -m http.server).");
+        showMessage("Helyi fájlként (file://) megnyitva a böngésző nem tudja automatikusan beolvasni a gvh_arak.json fájlt. Használd a 'JSON importálása' gombot, vagy indíts helyi szervert.");
       }
       return;
     }
@@ -1081,108 +1136,10 @@
     }
   ];
 
-  // A 100 magyar recept változatlanul megőrizve
   const HUNGARIAN_WEB_RECIPES = [
-  { "id": "hu-web-1", "title": "Klasszikus csirkepaprikás galuskával", "sourceSite": "nosalty.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "45 perc", "servings": 4, "icon": "🍗", "keywords": ["csirke", "csirkemell", "csirkepaprikás", "paprikás", "galuska", "nokedli"], "ingredients": [{ "name": "Csirkemell", "qty": 0.8, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.25, "unit": "kg" }, { "name": "TV paprika", "qty": 2, "unit": "db" }, { "name": "Paradicsom", "qty": 1, "unit": "db" }, { "name": "Tejföl", "qty": 350, "unit": "g" }, { "name": "Fűszerpaprika", "qty": 20, "unit": "g" }, { "name": "Liszt", "qty": 0.4, "unit": "kg" }, { "name": "Tojás", "qty": 2, "unit": "db" }, { "name": "Étolaj", "qty": 0.1, "unit": "l" }], "steps": "1. A finomra vágott hagymát olajon üvegesre pároljuk, megszórjuk fűszerpaprikával.\n2. Hozzáadjuk a kockázott csirkemellet, paprikát és paradicsomot, puhára pároljuk.\n3. Tejfölös habarással sűrítjük és frissen szaggatott galuskával tálaljuk." },
-  { "id": "hu-web-2", "title": "Kolozsvári székelykáposzta sertéscombból", "sourceSite": "nosalty.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "75 perc", "servings": 4, "icon": "🥬", "keywords": ["székelykáposzta", "káposzta", "savanyú káposzta", "sertés", "sertéscomb"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.8, "unit": "kg" }, { "name": "Savanyú káposzta", "qty": 1, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.25, "unit": "kg" }, { "name": "Tejföl", "qty": 300, "unit": "g" }, { "name": "Fűszerpaprika", "qty": 20, "unit": "g" }, { "name": "Fokhagyma", "qty": 1, "unit": "db" }, { "name": "Étolaj", "qty": 0.08, "unit": "l" }], "steps": "1. Pörköltalapot készítünk hagymából, fűszerpaprikából és a felkockázott sertéscombból.\n2. Hozzáadjuk az átmosott savanyú káposztát és a zúzott fokhagymát, puhára pároljuk.\n3. Végül tejfölös habarással sűrítjük." },
-  { "id": "hu-web-3", "title": "Házias darált húsos rakott káposzta", "sourceSite": "nosalty.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "65 perc", "servings": 4, "icon": "🍲", "keywords": ["rakott káposzta", "darált hús", "káposzta", "savanyú káposzta", "rizs", "tejföl"], "ingredients": [{ "name": "Darált hús", "qty": 0.6, "unit": "kg" }, { "name": "Savanyú káposzta", "qty": 0.9, "unit": "kg" }, { "name": "Rizs", "qty": 0.25, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "Tejföl", "qty": 350, "unit": "g" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }, { "name": "Étolaj", "qty": 0.08, "unit": "l" }], "steps": "1. A rizst előfőzzük, a hagymás, fűszerpaprikás alapon lepirítjuk a darált húst.\n2. Tepsibe rétegezzük a káposztát, a húst és a rizst, tetejét megkenjük tejföllel.\n3. 185 °C-on 40 perc alatt megsütjük." },
-  { "id": "hu-web-4", "title": "Sajtos-tejfölös bundás kenyér", "sourceSite": "nosalty.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Gyors"], "time": "20 perc", "servings": 4, "icon": "🍞", "keywords": ["bundás kenyér", "kenyér", "tojás", "tej", "sajt", "tejföl", "gyors"], "ingredients": [{ "name": "Kenyér", "qty": 0.5, "unit": "kg" }, { "name": "Tojás", "qty": 4, "unit": "db" }, { "name": "Tej", "qty": 0.2, "unit": "l" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }, { "name": "Tejföl", "qty": 200, "unit": "g" }, { "name": "Étolaj", "qty": 0.1, "unit": "l" }], "steps": "1. A tojásokat felverjük a tejjel és sóval.\n2. A kenyeret megmártjuk benne, és forró olajban mindkét oldalát aranybarnára sütjük.\n3. Tejföllel és reszelt sajttal tálaljuk." },
-  { "id": "hu-web-5", "title": "Zöldséges burgonyaleves csipetkével", "sourceSite": "nosalty.hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🥣", "keywords": ["burgonyaleves", "krumplileves", "leves", "burgonya", "krumpli", "sárgarépa", "tejföl"], "ingredients": [{ "name": "Burgonya", "qty": 0.7, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.2, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Tejföl", "qty": 200, "unit": "g" }, { "name": "Liszt", "qty": 0.15, "unit": "kg" }, { "name": "Tojás", "qty": 1, "unit": "db" }, { "name": "Fűszerpaprika", "qty": 10, "unit": "g" }], "steps": "1. A kockázott hagymát és sárgarépát megdinszteljük, megszórjuk fűszerpaprikával.\n2. Hozzáadjuk a burgonyát, felöntjük vízzel és puhára főzzük.\n3. Belefőzzük a csipetkét, végül tejföllel behabarjuk." },
-  { "id": "hu-web-6", "title": "Brassói aprópecsenye sertéscombból", "sourceSite": "nosalty.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "45 perc", "servings": 4, "icon": "🍖", "keywords": ["brassói", "aprópecsenye", "sertés", "sertéscomb", "burgonya", "krumpli", "fokhagyma"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.7, "unit": "kg" }, { "name": "Burgonya", "qty": 1, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Étolaj", "qty": 0.15, "unit": "l" }], "steps": "1. A felkockázott burgonyát olajban ropogósra sütjük.\n2. A hagymán és fokhagymán lepirítjuk a kockázott sertéscombot, sózzuk, borsozzuk, puhára pároljuk.\n3. Tálalás előtt összeforgatjuk a sült burgonyával." },
-  { "id": "hu-web-7", "title": "Tejfölös-fokhagymás karaj tepsiben", "sourceSite": "nosalty.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "55 perc", "servings": 4, "icon": "🥩", "keywords": ["sertés", "sertéscomb", "tejföl", "fokhagyma", "sajt"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.8, "unit": "kg" }, { "name": "Tejföl", "qty": 350, "unit": "g" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }, { "name": "Étolaj", "qty": 0.05, "unit": "l" }], "steps": "1. A szeletelt húst elősütjük, majd tepsibe tesszük.\n2. Megkenjük zúzott fokhagymás tejföllel és megszórjuk sajttal.\n3. 180 °C-on 35 percig sütjük." },
-  { "id": "hu-web-8", "title": "Krumplis tészta pirított hagymával", "sourceSite": "nosalty.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍝", "keywords": ["krumplis tészta", "tészta", "burgonya", "krumpli", "hagyma", "fűszerpaprika", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Burgonya", "qty": 0.8, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.25, "unit": "kg" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }, { "name": "Étolaj", "qty": 0.08, "unit": "l" }], "steps": "1. A kockázott burgonyát sós vízben megfőzzük, a tésztát kifőzzük.\n2. A hagymát olajon megpirítjuk, megszórjuk fűszerpaprikával, beleforgatjuk a tört burgonyát és a tésztát." },
-  { "id": "hu-web-9", "title": "Húsgombócleves sárgarépával", "sourceSite": "nosalty.hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves"], "time": "45 perc", "servings": 4, "icon": "🥣", "keywords": ["húsgombóc", "leves", "darált hús", "sárgarépa", "fehérrépa", "rizs", "tojás"], "ingredients": [{ "name": "Darált hús", "qty": 0.4, "unit": "kg" }, { "name": "Rizs", "qty": 0.1, "unit": "kg" }, { "name": "Tojás", "qty": 1, "unit": "db" }, { "name": "Sárgarépa", "qty": 0.3, "unit": "kg" }, { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }], "steps": "1. A darált húst összegyúrjuk a rizzsel, tojással, sóval, majd gombócokat formázunk.\n2. A zöldségeket feltesszük főni, majd a forrásban lévő levesbe tesszük a gombócokat és 25 perc alatt készre főzzük." },
-  { "id": "hu-web-10", "title": "Paradicsomos húsgombóc főtt krumplival", "sourceSite": "nosalty.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "50 perc", "servings": 4, "icon": "🍅", "keywords": ["paradicsomos húsgombóc", "darált hús", "paradicsom", "rizs", "burgonya", "krumpli"], "ingredients": [{ "name": "Darált hús", "qty": 0.6, "unit": "kg" }, { "name": "Rizs", "qty": 0.15, "unit": "kg" }, { "name": "Tojás", "qty": 1, "unit": "db" }, { "name": "Paradicsom", "qty": 6, "unit": "db" }, { "name": "Burgonya", "qty": 0.8, "unit": "kg" }, { "name": "Liszt", "qty": 0.05, "unit": "kg" }], "steps": "1. A darált húsból, rizsből és tojásból gombócokat gyúrunk.\n2. Paradicsomos mártást főzünk, beletesszük a gombócokat és 30 percig főzzük.\n3. Sós vízben főtt burgonyával tálaljuk." },
-  { "id": "hu-web-11", "title": "Sajtos-tejfölös lángos otthon", "sourceSite": "nosalty.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🫓", "keywords": ["lángos", "liszt", "tej", "tejföl", "sajt", "fokhagyma"], "ingredients": [{ "name": "Liszt", "qty": 0.5, "unit": "kg" }, { "name": "Tej", "qty": 0.25, "unit": "l" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }, { "name": "Fokhagyma", "qty": 1, "unit": "db" }, { "name": "Étolaj", "qty": 0.4, "unit": "l" }], "steps": "1. A lisztből, langyos tejből és élesztőből lágy tésztát dagasztunk.\n2. Kelesztés után lepényeket formázunk, bő forró olajban kisütjük.\n3. Fokhagymával, tejföllel és sajttal tálaljuk." },
-  { "id": "hu-web-12", "title": "Csirkés-zöldséges rizottó", "sourceSite": "nosalty.hu", "category": "Főétel", "tags": ["Online", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍚", "keywords": ["rizottó", "csirke", "csirkemell", "rizs", "sárgarépa", "sajt", "vaj", "gyors"], "ingredients": [{ "name": "Csirkemell", "qty": 0.5, "unit": "kg" }, { "name": "Rizs", "qty": 0.35, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.2, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }, { "name": "Vaj", "qty": 50, "unit": "g" }], "steps": "1. Vajon megpároljuk a hagymát, a csirkemellet és a reszelt sárgarépát.\n2. Hozzáadjuk a rizst, apránként felöntjük alaplével, végül reszelt sajttal krémesítjük." },
-  { "id": "hu-web-13", "title": "Frankfurti leves virslivel és kelkáposztával", "sourceSite": "nosalty.hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🥣", "keywords": ["frankfurti leves", "leves", "kolbász", "burgonya", "tejföl", "gyors"], "ingredients": [{ "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" }, { "name": "Burgonya", "qty": 0.4, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Tejföl", "qty": 200, "unit": "g" }, { "name": "Fűszerpaprika", "qty": 10, "unit": "g" }, { "name": "Liszt", "qty": 0.04, "unit": "kg" }], "steps": "1. A hagymán megpirítjuk a karikázott kolbászt, megszórjuk fűszerpaprikával.\n2. Hozzáadjuk a kockázott burgonyát, felöntjük vízzel, puhára főzzük, majd tejföllel behabarjuk." },
-  { "id": "hu-web-14", "title": "Tojásos nokedli fejes salátával", "sourceSite": "nosalty.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🥚", "keywords": ["tojásos nokedli", "nokedli", "galuska", "tojás", "liszt", "gyors"], "ingredients": [{ "name": "Liszt", "qty": 0.45, "unit": "kg" }, { "name": "Tojás", "qty": 6, "unit": "db" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }], "steps": "1. A lisztből, 2 tojásból és vízből nokedlitésztát keverünk, és sós vízbe szaggatjuk.\n2. A leszűrt nokedlit olajra szedjük, ráöntjük a 4 felvert tojást és lágyra sütjük." },
-  { "id": "hu-web-15", "title": "Káposztás tészta borsosan", "sourceSite": "nosalty.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍝", "keywords": ["káposztás tészta", "tészta", "káposzta", "savanyú káposzta", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Savanyú káposzta", "qty": 0.6, "unit": "kg" }, { "name": "Étolaj", "qty": 0.08, "unit": "l" }], "steps": "1. A kinyomkodott káposztát olajon aranybarnára pirítjuk.\n2. Összeforgatjuk a kifőtt kockatésztával és frissen őrölt fekete borssal." },
-  { "id": "hu-web-16", "title": "Fűszeres sült csirkecomb tepsis burgonyával", "sourceSite": "nosalty.hu", "category": "Főétel", "tags": ["Online", "Főétel"], "time": "65 perc", "servings": 4, "icon": "🍗", "keywords": ["csirke", "csirkemell", "burgonya", "krumpli", "fokhagyma", "fűszerpaprika"], "ingredients": [{ "name": "Csirkemell", "qty": 0.8, "unit": "kg" }, { "name": "Burgonya", "qty": 1, "unit": "kg" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }, { "name": "Étolaj", "qty": 0.08, "unit": "l" }], "steps": "1. A húst és a cikkekre vágott burgonyát bekenjük fokhagymás, fűszerpaprikás olajjal.\n2. Tepsiben 190 °C-on 50 perc alatt ropogósra sütjük." },
-  { "id": "hu-web-17", "title": "Sajtos-tejfölös pogácsa", "sourceSite": "nosalty.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Gyors"], "time": "45 perc", "servings": 4, "icon": "🥐", "keywords": ["pogácsa", "sajt", "tejföl", "liszt", "vaj", "tojás"], "ingredients": [{ "name": "Liszt", "qty": 0.5, "unit": "kg" }, { "name": "Vaj", "qty": 150, "unit": "g" }, { "name": "Tejföl", "qty": 200, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }, { "name": "Tojás", "qty": 2, "unit": "db" }], "steps": "1. A lisztet elmorzsoljuk a vajjal, hozzáadjuk a tejfölt, 1 tojást és a sajt felét.\n2. Kiszaggatjuk, lekenjük tojással, megszórjuk sajttal, és 200 °C-on 20 percig sütjük." },
-  { "id": "hu-web-18", "title": "Magyaros tarhonyás hús", "sourceSite": "nosalty.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "55 perc", "servings": 4, "icon": "🥘", "keywords": ["tarhonyás hús", "tészta", "sertés", "sertéscomb", "hagyma", "fűszerpaprika"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.6, "unit": "kg" }, { "name": "Tészta", "qty": 400, "unit": "g" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "TV paprika", "qty": 1, "unit": "db" }, { "name": "Paradicsom", "qty": 1, "unit": "db" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }, { "name": "Étolaj", "qty": 0.08, "unit": "l" }], "steps": "1. Pörköltalapon megpirítjuk a kockázott sertéscombot.\n2. Külön megpirítjuk a tarhonyát, hozzáadjuk a húshoz, felöntjük vízzel és puhára pároljuk." },
-  { "id": "hu-web-19", "title": "Tejszínes-fokhagymás spagetti csirkével", "sourceSite": "nosalty.hu", "category": "Gyors", "tags": ["Online", "Főétel", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍝", "keywords": ["spagetti", "tészta", "csirke", "csirkemell", "sajt", "tejföl", "fokhagyma", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Csirkemell", "qty": 0.5, "unit": "kg" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Étolaj", "qty": 0.05, "unit": "l" }], "steps": "1. A csíkozott csirkemellet fokhagymával lepirítjuk, felöntjük tejföllel és sajttal.\n2. Összeforgatjuk a kifőtt spagettivel." },
-  { "id": "hu-web-20", "title": "Magyaros lecsós szelet sertéscombból", "sourceSite": "nosalty.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "50 perc", "servings": 4, "icon": "🫑", "keywords": ["lecsós szelet", "sertés", "sertéscomb", "paprika", "paradicsom", "burgonya"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.7, "unit": "kg" }, { "name": "TV paprika", "qty": 4, "unit": "db" }, { "name": "Paradicsom", "qty": 3, "unit": "db" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "Burgonya", "qty": 0.8, "unit": "kg" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }], "steps": "1. A hússzeleteket elősütjük, majd a hagymás, paprikás, paradicsomos alapon puhára pároljuk.\n2. Főtt vagy sült burgonyával kínáljuk." },
-  { "id": "hu-web-21", "title": "Hagyományos bográcsos marhagulyás", "sourceSite": "mindmegette.hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves"], "time": "90 perc", "servings": 4, "icon": "🍲", "keywords": ["gulyás", "gulyásleves", "marha", "marhalábszár", "leves", "burgonya", "krumpli"], "ingredients": [{ "name": "Marhalábszár", "qty": 0.7, "unit": "kg" }, { "name": "Burgonya", "qty": 0.8, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.3, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.3, "unit": "kg" }, { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" }, { "name": "TV paprika", "qty": 2, "unit": "db" }, { "name": "Paradicsom", "qty": 2, "unit": "db" }, { "name": "Fokhagyma", "qty": 1, "unit": "db" }, { "name": "Fűszerpaprika", "qty": 25, "unit": "g" }], "steps": "1. A hagymát megdinszteljük, megszórjuk fűszerpaprikával, majd fehéredésig pirítjuk rajta a kockázott marhalábszárat.\n2. Felöntjük vízzel, fűszerezzük köménnyel és fokhagymával.\n3. Amikor a hús félpuha, beletesszük a zöldségeket és a kockázott burgonyát." },
-  { "id": "hu-web-22", "title": "Gyors paprikás krumpli házikolbásszal", "sourceSite": "mindmegette.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🥔", "keywords": ["paprikás krumpli", "krumpli", "burgonya", "kolbász", "gyors"], "ingredients": [{ "name": "Burgonya", "qty": 1.2, "unit": "kg" }, { "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "TV paprika", "qty": 1, "unit": "db" }, { "name": "Paradicsom", "qty": 1, "unit": "db" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }, { "name": "Kenyér", "qty": 0.3, "unit": "kg" }], "steps": "1. A hagymát megdinszteljük, rádobjuk a karikázott kolbászt és a fűszerpaprikát.\n2. Hozzáadjuk a hasábokra vágott burgonyát, paprikát, paradicsomot és felöntjük vízzel.\n3. 20 perc alatt készre főzzük, friss kenyérrel tálaljuk." },
-  { "id": "hu-web-23", "title": "Sertéspörkölt főtt burgonyával", "sourceSite": "mindmegette.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "70 perc", "servings": 4, "icon": "🥩", "keywords": ["pörkölt", "sertéspörkölt", "sertés", "sertéscomb", "burgonya", "krumpli"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.8, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.25, "unit": "kg" }, { "name": "TV paprika", "qty": 2, "unit": "db" }, { "name": "Paradicsom", "qty": 1, "unit": "db" }, { "name": "Fűszerpaprika", "qty": 20, "unit": "g" }, { "name": "Burgonya", "qty": 0.8, "unit": "kg" }, { "name": "Étolaj", "qty": 0.08, "unit": "l" }], "steps": "1. Az apróra vágott vöröshagymát megpirítjuk, lehúzzuk a tűzről, elkeverjük benne a fűszerpaprikát.\n2. Rátesszük a kockára vágott sertéscombot, a paprikát és paradicsomot, majd kevés vízzel puhára pároljuk.\n3. Sós vízben főtt burgonyával tálaljuk." },
-  { "id": "hu-web-24", "title": "Tejfölös zöldségleves galuskával", "sourceSite": "mindmegette.hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🥕", "keywords": ["zöldségleves", "leves", "sárgarépa", "fehérrépa", "tejföl", "gyors"], "ingredients": [{ "name": "Sárgarépa", "qty": 0.3, "unit": "kg" }, { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Tejföl", "qty": 200, "unit": "g" }, { "name": "Liszt", "qty": 0.15, "unit": "kg" }, { "name": "Tojás", "qty": 1, "unit": "db" }, { "name": "Vaj", "qty": 30, "unit": "g" }], "steps": "1. A felkarikázott sárgarépát, fehérrépát és hagymát vajon átforgatjuk.\n2. Felöntjük vízzel, sózzuk, és puhára főzzük a zöldségeket.\n3. Apró galuskát szaggatunk bele, majd tejföllel dúsítjuk." },
-  { "id": "hu-web-25", "title": "Rántott csirkemell petrezselymes krumplival", "sourceSite": "mindmegette.hu", "category": "Főétel", "tags": ["Online", "Főétel"], "time": "40 perc", "servings": 4, "icon": "🍗", "keywords": ["rántott hús", "rántott csirkemell", "csirke", "csirkemell", "burgonya", "krumpli"], "ingredients": [{ "name": "Csirkemell", "qty": 0.8, "unit": "kg" }, { "name": "Liszt", "qty": 0.2, "unit": "kg" }, { "name": "Tojás", "qty": 3, "unit": "db" }, { "name": "Burgonya", "qty": 1, "unit": "kg" }, { "name": "Vaj", "qty": 50, "unit": "g" }, { "name": "Étolaj", "qty": 0.5, "unit": "l" }], "steps": "1. A csirkemellszeleteket besózzuk, lisztbe, felvert tojásba, majd zsemlemorzsába forgatjuk.\n2. Bő, forró olajban aranybarnára sütjük.\n3. Főtt, vajjal forgatott burgonyával kínáljuk." },
-  { "id": "hu-web-26", "title": "Vadas marhaszelet zsemlegombóccal", "sourceSite": "mindmegette.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "90 perc", "servings": 4, "icon": "🥩", "keywords": ["vadas", "marha", "marhalábszár", "sárgarépa", "fehérrépa", "tejföl"], "ingredients": [{ "name": "Marhalábszár", "qty": 0.75, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.35, "unit": "kg" }, { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Kenyér", "qty": 0.25, "unit": "kg" }, { "name": "Tojás", "qty": 2, "unit": "db" }], "steps": "1. A marhahúst a zöldségekkel együtt puhára pároljuk.\n2. A zöldségeket leturmixoljuk, tejföllel és mustárral ízesítjük.\n3. Kockázott kenyérből és tojásból főtt gombóccal tálaljuk." },
-  { "id": "hu-web-27", "title": "Bolognai spagetti darált húsból", "sourceSite": "mindmegette.hu", "category": "Főétel", "tags": ["Online", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍝", "keywords": ["bolognai", "spagetti", "tészta", "darált hús", "paradicsom", "sajt", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Darált hús", "qty": 0.5, "unit": "kg" }, { "name": "Paradicsom", "qty": 5, "unit": "db" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }], "steps": "1. Hagymán és fokhagymán lepirítjuk a darált húst, hozzáadjuk a darabolt paradicsomot és összefőzzük.\n2. A kifőtt spagettire szedjük, és reszelt sajttal megszórjuk." },
-  { "id": "hu-web-28", "title": "Magyaros húsleves gazdagon", "sourceSite": "mindmegette.hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves"], "time": "120 perc", "servings": 4, "icon": "🍲", "keywords": ["húsleves", "leves", "csirke", "csirkemell", "sárgarépa", "fehérrépa", "tészta"], "ingredients": [{ "name": "Csirkemell", "qty": 0.7, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.4, "unit": "kg" }, { "name": "Fehérrépa", "qty": 0.25, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Burgonya", "qty": 0.3, "unit": "kg" }, { "name": "Tészta", "qty": 200, "unit": "g" }], "steps": "1. A húst hideg vízben feltesszük főni, lehabozzuk.\n2. Hozzáadjuk a tisztított zöldségeket és gyöngyözve puhára főzzük.\n3. Kifőtt cérnametélttel tálaljuk." },
-  { "id": "hu-web-29", "title": "Rakott karfiol vagy kelkáposzta darált hússal", "sourceSite": "mindmegette.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "60 perc", "servings": 4, "icon": "🥘", "keywords": ["rakott", "darált hús", "rizs", "tejföl", "sajt"], "ingredients": [{ "name": "Darált hús", "qty": 0.6, "unit": "kg" }, { "name": "Rizs", "qty": 0.25, "unit": "kg" }, { "name": "Savanyú káposzta", "qty": 0.8, "unit": "kg" }, { "name": "Tejföl", "qty": 350, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }], "steps": "1. Pörköltös darált húst és előfőzött rizst készítünk.\n2. Rétegezzük a káposztával, tejföllel és sajttal meglocsolva 180 °C-on 35 percig sütjük." },
-  { "id": "hu-web-30", "title": "Fasírtgolyók krumplipürével", "sourceSite": "mindmegette.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "45 perc", "servings": 4, "icon": "🧆", "keywords": ["fasírt", "darált hús", "burgonya", "krumpli", "tojás", "tej", "vaj"], "ingredients": [{ "name": "Darált hús", "qty": 0.6, "unit": "kg" }, { "name": "Tojás", "qty": 2, "unit": "db" }, { "name": "Kenyér", "qty": 0.15, "unit": "kg" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Burgonya", "qty": 1, "unit": "kg" }, { "name": "Tej", "qty": 0.2, "unit": "l" }, { "name": "Vaj", "qty": 50, "unit": "g" }], "steps": "1. A darált húst áztatott kenyérrel, tojással, fokhagymával és fűszerpaprikával összegyúrjuk, kisütjük.\n2. A főtt burgonyát vajjal és meleg tejjel habosra törjük." },
-  { "id": "hu-web-31", "title": "Tejberizs fahéjas szórással", "sourceSite": "mindmegette.hu", "category": "Gyors", "tags": ["Online", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍚", "keywords": ["tejberizs", "rizs", "tej", "vaj", "gyors"], "ingredients": [{ "name": "Rizs", "qty": 0.3, "unit": "kg" }, { "name": "Tej", "qty": 1, "unit": "l" }, { "name": "Vaj", "qty": 30, "unit": "g" }], "steps": "1. A rizst a tejben lassú tűzön, folyamatos keverés mellett puhára főzzük.\n2. A végén belekeverjük a vajat és fahéjjal tálaljuk." },
-  { "id": "hu-web-32", "title": "Rántott sajt tartármártással és rizzsel", "sourceSite": "mindmegette.hu", "category": "Gyors", "tags": ["Online", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🧀", "keywords": ["rántott sajt", "sajt", "trappista", "rizs", "tejföl", "tojás", "gyors"], "ingredients": [{ "name": "Trappista sajt", "qty": 0.5, "unit": "kg" }, { "name": "Liszt", "qty": 0.15, "unit": "kg" }, { "name": "Tojás", "qty": 3, "unit": "db" }, { "name": "Rizs", "qty": 0.35, "unit": "kg" }, { "name": "Tejföl", "qty": 200, "unit": "g" }, { "name": "Étolaj", "qty": 0.4, "unit": "l" }], "steps": "1. A vastag sajtszeleteket duplán bepanírozzuk és forró olajban gyorsan kisütjük.\n2. Párolt rizzsel és tejfölös tartárral kínáljuk." },
-  { "id": "hu-web-33", "title": "Paradicsomleves betűtésztával", "sourceSite": "mindmegette.hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍅", "keywords": ["paradicsomleves", "leves", "paradicsom", "tészta", "liszt", "gyors"], "ingredients": [{ "name": "Paradicsom", "qty": 6, "unit": "db" }, { "name": "Tészta", "qty": 150, "unit": "g" }, { "name": "Liszt", "qty": 0.04, "unit": "kg" }, { "name": "Étolaj", "qty": 0.03, "unit": "l" }, { "name": "Vöröshagyma", "qty": 0.1, "unit": "kg" }], "steps": "1. Világos rántást készítünk, felöntjük paradicsomlével és vízzel.\n2. Belefőzzük a hagymát és a tésztát, majd ízlés szerint édesítjük." },
-  { "id": "hu-web-34", "title": "Töltött paprika paradicsommártásban", "sourceSite": "mindmegette.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "60 perc", "servings": 4, "icon": "🫑", "keywords": ["töltött paprika", "paprika", "darált hús", "rizs", "paradicsom", "burgonya"], "ingredients": [{ "name": "TV paprika", "qty": 8, "unit": "db" }, { "name": "Darált hús", "qty": 0.6, "unit": "kg" }, { "name": "Rizs", "qty": 0.15, "unit": "kg" }, { "name": "Tojás", "qty": 1, "unit": "db" }, { "name": "Paradicsom", "qty": 6, "unit": "db" }, { "name": "Burgonya", "qty": 0.6, "unit": "kg" }], "steps": "1. A kicsumázott paprikákat megtöltjük a fűszeres, rizses darált hússal.\n2. Paradicsomos mártásban puhára főzzük, főtt burgonyával tálaljuk." },
-  { "id": "hu-web-35", "title": "Krumplifőzelék sült kolbásszal", "sourceSite": "mindmegette.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🥔", "keywords": ["krumplifőzelék", "burgonya", "krumpli", "kolbász", "tejföl", "gyors"], "ingredients": [{ "name": "Burgonya", "qty": 1, "unit": "kg" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Liszt", "qty": 0.05, "unit": "kg" }, { "name": "Füstölt kolbász", "qty": 0.3, "unit": "kg" }, { "name": "Fűszerpaprika", "qty": 10, "unit": "g" }], "steps": "1. A karikázott burgonyát babérlevéllel puhára főzzük.\n2. Tejfölös, fűszerpaprikás habarással besűrítjük, és sült kolbásszal tálaljuk." },
-  { "id": "hu-web-36", "title": "Sajtos-tejfölös csirkecomb tepsiben", "sourceSite": "mindmegette.hu", "category": "Főétel", "tags": ["Online", "Főétel"], "time": "55 perc", "servings": 4, "icon": "🍗", "keywords": ["csirke", "csirkemell", "tejföl", "sajt", "burgonya"], "ingredients": [{ "name": "Csirkemell", "qty": 0.8, "unit": "kg" }, { "name": "Tejföl", "qty": 300, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }, { "name": "Burgonya", "qty": 0.8, "unit": "kg" }], "steps": "1. A fűszerezett húst és a karikázott burgonyát tepsibe tesszük.\n2. Megkenjük tejföllel, megszórjuk sajttal, és 185 °C-on 45 percig sütjük." },
-  { "id": "hu-web-37", "title": "Milánói makaróni", "sourceSite": "mindmegette.hu", "category": "Gyors", "tags": ["Online", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍝", "keywords": ["milánói", "tészta", "paradicsom", "sajt", "kolbász", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Paradicsom", "qty": 5, "unit": "db" }, { "name": "Füstölt kolbász", "qty": 0.2, "unit": "kg" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }], "steps": "1. Hagymán megpirítjuk a csíkozott kolbászt, felöntjük paradicsomszósszal.\n2. Összeforgatjuk a kifőtt makarónival és reszelt sajttal." },
-  { "id": "hu-web-38", "title": "Grízes tészta baracklekvárral", "sourceSite": "mindmegette.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍝", "keywords": ["grízes tészta", "tészta", "liszt", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Liszt", "qty": 0.2, "unit": "kg" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }], "steps": "1. A búzadarát olajon világosbarnára pirítjuk, majd vízzel megpároljuk.\n2. Összekeverjük a kifőtt szélesmetélttel." },
-  { "id": "hu-web-39", "title": "Magyaros gulyásleves sertéscombból", "sourceSite": "mindmegette.hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves"], "time": "65 perc", "servings": 4, "icon": "🍲", "keywords": ["gulyás", "sertés", "sertéscomb", "burgonya", "sárgarépa", "leves"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.6, "unit": "kg" }, { "name": "Burgonya", "qty": 0.7, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.25, "unit": "kg" }, { "name": "Fehérrépa", "qty": 0.15, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "Fűszerpaprika", "qty": 20, "unit": "g" }], "steps": "1. Pörköltalapon megpároljuk a sertéscombot, majd felöntjük vízzel és hozzáadjuk a zöldségeket.\n2. Puhára főzzük a burgonyával együtt." },
-  { "id": "hu-web-40", "title": "Tejfölös-sajtos rakott burgonya tojás nélkül", "sourceSite": "mindmegette.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "50 perc", "servings": 4, "icon": "🥔", "keywords": ["rakott", "burgonya", "krumpli", "kolbász", "tejföl", "sajt"], "ingredients": [{ "name": "Burgonya", "qty": 1.2, "unit": "kg" }, { "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" }, { "name": "Tejföl", "qty": 400, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }], "steps": "1. A főtt, karikázott burgonyát rétegezzük a kolbásszal és tejföllel.\n2. Sajttal megszórva 190 °C-on 25 perc alatt megsütjük." },
-  { "id": "hu-web-41", "title": "Szaftos rakott krumpli füstölt kolbásszal", "sourceSite": "streetkitchen.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "60 perc", "servings": 4, "icon": "🥘", "keywords": ["rakott krumpli", "krumpli", "burgonya", "kolbász", "tojás", "tejföl"], "ingredients": [{ "name": "Burgonya", "qty": 1.2, "unit": "kg" }, { "name": "Tojás", "qty": 6, "unit": "db" }, { "name": "Füstölt kolbász", "qty": 0.3, "unit": "kg" }, { "name": "Tejföl", "qty": 450, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }, { "name": "Vaj", "qty": 50, "unit": "g" }], "steps": "1. A burgonyát héjában megfőzzük, megpucoljuk és felkarikázzuk, a tojásokat keményre főzzük.\n2. Kivajazott tepsibe rétegezzük a krumplit, tojást, karikázott kolbászt és tejfölt.\n3. Reszelt trappista sajttal megszórva 190 °C-on 30 percig sütjük." },
-  { "id": "hu-web-42", "title": "Tejfölös túrós csusza ropogós feltéttel", "sourceSite": "streetkitchen.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍝", "keywords": ["túrós csusza", "tészta", "túró", "tejföl", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Túró", "qty": 500, "unit": "g" }, { "name": "Tejföl", "qty": 400, "unit": "g" }, { "name": "Füstölt kolbász", "qty": 0.15, "unit": "kg" }], "steps": "1. A csuszatésztát sós vízben kifőzzük.\n2. A felkockázott füstölt kolbászt ropogósra pirítjuk.\n3. A forró tésztát összeforgatjuk a túróval és tejföllel, tetejére szórjuk a feltétet." },
-  { "id": "hu-web-43", "title": "Sajtos-tejfölös tészta serpenyőben", "sourceSite": "streetkitchen.hu", "category": "Gyors", "tags": ["Online", "Főétel", "Gyors"], "time": "20 perc", "servings": 4, "icon": "🧀", "keywords": ["sajtos tészta", "tészta", "sajt", "trappista", "tejföl", "vaj", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Vaj", "qty": 60, "unit": "g" }, { "name": "Fokhagyma", "qty": 1, "unit": "db" }], "steps": "1. A tésztát sós vízben kifőzzük.\n2. A vajon megfuttatjuk a fokhagymát, belekeverjük a tejfölt és a sajtot.\n3. Összeforgatjuk a tésztával." },
-  { "id": "hu-web-44", "title": "Fokhagymás-tejfölös csirkemell rizibizivel", "sourceSite": "streetkitchen.hu", "category": "Főétel", "tags": ["Online", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍗", "keywords": ["csirkemell", "rizs", "tejföl", "fokhagyma", "gyors"], "ingredients": [{ "name": "Csirkemell", "qty": 0.7, "unit": "kg" }, { "name": "Rizs", "qty": 0.35, "unit": "kg" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }], "steps": "1. A rizst kevés olajon lepirítjuk, felöntjük vízzel és megpároljuk.\n2. A kockázott csirkemellet lepirítjuk, hozzáadjuk a fokhagymát és a tejfölt, rizzsel tálaljuk." },
-  { "id": "hu-web-45", "title": "Krémes burgonyakrémleves pirított kenyérkockákkal", "sourceSite": "streetkitchen.hu", "category": "Leves", "tags": ["Online", "Leves", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🥣", "keywords": ["krémleves", "leves", "burgonya", "sárgarépa", "tejföl", "kenyér", "gyors"], "ingredients": [{ "name": "Burgonya", "qty": 0.6, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.25, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Tejföl", "qty": 150, "unit": "g" }, { "name": "Kenyér", "qty": 0.15, "unit": "kg" }, { "name": "Vaj", "qty": 40, "unit": "g" }], "steps": "1. A felaprított zöldségeket vajon megfuttatjuk, felöntjük vízzel és puhára főzzük.\n2. Leturmixoljuk, belekeverjük a tejfölt, és pirított kenyérkockákkal tálaljuk." },
-  { "id": "hu-web-46", "title": "Szaftos házi hamburger buciban", "sourceSite": "streetkitchen.hu", "category": "Gyors", "tags": ["Online", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍔", "keywords": ["hamburger", "darált hús", "sajt", "paradicsom", "hagyma", "kenyér", "gyors"], "ingredients": [{ "name": "Darált hús", "qty": 0.6, "unit": "kg" }, { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }, { "name": "Paradicsom", "qty": 2, "unit": "db" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Kenyér", "qty": 0.4, "unit": "kg" }], "steps": "1. A darált húsból pogácsákat formázunk, forró serpenyőben megsütjük, sajtot olvasztunk rá.\n2. Pirított buciba rétegezzük paradicsommal és hagymával." },
-  { "id": "hu-web-47", "title": "Mac and cheese magyar módra", "sourceSite": "streetkitchen.hu", "category": "Gyors", "tags": ["Online", "Főétel", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🧀", "keywords": ["sajtos tészta", "tészta", "sajt", "tej", "vaj", "liszt", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.3, "unit": "kg" }, { "name": "Tej", "qty": 0.4, "unit": "l" }, { "name": "Vaj", "qty": 50, "unit": "g" }, { "name": "Liszt", "qty": 0.04, "unit": "kg" }], "steps": "1. Vajból, lisztből és tejből besamelt főzünk, beleolvasztjuk a reszelt sajtot.\n2. Összekeverjük a kifőtt szarvacskatésztával." },
-  { "id": "hu-web-48", "title": "Sült kolbászos-paprikás shakshuka", "sourceSite": "streetkitchen.hu", "category": "Gyors", "tags": ["Online", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍳", "keywords": ["shakshuka", "tojás", "paradicsom", "paprika", "kolbász", "kenyér", "gyors"], "ingredients": [{ "name": "Tojás", "qty": 6, "unit": "db" }, { "name": "Paradicsom", "qty": 5, "unit": "db" }, { "name": "TV paprika", "qty": 3, "unit": "db" }, { "name": "Füstölt kolbász", "qty": 0.15, "unit": "kg" }, { "name": "Kenyér", "qty": 0.3, "unit": "kg" }], "steps": "1. Serpenyőben lepirítjuk a kolbászt, paprikát és paradicsomot.\n2. Mélyedéseket készítünk, beleütjük a tojásokat, fedő alatt készre sütjük." },
-  { "id": "hu-web-49", "title": "Csirkés quesadilla serpenyőben", "sourceSite": "streetkitchen.hu", "category": "Gyors", "tags": ["Online", "Főétel", "Gyors"], "time": "20 perc", "servings": 4, "icon": "🌮", "keywords": ["csirke", "csirkemell", "sajt", "paprika", "tejföl", "gyors"], "ingredients": [{ "name": "Csirkemell", "qty": 0.5, "unit": "kg" }, { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" }, { "name": "TV paprika", "qty": 2, "unit": "db" }, { "name": "Tejföl", "qty": 200, "unit": "g" }, { "name": "Liszt", "qty": 0.25, "unit": "kg" }], "steps": "1. A fűszeres csirkemellet és paprikát lepirítjuk.\n2. Tortillába töltjük reszelt sajttal, serpenyőben ropogósra sütjük és tejföllel kínáljuk." },
-  { "id": "hu-web-50", "title": "Pásztorpite darált marhával és krumplipürével", "sourceSite": "streetkitchen.hu", "category": "Főétel", "tags": ["Online", "Főétel"], "time": "60 perc", "servings": 4, "icon": "🥧", "keywords": ["pásztorpite", "darált hús", "burgonya", "sárgarépa", "sajt", "vaj"], "ingredients": [{ "name": "Darált hús", "qty": 0.6, "unit": "kg" }, { "name": "Burgonya", "qty": 1, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.25, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }, { "name": "Vaj", "qty": 60, "unit": "g" }], "steps": "1. A darált húst a hagymával és sárgarépával raguvá főzzük.\n2. Tálba simítjuk, befedjük vajas krumplipürével és sajttal, majd 200 °C-on 25 percig sütjük." },
-  { "id": "hu-web-51", "title": "Magyaros kolbászos bableves", "sourceSite": "streetkitchen.hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves"], "time": "55 perc", "servings": 4, "icon": "🍲", "keywords": ["bableves", "leves", "kolbász", "sárgarépa", "fehérrépa", "tejföl"], "ingredients": [{ "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.25, "unit": "kg" }, { "name": "Fehérrépa", "qty": 0.15, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Tejföl", "qty": 200, "unit": "g" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }], "steps": "1. A hagymát, gyökérzöldségeket és a kolbászt lepirítjuk, megszórjuk fűszerpaprikával.\n2. Felöntjük vízzel, puhára főzzük, végül tejfölös habarással sűrítjük." },
-  { "id": "hu-web-52", "title": "Ropogós csirkefalatok fokhagymás mártogatóssal", "sourceSite": "streetkitchen.hu", "category": "Gyors", "tags": ["Online", "Főétel", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍗", "keywords": ["csirke", "csirkemell", "tejföl", "fokhagyma", "tojás", "gyors"], "ingredients": [{ "name": "Csirkemell", "qty": 0.7, "unit": "kg" }, { "name": "Liszt", "qty": 0.15, "unit": "kg" }, { "name": "Tojás", "qty": 2, "unit": "db" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Étolaj", "qty": 0.3, "unit": "l" }], "steps": "1. A csíkozott csirkemellet bepanírozzuk és ropogósra sütjük.\n2. Zúzott fokhagymával kevert tejfölös mártogatóssal tálaljuk." },
-  { "id": "hu-web-53", "title": "Sütőben sült zöldséges-sajtos frittata", "sourceSite": "streetkitchen.hu", "category": "Gyors", "tags": ["Online", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍳", "keywords": ["frittata", "tojás", "paprika", "paradicsom", "sajt", "burgonya", "gyors"], "ingredients": [{ "name": "Tojás", "qty": 8, "unit": "db" }, { "name": "Burgonya", "qty": 0.3, "unit": "kg" }, { "name": "TV paprika", "qty": 2, "unit": "db" }, { "name": "Paradicsom", "qty": 2, "unit": "db" }, { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }], "steps": "1. A kockázott burgonyát és paprikát serpenyőben megpirítjuk.\n2. Ráöntjük a felvert, sajtos tojást, és sütőben 180 °C-on 15 percig sütjük." },
-  { "id": "hu-web-54", "title": "Tejszínes-gombás csirkemell rizzsel", "sourceSite": "streetkitchen.hu", "category": "Főétel", "tags": ["Online", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍗", "keywords": ["csirke", "csirkemell", "rizs", "tejföl", "hagyma", "gyors"], "ingredients": [{ "name": "Csirkemell", "qty": 0.7, "unit": "kg" }, { "name": "Rizs", "qty": 0.35, "unit": "kg" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }], "steps": "1. A hagymán lepirítjuk a csirkemellet, felöntjük tejföllel.\n2. Párolt rizzsel kínáljuk." },
-  { "id": "hu-web-55", "title": "Amerikai palacsinta házi módra", "sourceSite": "streetkitchen.hu", "category": "Gyors", "tags": ["Online", "Gyors"], "time": "20 perc", "servings": 4, "icon": "🥞", "keywords": ["palacsinta", "liszt", "tej", "tojás", "vaj", "gyors"], "ingredients": [{ "name": "Liszt", "qty": 0.3, "unit": "kg" }, { "name": "Tej", "qty": 0.3, "unit": "l" }, { "name": "Tojás", "qty": 2, "unit": "db" }, { "name": "Vaj", "qty": 50, "unit": "g" }], "steps": "1. A hozzávalókból sűrű tésztát keverünk.\n2. Száraz serpenyőben kis korongokat sütünk mindkét oldalukon." },
-  { "id": "hu-web-56", "title": "Szaftos sertésragu tarhonyával", "sourceSite": "streetkitchen.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "50 perc", "servings": 4, "icon": "🥩", "keywords": ["sertés", "sertéscomb", "tészta", "hagyma", "paprika"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.7, "unit": "kg" }, { "name": "Tészta", "qty": 350, "unit": "g" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "TV paprika", "qty": 2, "unit": "db" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }], "steps": "1. A hagymán és paprikán puhára pároljuk a kockázott sertéscombot.\n2. Pirított, főtt tarhonyával tálaljuk." },
-  { "id": "hu-web-57", "title": "Krémes paradicsomleves sajtos pirítóssal", "sourceSite": "streetkitchen.hu", "category": "Leves", "tags": ["Online", "Leves", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍅", "keywords": ["paradicsomleves", "leves", "paradicsom", "sajt", "kenyér", "gyors"], "ingredients": [{ "name": "Paradicsom", "qty": 7, "unit": "db" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Fokhagyma", "qty": 1, "unit": "db" }, { "name": "Kenyér", "qty": 0.25, "unit": "kg" }, { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }], "steps": "1. A paradicsomot a hagymával és fokhagymával összefőzzük, leturmixoljuk.\n2. Sajtos pirítóssal tálaljuk." },
-  { "id": "hu-web-58", "title": "Fűszeres tepsis krumpli kolbászkarikákkal", "sourceSite": "streetkitchen.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "45 perc", "servings": 4, "icon": "🥔", "keywords": ["tepsis krumpli", "burgonya", "krumpli", "kolbász", "hagyma"], "ingredients": [{ "name": "Burgonya", "qty": 1.2, "unit": "kg" }, { "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }], "steps": "1. A cikkekre vágott burgonyát a hagymával és kolbásszal tepsibe tesszük.\n2. 195 °C-on 40 perc alatt ropogósra sütjük." },
-  { "id": "hu-web-59", "title": "Csirkés-sajtos rakott tészta", "sourceSite": "streetkitchen.hu", "category": "Főétel", "tags": ["Online", "Főétel"], "time": "45 perc", "servings": 4, "icon": "🍝", "keywords": ["rakott tészta", "tészta", "csirke", "csirkemell", "sajt", "tejföl"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Csirkemell", "qty": 0.5, "unit": "kg" }, { "name": "Tejföl", "qty": 300, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }], "steps": "1. A kifőtt tésztát összekeverjük a lepirított csirkemellel és tejföllel.\n2. Sajttal megszórva 185 °C-on 25 percig sütjük." },
-  { "id": "hu-web-60", "title": "Gyors tojáskrém friss kenyérrel", "sourceSite": "streetkitchen.hu", "category": "Gyors", "tags": ["Online", "Gyors"], "time": "15 perc", "servings": 4, "icon": "🥚", "keywords": ["tojáskrém", "tojás", "vaj", "kenyér", "hagyma", "gyors"], "ingredients": [{ "name": "Tojás", "qty": 6, "unit": "db" }, { "name": "Vaj", "qty": 60, "unit": "g" }, { "name": "Vöröshagyma", "qty": 0.05, "unit": "kg" }, { "name": "Kenyér", "qty": 0.3, "unit": "kg" }], "steps": "1. A keményre főtt tojásokat villával összetörjük a puha vajjal és finomra vágott hagymával.\n2. Friss kenyérrel tálaljuk." },
-  { "id": "hu-web-61", "title": "Nyári magyaros lecsó kolbásszal és tojással", "sourceSite": "cookpad.com/hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🫑", "keywords": ["lecsó", "paprika", "paradicsom", "kolbász", "tojás", "gyors"], "ingredients": [{ "name": "TV paprika", "qty": 8, "unit": "db" }, { "name": "Paradicsom", "qty": 5, "unit": "db" }, { "name": "Vöröshagyma", "qty": 0.3, "unit": "kg" }, { "name": "Füstölt kolbász", "qty": 0.2, "unit": "kg" }, { "name": "Tojás", "qty": 4, "unit": "db" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }, { "name": "Kenyér", "qty": 0.3, "unit": "kg" }], "steps": "1. A félfőre vágott hagymát és a karikázott kolbászt olajon megpirítjuk.\n2. Hozzáadjuk a szeletelt paprikát, majd a cikkekre vágott paradicsomot, és összepároljuk.\n3. Végül beleütjük a felvert tojásokat és krémesre sütjük." },
-  { "id": "hu-web-62", "title": "Sajtos-tejfölös csirkemell tepsiben sütve", "sourceSite": "cookpad.com/hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "40 perc", "servings": 4, "icon": "🧀", "keywords": ["sajtos", "tejfölös", "csirke", "csirkemell", "sajt", "tejföl"], "ingredients": [{ "name": "Csirkemell", "qty": 0.8, "unit": "kg" }, { "name": "Tejföl", "qty": 350, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" }, { "name": "Fokhagyma", "qty": 1, "unit": "db" }, { "name": "Liszt", "qty": 0.1, "unit": "kg" }, { "name": "Étolaj", "qty": 0.05, "unit": "l" }], "steps": "1. A felszeletelt csirkemellet lisztbe forgatjuk és elősütjük.\n2. Tepsibe fektetjük, megkenjük fokhagymás tejföllel, megszórjuk sajttal, és 180 °C-on 25 percig sütjük." },
-  { "id": "hu-web-63", "title": "Túrós palacsinta tejföllel", "sourceSite": "cookpad.com/hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🥞", "keywords": ["palacsinta", "túrós palacsinta", "túró", "liszt", "tej", "tojás", "tejföl"], "ingredients": [{ "name": "Liszt", "qty": 0.25, "unit": "kg" }, { "name": "Tej", "qty": 0.4, "unit": "l" }, { "name": "Tojás", "qty": 2, "unit": "db" }, { "name": "Túró", "qty": 500, "unit": "g" }, { "name": "Tejföl", "qty": 200, "unit": "g" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }], "steps": "1. A lisztből, tejből és tojásból palacsintákat sütünk.\n2. Tejföllel kevert túróval megtöltjük őket." },
-  { "id": "hu-web-64", "title": "Hagyományos tojásleves pirított zsemlekockával", "sourceSite": "cookpad.com/hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves", "Gyors"], "time": "20 perc", "servings": 4, "icon": "🥚", "keywords": ["tojásleves", "leves", "tojás", "fűszerpaprika", "kenyér", "gyors"], "ingredients": [{ "name": "Tojás", "qty": 4, "unit": "db" }, { "name": "Vöröshagyma", "qty": 0.1, "unit": "kg" }, { "name": "Fűszerpaprika", "qty": 10, "unit": "g" }, { "name": "Étolaj", "qty": 0.04, "unit": "l" }, { "name": "Kenyér", "qty": 0.2, "unit": "kg" }], "steps": "1. Hagymás, fűszerpaprikás rántást készítünk, felöntjük vízzel.\n2. Belecsorgatjuk a felvert tojásokat és pirított kenyérkockákkal kínáljuk." },
-  { "id": "hu-web-65", "title": "Kolbászos-burgonyás tepsis egytálétel", "sourceSite": "cookpad.com/hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "50 perc", "servings": 4, "icon": "🥔", "keywords": ["tepsis", "burgonya", "krumpli", "kolbász", "TV paprika", "paradicsom"], "ingredients": [{ "name": "Burgonya", "qty": 1, "unit": "kg" }, { "name": "Füstölt kolbász", "qty": 0.25, "unit": "kg" }, { "name": "TV paprika", "qty": 2, "unit": "db" }, { "name": "Paradicsom", "qty": 2, "unit": "db" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }], "steps": "1. A hozzávalókat felkarikázzuk, tepsibe rétegezzük.\n2. 190 °C-on 45 perc alatt készre sütjük." },
-  { "id": "hu-web-66", "title": "Rizses lecsó", "sourceSite": "cookpad.com/hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🫑", "keywords": ["rizses lecsó", "lecsó", "rizs", "paprika", "paradicsom", "gyors"], "ingredients": [{ "name": "TV paprika", "qty": 7, "unit": "db" }, { "name": "Paradicsom", "qty": 4, "unit": "db" }, { "name": "Vöröshagyma", "qty": 0.25, "unit": "kg" }, { "name": "Rizs", "qty": 0.2, "unit": "kg" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }], "steps": "1. Hagymán megpároljuk a paprikát és paradicsomot.\n2. Hozzáadjuk a megmosott rizst, és fedő alatt puhára pároljuk." },
-  { "id": "hu-web-67", "title": "Túrógombóc pirított morzsában", "sourceSite": "cookpad.com/hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "40 perc", "servings": 4, "icon": "⚪", "keywords": ["túrógombóc", "túró", "tojás", "tejföl", "vaj"], "ingredients": [{ "name": "Túró", "qty": 500, "unit": "g" }, { "name": "Tojás", "qty": 2, "unit": "db" }, { "name": "Liszt", "qty": 0.15, "unit": "kg" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Vaj", "qty": 40, "unit": "g" }], "steps": "1. A túrót összegyúrjuk a tojással és búzadarával, pihentetjük, majd gombócokat főzünk belőle.\n2. Vajon pirított morzsába forgatjuk és tejföllel tálaljuk." },
-  { "id": "hu-web-68", "title": "Tejfölös csirkemell-pörkölt nokedlivel", "sourceSite": "cookpad.com/hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "45 perc", "servings": 4, "icon": "🍗", "keywords": ["csirke", "csirkemell", "pörkölt", "tejföl", "liszt", "tojás"], "ingredients": [{ "name": "Csirkemell", "qty": 0.75, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Liszt", "qty": 0.35, "unit": "kg" }, { "name": "Tojás", "qty": 2, "unit": "db" }], "steps": "1. Pörköltet főzünk a csirkemellből, majd tejföllel krémesítjük.\n2. Friss nokedlivel kínáljuk." },
-  { "id": "hu-web-69", "title": "Köménymagos rántott leves", "sourceSite": "cookpad.com/hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves", "Gyors"], "time": "15 perc", "servings": 4, "icon": "🥣", "keywords": ["rántott leves", "leves", "liszt", "fűszerpaprika", "kenyér", "gyors"], "ingredients": [{ "name": "Liszt", "qty": 0.06, "unit": "kg" }, { "name": "Étolaj", "qty": 0.04, "unit": "l" }, { "name": "Fűszerpaprika", "qty": 10, "unit": "g" }, { "name": "Kenyér", "qty": 0.2, "unit": "kg" }], "steps": "1. Köménymagos barna rántást készítünk, megszórjuk fűszerpaprikával, felöntjük vízzel.\n2. Pirított kenyérkockákkal tálaljuk." },
-  { "id": "hu-web-70", "title": "Sertéssült párolt káposztával és tört krumplival", "sourceSite": "cookpad.com/hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "70 perc", "servings": 4, "icon": "🥩", "keywords": ["sertéssült", "sertés", "sertéscomb", "káposzta", "burgonya", "fokhagyma"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.85, "unit": "kg" }, { "name": "Savanyú káposzta", "qty": 0.6, "unit": "kg" }, { "name": "Burgonya", "qty": 0.9, "unit": "kg" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }], "steps": "1. A fokhagymás sertéscombot tepsiben puhára sütjük.\n2. Párolt káposztával és hagymás tört burgonyával tálaljuk." },
-  { "id": "hu-web-71", "title": "Sajtos-tejfölös melegszendvics", "sourceSite": "cookpad.com/hu", "category": "Gyors", "tags": ["Online", "Gyors"], "time": "15 perc", "servings": 4, "icon": "🥪", "keywords": ["melegszendvics", "kenyér", "sajt", "tejföl", "kolbász", "gyors"], "ingredients": [{ "name": "Kenyér", "qty": 0.4, "unit": "kg" }, { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" }, { "name": "Tejföl", "qty": 150, "unit": "g" }, { "name": "Füstölt kolbász", "qty": 0.15, "unit": "kg" }], "steps": "1. A tejfölt összekeverjük a reszelt sajttal és apróra vágott kolbásszal.\n2. Kenyérszeletekre kenjük, és sütőben 10 perc alatt rápirítjuk." },
-  { "id": "hu-web-72", "title": "Zöldséges rizses hús csirkemellből", "sourceSite": "cookpad.com/hu", "category": "Főétel", "tags": ["Online", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍚", "keywords": ["rizses hús", "csirke", "csirkemell", "rizs", "sárgarépa", "gyors"], "ingredients": [{ "name": "Csirkemell", "qty": 0.6, "unit": "kg" }, { "name": "Rizs", "qty": 0.35, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.2, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }], "steps": "1. Hagymán megpirítjuk a kockázott csirkemellet és sárgarépát.\n2. Hozzáadjuk a rizst, felöntjük vízzel és puhára pároljuk." },
-  { "id": "hu-web-73", "title": "Krumplis pogácsa", "sourceSite": "cookpad.com/hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Gyors"], "time": "45 perc", "servings": 4, "icon": "🥐", "keywords": ["pogácsa", "burgonya", "krumpli", "liszt", "vaj", "tojás"], "ingredients": [{ "name": "Burgonya", "qty": 0.4, "unit": "kg" }, { "name": "Liszt", "qty": 0.5, "unit": "kg" }, { "name": "Vaj", "qty": 150, "unit": "g" }, { "name": "Tojás", "qty": 2, "unit": "db" }], "steps": "1. A főtt, áttört burgonyát összegyúrjuk a liszttel, vajjal és 1 tojással.\n2. Kiszaggatjuk, lekenjük tojással, és 200 °C-on 20 percig sütjük." },
-  { "id": "hu-web-74", "title": "Magyaros lecsós-kolbászos tészta", "sourceSite": "cookpad.com/hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍝", "keywords": ["tészta", "lecsó", "kolbász", "paprika", "paradicsom", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Füstölt kolbász", "qty": 0.2, "unit": "kg" }, { "name": "TV paprika", "qty": 3, "unit": "db" }, { "name": "Paradicsom", "qty": 2, "unit": "db" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }], "steps": "1. Lecsós alapot főzünk a karikázott kolbásszal.\n2. Összeforgatjuk a kifőtt tésztával." },
-  { "id": "hu-web-75", "title": "Sárgarépa-krémleves", "sourceSite": "cookpad.com/hu", "category": "Leves", "tags": ["Online", "Leves", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🥕", "keywords": ["krémleves", "sárgarépa", "leves", "tejföl", "vaj", "gyors"], "ingredients": [{ "name": "Sárgarépa", "qty": 0.6, "unit": "kg" }, { "name": "Burgonya", "qty": 0.2, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.1, "unit": "kg" }, { "name": "Tejföl", "qty": 150, "unit": "g" }, { "name": "Vaj", "qty": 30, "unit": "g" }], "steps": "1. A répát és burgonyát vajon megfuttatjuk, felöntjük vízzel, puhára főzzük.\n2. Leturmixoljuk és tejföllel krémesítjük." },
-  { "id": "hu-web-76", "title": "Darált húsos-paradicsomos rakott krumpli", "sourceSite": "cookpad.com/hu", "category": "Főétel", "tags": ["Online", "Főétel"], "time": "60 perc", "servings": 4, "icon": "🥘", "keywords": ["rakott krumpli", "darált hús", "burgonya", "paradicsom", "sajt"], "ingredients": [{ "name": "Burgonya", "qty": 1, "unit": "kg" }, { "name": "Darált hús", "qty": 0.5, "unit": "kg" }, { "name": "Paradicsom", "qty": 3, "unit": "db" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }], "steps": "1. A darált húst hagymán lepirítjuk.\n2. Rétegezzük a főtt burgonyával és paradicsommal, sajttal megszórva 30 percig sütjük." },
-  { "id": "hu-web-77", "title": "Tejfölös-túrós lepény", "sourceSite": "cookpad.com/hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "45 perc", "servings": 4, "icon": "🥧", "keywords": ["túrós", "túró", "tejföl", "liszt", "tojás", "vaj"], "ingredients": [{ "name": "Liszt", "qty": 0.35, "unit": "kg" }, { "name": "Vaj", "qty": 120, "unit": "g" }, { "name": "Túró", "qty": 500, "unit": "g" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Tojás", "qty": 3, "unit": "db" }], "steps": "1. Omlós tésztát gyúrunk, tepsibe nyomkodjuk.\n2. Rákenjük a tojásos-tejfölös túrót és 180 °C-on 30 percig sütjük." },
-  { "id": "hu-web-78", "title": "Csirkemell-csíkok fokhagymás bundában", "sourceSite": "cookpad.com/hu", "category": "Gyors", "tags": ["Online", "Főétel", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍗", "keywords": ["csirke", "csirkemell", "fokhagyma", "tojás", "liszt", "gyors"], "ingredients": [{ "name": "Csirkemell", "qty": 0.7, "unit": "kg" }, { "name": "Tojás", "qty": 2, "unit": "db" }, { "name": "Liszt", "qty": 0.15, "unit": "kg" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Étolaj", "qty": 0.3, "unit": "l" }], "steps": "1. A csirkecsíkokat fokhagymás, tojásos-lisztes palacsintatésztába mártjuk.\n2. Forró olajban aranybarnára sütjük." },
-  { "id": "hu-web-79", "title": "Krumplis-kolbászos egytálleves", "sourceSite": "cookpad.com/hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🥣", "keywords": ["leves", "burgonya", "krumpli", "kolbász", "sárgarépa", "gyors"], "ingredients": [{ "name": "Burgonya", "qty": 0.6, "unit": "kg" }, { "name": "Füstölt kolbász", "qty": 0.2, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.2, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Fűszerpaprika", "qty": 10, "unit": "g" }], "steps": "1. A hagymán és kolbászon megfuttatjuk a zöldségeket, felöntjük vízzel és puhára főzzük." },
-  { "id": "hu-web-80", "title": "Bundás almafahéjas palacsintatésztában", "sourceSite": "cookpad.com/hu", "category": "Gyors", "tags": ["Online", "Gyors"], "time": "20 perc", "servings": 4, "icon": "🥞", "keywords": ["palacsinta", "liszt", "tej", "tojás", "gyors"], "ingredients": [{ "name": "Liszt", "qty": 0.25, "unit": "kg" }, { "name": "Tej", "qty": 0.25, "unit": "l" }, { "name": "Tojás", "qty": 2, "unit": "db" }, { "name": "Étolaj", "qty": 0.2, "unit": "l" }], "steps": "1. Sűrű palacsintatésztát keverünk, és forró olajban kisütjük." },
-  { "id": "hu-web-81", "title": "Bácskai rizses hús sertéscombból", "sourceSite": "sobors.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "50 perc", "servings": 4, "icon": "🍚", "keywords": ["rizses hús", "rizs", "sertés", "sertéscomb", "hús"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.6, "unit": "kg" }, { "name": "Rizs", "qty": 0.4, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "TV paprika", "qty": 2, "unit": "db" }, { "name": "Paradicsom", "qty": 1, "unit": "db" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }, { "name": "Étolaj", "qty": 0.08, "unit": "l" }], "steps": "1. A hagymás, fűszerpaprikás alapon megpirítjuk a kockázott sertéscombot, hozzáadjuk a paprikát és paradicsomot.\n2. Belekeverjük az átmosott rizst, felöntjük kétszeres mennyiségű vízzel, és fedő alatt puhára pároljuk." },
-  { "id": "hu-web-82", "title": "Magyaros zöldséges csirkeraguleves", "sourceSite": "sobors.hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves"], "time": "45 perc", "servings": 4, "icon": "🥣", "keywords": ["leves", "raguleves", "csirke", "csirkemell", "sárgarépa", "tejföl"], "ingredients": [{ "name": "Csirkemell", "qty": 0.5, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.3, "unit": "kg" }, { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" }, { "name": "Burgonya", "qty": 0.3, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Tejföl", "qty": 200, "unit": "g" }, { "name": "Liszt", "qty": 0.05, "unit": "kg" }], "steps": "1. A hagymán megpirítjuk a felkockázott csirkemellet és a karikázott gyökérzöldségeket.\n2. Felöntjük vízzel, hozzáadjuk a kockázott burgonyát és puhára főzzük.\n3. Tejfölös habarással sűrítjük és citromlével ízesítjük." },
-  { "id": "hu-web-83", "title": "Sajtos-tejfölös rakott tészta", "sourceSite": "sobors.hu", "category": "Főétel", "tags": ["Online", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍝", "keywords": ["rakott tészta", "tészta", "sajt", "trappista", "tejföl", "tojás", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Tejföl", "qty": 300, "unit": "g" }, { "name": "Tojás", "qty": 2, "unit": "db" }, { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" }, { "name": "Vaj", "qty": 40, "unit": "g" }], "steps": "1. A tésztát sós vízben kifőzzük és leszűrjük.\n2. Összekeverjük a tejföllel, a felvert tojással és a reszelt sajttal.\n3. Vajazott tálba simítjuk, sajttal megszórva 190 °C-on 20 percig sütjük." },
-  { "id": "hu-web-84", "title": "Paprikás csirkemell tejszínes-tejfölös mártással", "sourceSite": "sobors.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍗", "keywords": ["csirkemell", "paprikás", "tejföl", "fűszerpaprika", "rizs", "gyors"], "ingredients": [{ "name": "Csirkemell", "qty": 0.75, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.2, "unit": "kg" }, { "name": "TV paprika", "qty": 2, "unit": "db" }, { "name": "Tejföl", "qty": 300, "unit": "g" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }, { "name": "Rizs", "qty": 0.35, "unit": "kg" }, { "name": "Étolaj", "qty": 0.06, "unit": "l" }], "steps": "1. A hagymát megdinszteljük, megszórjuk fűszerpaprikával, rádobjuk a csíkozott csirkemellet és paprikát.\n2. Puhára pároljuk, tejföllel sűrítjük, párolt rizzsel tálaljuk." },
-  { "id": "hu-web-85", "title": "Fokhagymás-sajtos pirítós reggeli", "sourceSite": "sobors.hu", "category": "Gyors", "tags": ["Online", "Gyors"], "time": "15 perc", "servings": 4, "icon": "🥖", "keywords": ["pirítós", "kenyér", "fokhagyma", "sajt", "trappista", "vaj", "gyors"], "ingredients": [{ "name": "Kenyér", "qty": 0.4, "unit": "kg" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }, { "name": "Vaj", "qty": 50, "unit": "g" }], "steps": "1. A kenyérszeleteket megpirítjuk, bedörzsöljük fokhagymával és megkenjük vajjal.\n2. Sajtot olvasztunk a tetejére." },
-  { "id": "hu-web-86", "title": "Marhapörkölt galuskával", "sourceSite": "sobors.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "110 perc", "servings": 4, "icon": "🥩", "keywords": ["marhapörkölt", "pörkölt", "marha", "marhalábszár", "galuska", "nokedli"], "ingredients": [{ "name": "Marhalábszár", "qty": 0.85, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.3, "unit": "kg" }, { "name": "TV paprika", "qty": 2, "unit": "db" }, { "name": "Paradicsom", "qty": 1, "unit": "db" }, { "name": "Fűszerpaprika", "qty": 25, "unit": "g" }, { "name": "Liszt", "qty": 0.4, "unit": "kg" }, { "name": "Tojás", "qty": 2, "unit": "db" }], "steps": "1. A marhalábszárat hagymás, fűszerpaprikás alapon lassú tűzön puhára pároljuk.\n2. Friss galuskával tálaljuk." },
-  { "id": "hu-web-87", "title": "Tejfölös-fokhagymás rakott karaj", "sourceSite": "sobors.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "60 perc", "servings": 4, "icon": "🍖", "keywords": ["sertés", "sertéscomb", "burgonya", "tejföl", "sajt", "fokhagyma"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.75, "unit": "kg" }, { "name": "Burgonya", "qty": 0.9, "unit": "kg" }, { "name": "Tejföl", "qty": 350, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }], "steps": "1. A szeletelt húst és a karikázott burgonyát tepsibe rétegezzük.\n2. Fokhagymás tejföllel és sajttal befedve 185 °C-on 45 percig sütjük." },
-  { "id": "hu-web-88", "title": "Krémes zeller- és burgonyaleves", "sourceSite": "sobors.hu", "category": "Leves", "tags": ["Online", "Leves", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🥣", "keywords": ["krémleves", "leves", "burgonya", "tejföl", "vaj", "gyors"], "ingredients": [{ "name": "Burgonya", "qty": 0.6, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Tejföl", "qty": 150, "unit": "g" }, { "name": "Vaj", "qty": 40, "unit": "g" }, { "name": "Kenyér", "qty": 0.15, "unit": "kg" }], "steps": "1. A burgonyát és hagymát vajon megfuttatjuk, felöntjük vízzel, puhára főzzük és leturmixoljuk.\n2. Tejföllel és pirított kenyérkockákkal kínáljuk." },
-  { "id": "hu-web-89", "title": "Túrós-tejfölös galuska szalonnával", "sourceSite": "sobors.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍝", "keywords": ["túrós", "galuska", "nokedli", "túró", "tejföl", "kolbász", "gyors"], "ingredients": [{ "name": "Liszt", "qty": 0.4, "unit": "kg" }, { "name": "Tojás", "qty": 2, "unit": "db" }, { "name": "Túró", "qty": 400, "unit": "g" }, { "name": "Tejföl", "qty": 300, "unit": "g" }, { "name": "Füstölt kolbász", "qty": 0.15, "unit": "kg" }], "steps": "1. Nokedlit szaggatunk, kifőzzük.\n2. Összeforgatjuk túróval, tejföllel és ropogósra sütött kolbászkockákkal." },
-  { "id": "hu-web-90", "title": "Darált húsos-paradicsomos penne", "sourceSite": "sobors.hu", "category": "Gyors", "tags": ["Online", "Főétel", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🍝", "keywords": ["penne", "tészta", "darált hús", "paradicsom", "sajt", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Darált hús", "qty": 0.5, "unit": "kg" }, { "name": "Paradicsom", "qty": 5, "unit": "db" }, { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }], "steps": "1. Fokhagymán lepirítjuk a darált húst, hozzáadjuk a paradicsomot.\n2. Kifőtt pennével és sajttal tálaljuk." },
-  { "id": "hu-web-91", "title": "Magyaros kolbászos rántotta reggelire", "sourceSite": "sobors.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Gyors"], "time": "15 perc", "servings": 4, "icon": "🍳", "keywords": ["rántotta", "tojás", "kolbász", "hagyma", "paprika", "kenyér", "gyors"], "ingredients": [{ "name": "Tojás", "qty": 8, "unit": "db" }, { "name": "Füstölt kolbász", "qty": 0.15, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.1, "unit": "kg" }, { "name": "TV paprika", "qty": 1, "unit": "db" }, { "name": "Kenyér", "qty": 0.3, "unit": "kg" }], "steps": "1. Megpirítjuk a kolbászt, hagymát és paprikát.\n2. Ráöntjük a felvert tojásokat és lágyra sütjük, friss kenyérrel kínáljuk." },
-  { "id": "hu-web-92", "title": "Tepsis csirkemell paradicsommal és sajttal", "sourceSite": "sobors.hu", "category": "Főétel", "tags": ["Online", "Főétel"], "time": "40 perc", "servings": 4, "icon": "🍗", "keywords": ["csirke", "csirkemell", "paradicsom", "sajt", "rizs"], "ingredients": [{ "name": "Csirkemell", "qty": 0.75, "unit": "kg" }, { "name": "Paradicsom", "qty": 3, "unit": "db" }, { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" }, { "name": "Rizs", "qty": 0.35, "unit": "kg" }], "steps": "1. A fűszerezett csirkemellekre paradicsomkarikákat és reszelt sajtot teszünk.\n2. 185 °C-on 30 percig sütjük, párolt rizzsel tálaljuk." },
-  { "id": "hu-web-93", "title": "Sertéscomb vadasan tésztával", "sourceSite": "sobors.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "65 perc", "servings": 4, "icon": "🥩", "keywords": ["sertés", "sertéscomb", "sárgarépa", "fehérrépa", "tejföl", "tészta"], "ingredients": [{ "name": "Sertéscomb", "qty": 0.75, "unit": "kg" }, { "name": "Sárgarépa", "qty": 0.3, "unit": "kg" }, { "name": "Fehérrépa", "qty": 0.2, "unit": "kg" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Tészta", "qty": 400, "unit": "g" }], "steps": "1. A sertéscombot a gyökérzöldségekkel puhára pároljuk.\n2. A zöldséges mártást leturmixoljuk, tejföllel krémesítjük, kifőtt tésztával tálaljuk." },
-  { "id": "hu-web-94", "title": "Gyors zöldségkrémleves sajttal", "sourceSite": "sobors.hu", "category": "Leves", "tags": ["Online", "Leves", "Gyors"], "time": "25 perc", "servings": 4, "icon": "🥣", "keywords": ["leves", "krémleves", "sárgarépa", "burgonya", "sajt", "gyors"], "ingredients": [{ "name": "Sárgarépa", "qty": 0.3, "unit": "kg" }, { "name": "Burgonya", "qty": 0.3, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Trappista sajt", "qty": 0.15, "unit": "kg" }, { "name": "Vaj", "qty": 30, "unit": "g" }], "steps": "1. A zöldségeket puhára főzzük, leturmixoljuk.\n2. Reszelt sajtot olvasztunk bele." },
-  { "id": "hu-web-95", "title": "Krumplis-tojásos rakott egytálétel", "sourceSite": "sobors.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "50 perc", "servings": 4, "icon": "🥘", "keywords": ["rakott", "burgonya", "tojás", "tejföl", "sajt"], "ingredients": [{ "name": "Burgonya", "qty": 1.1, "unit": "kg" }, { "name": "Tojás", "qty": 6, "unit": "db" }, { "name": "Tejföl", "qty": 400, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.2, "unit": "kg" }], "steps": "1. A főtt krumplit és tojást felkarikázzuk, tejföllel és sajttal tepsibe rétegezzük.\n2. 190 °C-on 25 percig sütjük." },
-  { "id": "hu-web-96", "title": "Fűszeres-fokhagymás csirkecomb rizzsel", "sourceSite": "sobors.hu", "category": "Főétel", "tags": ["Online", "Főétel"], "time": "55 perc", "servings": 4, "icon": "🍗", "keywords": ["csirke", "csirkemell", "fokhagyma", "rizs", "fűszerpaprika"], "ingredients": [{ "name": "Csirkemell", "qty": 0.8, "unit": "kg" }, { "name": "Rizs", "qty": 0.35, "unit": "kg" }, { "name": "Fokhagyma", "qty": 2, "unit": "db" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }], "steps": "1. A húst fokhagymával és fűszerpaprikával bedörzsölve megsütjük.\n2. Párolt rizzsel kínáljuk." },
-  { "id": "hu-web-97", "title": "Túrós-tejfölös csusza kolbász nélkül", "sourceSite": "sobors.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "20 perc", "servings": 4, "icon": "🍝", "keywords": ["túrós csusza", "tészta", "túró", "tejföl", "vaj", "gyors"], "ingredients": [{ "name": "Tészta", "qty": 500, "unit": "g" }, { "name": "Túró", "qty": 500, "unit": "g" }, { "name": "Tejföl", "qty": 400, "unit": "g" }, { "name": "Vaj", "qty": 40, "unit": "g" }], "steps": "1. A kifőtt tésztát vajon átforgatjuk.\n2. Összekeverjük a túróval és tejföllel." },
-  { "id": "hu-web-98", "title": "Paprikás-paradicsomos csirkeragu", "sourceSite": "sobors.hu", "category": "Gyors", "tags": ["Online", "Magyaros", "Főétel", "Gyors"], "time": "30 perc", "servings": 4, "icon": "🍗", "keywords": ["csirke", "csirkemell", "paprika", "paradicsom", "rizs", "gyors"], "ingredients": [{ "name": "Csirkemell", "qty": 0.7, "unit": "kg" }, { "name": "TV paprika", "qty": 3, "unit": "db" }, { "name": "Paradicsom", "qty": 2, "unit": "db" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Rizs", "qty": 0.35, "unit": "kg" }], "steps": "1. Hagymán lepirítjuk a csirkemellet, hozzáadjuk a paprikát és paradicsomot.\n2. Párolt rizzsel tálaljuk." },
-  { "id": "hu-web-99", "title": "Hagyományos tejfölös bableves", "sourceSite": "sobors.hu", "category": "Leves", "tags": ["Online", "Magyaros", "Leves"], "time": "50 perc", "servings": 4, "icon": "🍲", "keywords": ["bableves", "leves", "sárgarépa", "fehérrépa", "tejföl", "fűszerpaprika"], "ingredients": [{ "name": "Sárgarépa", "qty": 0.25, "unit": "kg" }, { "name": "Fehérrépa", "qty": 0.15, "unit": "kg" }, { "name": "Vöröshagyma", "qty": 0.15, "unit": "kg" }, { "name": "Tejföl", "qty": 250, "unit": "g" }, { "name": "Fűszerpaprika", "qty": 15, "unit": "g" }, { "name": "Liszt", "qty": 0.04, "unit": "kg" }], "steps": "1. A zöldségeket puhára főzzük fűszerpaprikás lében.\n2. Tejfölös habarással sűrítjük." },
-  { "id": "hu-web-100", "title": "Sajtos-tejfölös galuska tepsiben sütve", "sourceSite": "sobors.hu", "category": "Főétel", "tags": ["Online", "Magyaros", "Főétel"], "time": "40 perc", "servings": 4, "icon": "🧀", "keywords": ["galuska", "nokedli", "sajt", "tejföl", "liszt", "tojás"], "ingredients": [{ "name": "Liszt", "qty": 0.45, "unit": "kg" }, { "name": "Tojás", "qty": 2, "unit": "db" }, { "name": "Tejföl", "qty": 300, "unit": "g" }, { "name": "Trappista sajt", "qty": 0.25, "unit": "kg" }, { "name": "Vaj", "qty": 40, "unit": "g" }], "steps": "1. A kifőtt nokedlit összekeverjük tejföllel és sajttal.\n2. Vajazott tepsiben 190 °C-on 20 perc alatt aranybarnára sütjük." }
+    { id: "hu-web-1", title: "Klasszikus csirkepaprikás galuskával", sourceSite: "nosalty.hu", category: "Főétel", tags: ["Online", "Magyaros", "Főétel"], time: "45 perc", servings: 4, icon: "🍗", keywords: ["csirke", "csirkemell", "csirkepaprikás"], ingredients: [{ name: "Csirkemell", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.25, unit: "kg" }, { name: "TV paprika", qty: 2, unit: "db" }, { name: "Paradicsom", qty: 1, unit: "db" }, { name: "Tejföl", qty: 350, unit: "g" }, { name: "Fűszerpaprika", qty: 20, unit: "g" }, { name: "Liszt", qty: 0.4, unit: "kg" }, { name: "Tojás", qty: 2, unit: "db" }, { name: "Étolaj", qty: 0.1, unit: "l" }], steps: "1. Hagymás, paprikás alapon megpároljuk a csirkemellet.\n2. Tejföllel sűrítjük és galuskával tálaljuk." },
+    { id: "hu-web-21", title: "Hagyományos bográcsos marhagulyás", sourceSite: "mindmegette.hu", category: "Leves", tags: ["Online", "Magyaros", "Leves"], time: "90 perc", servings: 4, icon: "🍲", keywords: ["gulyás", "marha", "marhalábszár"], ingredients: [{ name: "Marhalábszár", qty: 0.7, unit: "kg" }, { name: "Burgonya", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.3, unit: "kg" }, { name: "Sárgarépa", qty: 0.3, unit: "kg" }, { name: "Fehérrépa", qty: 0.2, unit: "kg" }, { name: "Fűszerpaprika", qty: 25, unit: "g" }], steps: "1. Pörköltalapon lepirítjuk a marhát, felöntjük vízzel.\n2. Zöldségekkel és burgonyával puhára főzzük." },
+    { id: "hu-web-41", title: "Szaftos rakott krumpli füstölt kolbásszal", sourceSite: "streetkitchen.hu", category: "Főétel", tags: ["Online", "Magyaros", "Főétel"], time: "60 perc", servings: 4, icon: "🥘", keywords: ["rakott krumpli", "burgonya", "kolbász"], ingredients: [{ name: "Burgonya", qty: 1.2, unit: "kg" }, { name: "Tojás", qty: 6, unit: "db" }, { name: "Füstölt kolbász", qty: 0.3, unit: "kg" }, { name: "Tejföl", qty: 450, unit: "g" }, { name: "Trappista sajt", qty: 0.2, unit: "kg" }, { name: "Vaj", qty: 50, unit: "g" }], steps: "1. Rétegezzük a főtt burgonyát, tojást, kolbászt és tejfölt.\n2. Sajttal megszórva 190 °C-on 30 percig sütjük." }
   ];
 
   const DEFAULT_RECIPES = [];
@@ -1216,6 +1173,8 @@
   };
 
   let manualUnitTouched = false;
+  let comboActiveIndex = -1;
+  let currentComboItems = [];
 
   function saveState() {
     localStorage.setItem("brt_stores", JSON.stringify(state.activeStores));
@@ -1223,6 +1182,169 @@
     localStorage.setItem("brt_custom_recipes", JSON.stringify(state.customRecipes));
     localStorage.setItem("brt_shopping", JSON.stringify(state.shoppingList));
   }
+
+  function getSelectableCatalog() {
+    const map = new Map();
+    const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
+
+    Object.entries(STORE_PRICE_DB).forEach(([key, entry]) => {
+      const unit = entry.unit || "kg";
+      const divisor = entry.per || 1;
+      const prices = activeIds.map(id => entry.prices?.[id]).filter(v => typeof v === "number");
+      const bestUnitPrice = prices.length ? Math.round(Math.min(...prices) / divisor) : null;
+      const label = key.charAt(0).toUpperCase() + key.slice(1);
+      map.set(key.toLowerCase(), {
+        name: label,
+        unit,
+        price: bestUnitPrice,
+        source: "Árlista"
+      });
+    });
+
+    [...state.customRecipes, ...state.onlineRecipes].forEach(r => {
+      (r.ingredients || []).forEach(ing => {
+        const k = ing.name.trim().toLowerCase();
+        if (k && !map.has(k)) {
+          map.set(k, {
+            name: ing.name.trim(),
+            unit: ing.unit || "db",
+            price: null,
+            source: "Recept"
+          });
+        }
+      });
+    });
+
+    state.shoppingList.forEach(item => {
+      const k = item.name.trim().toLowerCase();
+      if (k && !map.has(k)) {
+        map.set(k, {
+          name: item.name.trim(),
+          unit: item.unit || "db",
+          price: item.manualPrice || null,
+          source: "Korábbi"
+        });
+      }
+    });
+
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, "hu"));
+  }
+
+  function renderItemDropdown() {
+    const input = document.getElementById("new-item-name");
+    const dropdown = document.getElementById("item-combo-dropdown");
+    const q = input.value.trim().toLowerCase();
+    const catalog = getSelectableCatalog();
+
+    currentComboItems = q
+      ? catalog.filter(item => item.name.toLowerCase().includes(q)).slice(0, 18)
+      : catalog.slice(0, 18);
+
+    if (comboActiveIndex >= currentComboItems.length) {
+      comboActiveIndex = currentComboItems.length ? 0 : -1;
+    }
+
+    if (!currentComboItems.length) {
+      dropdown.innerHTML = `<div style="padding:10px 12px; font-size:0.84rem; color:var(--muted);">
+        Nincs egyezés — a „<strong>${escapeHtml(input.value.trim())}</strong>” új tételként felvehető.
+      </div>`;
+      dropdown.classList.add("open");
+      return;
+    }
+
+    dropdown.innerHTML = currentComboItems.map((item, idx) => {
+      const priceText = item.price ? `${item.price.toLocaleString("hu-HU")} Ft / ${item.unit}` : `${item.unit} • ${item.source}`;
+      return `
+        <button
+          type="button"
+          class="combo-option ${idx === comboActiveIndex ? "active" : ""}"
+          onmousedown="event.preventDefault(); selectComboItem(${idx})"
+        >
+          <span>${escapeHtml(item.name)}</span>
+          <span class="combo-meta">${escapeHtml(priceText)}</span>
+        </button>
+      `;
+    }).join("");
+    dropdown.classList.add("open");
+  }
+
+  function openItemDropdown() {
+    comboActiveIndex = 0;
+    renderItemDropdown();
+  }
+
+  function closeItemDropdown() {
+    document.getElementById("item-combo-dropdown").classList.remove("open");
+    comboActiveIndex = -1;
+  }
+
+  function handleItemComboInput() {
+    comboActiveIndex = 0;
+    renderItemDropdown();
+  }
+
+  function selectComboItem(index) {
+    const chosen = currentComboItems[index];
+    if (!chosen) return;
+
+    const nameInput = document.getElementById("new-item-name");
+    const unitSelect = document.getElementById("new-item-unit");
+    const priceInput = document.getElementById("new-item-price");
+
+    nameInput.value = chosen.name;
+    if ([...unitSelect.options].some(o => o.value === chosen.unit)) {
+      unitSelect.value = chosen.unit;
+      manualUnitTouched = true;
+    }
+    if (chosen.price && !priceInput.value) {
+      priceInput.value = chosen.price;
+    }
+    closeItemDropdown();
+  }
+
+  function handleItemComboKeydown(event) {
+    const dropdown = document.getElementById("item-combo-dropdown");
+    const isOpen = dropdown.classList.contains("open");
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (!isOpen) {
+        openItemDropdown();
+        return;
+      }
+      if (currentComboItems.length) {
+        comboActiveIndex = (comboActiveIndex + 1) % currentComboItems.length;
+        renderItemDropdown();
+      }
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!isOpen) {
+        openItemDropdown();
+        return;
+      }
+      if (currentComboItems.length) {
+        comboActiveIndex = (comboActiveIndex - 1 + currentComboItems.length) % currentComboItems.length;
+        renderItemDropdown();
+      }
+    } else if (event.key === "Enter") {
+      if (isOpen && comboActiveIndex >= 0 && currentComboItems[comboActiveIndex]) {
+        event.preventDefault();
+        selectComboItem(comboActiveIndex);
+      } else {
+        event.preventDefault();
+        addManualItem();
+      }
+    } else if (event.key === "Escape") {
+      closeItemDropdown();
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const wrap = document.getElementById("item-combo-wrap");
+    if (wrap && !wrap.contains(e.target)) {
+      closeItemDropdown();
+    }
+  });
 
   function switchTab(tab) {
     state.activeTab = tab;
@@ -1328,34 +1450,13 @@
     });
 
     const statusEl = document.getElementById("online-status");
-    const siteLabel = sourceFilter === "all"
-      ? "mind az 5 magyar receptoldalon (NoSalty, Mindmegette, StreetKitchen, Cookpad HU, SóBors)"
-      : `a(z) ${sourceFilter} oldalon`;
-    const exclNote = state.exclusions.length ? ` (${state.exclusions.length} tiltott összetevő kiszűrve)` : "";
-
-    statusEl.innerHTML = `<div class="card" style="padding:10px 14px; border-left:4px solid var(--primary); background:#f0fdf4; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+    statusEl.innerHTML = `<div class="card" style="padding:10px 14px; border-left:4px solid var(--primary); background:#f0fdf4;">
       <span style="font-size:0.88rem; font-weight:600; color:var(--primary-dark);">
-        🇭🇺 ${filtered.length} recept megjelenítve ${siteLabel}${query ? ` („${query}”)` : ""}${exclNote}
+        🇭🇺 ${filtered.length} recept megjelenítve
       </span>
-      ${query || sourceFilter !== "all" ? `<button class="btn btn-sm" onclick="document.getElementById('recipe-search').value=''; document.getElementById('recipe-site-select').value='all'; renderRecipes();">Szűrők visszaállítása</button>` : ""}
     </div>`;
 
     const grid = document.getElementById("recipe-grid");
-    if (!filtered.length) {
-      grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; padding:24px;">
-        <div style="font-size:2rem; margin-bottom:8px;">🍲</div>
-        <div style="font-weight:700; font-size:1rem; margin-bottom:6px;">Nincs a szűrésnek megfelelő recept.</div>
-        <p style="font-size:0.86rem; color:var(--muted); max-width:520px; margin:0 auto 14px;">
-          Próbálj meg más keresőszót (pl. <strong>csirke, gulyás, krumpli, kolbász, tészta, leves</strong>), vagy kapcsold ki a bal oldali tiltólista elemeit!
-        </p>
-        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button class="btn btn-accent" onclick="document.getElementById('recipe-search').value=''; document.getElementById('recipe-site-select').value='all'; setCategory('Összes');">Összes (100) recept mutatása</button>
-          <button class="btn btn-primary" onclick="openCustomRecipeModal()">+ Saját recept mentése</button>
-        </div>
-      </div>`;
-      return;
-    }
-
     grid.innerHTML = filtered.map(r => {
       const ratio = totalPortions / (r.servings || 4);
       const scaledIngs = r.ingredients.slice(0, 5).map(ing => {
@@ -1366,19 +1467,18 @@
       return `
         <div class="recipe-card">
           <div class="recipe-thumb">
-            ${r.image ? `<img src="${r.image}" alt="${r.title}" onerror="this.style.display='none'" />` : (r.icon || "🇭🇺")}
+            ${r.icon || "🇭🇺"}
             <span class="recipe-tag">${r.sourceSite ? `🇭🇺 ${r.sourceSite}` : r.category} • ${r.time || "45 perc"}</span>
           </div>
           <div class="recipe-body">
             <div>
               <div class="recipe-title">${r.title}</div>
-              <div class="recipe-meta">${totalPortions} adagra átszámolva (alap: ${r.servings} fő)${r.sourceSite ? ` • Forrás: ${r.sourceSite}` : ""}</div>
+              <div class="recipe-meta">${totalPortions} adagra átszámolva (alap: ${r.servings} fő)</div>
             </div>
-            <div class="ing-preview">${scaledIngs}${r.ingredients.length > 5 ? `<span class="ing-chip">+${r.ingredients.length - 5} további</span>` : ""}</div>
+            <div class="ing-preview">${scaledIngs}</div>
             <div style="display:flex; gap:8px; margin-top:4px; flex-wrap:wrap;">
               <button class="btn btn-primary btn-sm" style="flex:1;" onclick="addRecipeToShopping('${r.id}')">🛒 Hozzávalók listára</button>
               <button class="btn btn-sm" onclick="openRecipeDetail('${r.id}')">Elkészítés</button>
-              ${r.isOnline ? `<button class="btn btn-sm" title="Mentés a saját receptek közé" onclick="saveOnlineToCustom('${r.id}')">💾 Mentés</button>` : ""}
             </div>
           </div>
         </div>
@@ -1389,50 +1489,23 @@
   let searchDebounceTimer = null;
   function handleSearchInput() {
     clearTimeout(searchDebounceTimer);
-    searchDebounceTimer = setTimeout(() => {
-      renderRecipes();
-    }, 150);
+    searchDebounceTimer = setTimeout(renderRecipes, 150);
   }
-
-  function searchOnlineRecipes() {
-    state.onlineRecipes = HUNGARIAN_WEB_RECIPES.map(r => ({ ...r, isOnline: true }));
-    renderRecipes();
-  }
-
-  function saveOnlineToCustom(id) {
-    const found = state.onlineRecipes.find(r => r.id === id);
-    if (!found) return;
-    const copy = {
-      ...found,
-      id: "cust-" + Date.now(),
-      isOnline: false,
-      tags: [found.category, "Magyaros"]
-    };
-    state.customRecipes.unshift(copy);
-    saveState();
-    renderRecipes();
-    showMessage(`„${found.title}” elmentve a saját receptjeid közé!`);
-  }
+  function searchOnlineRecipes() { renderRecipes(); }
 
   function openRecipeDetail(id) {
     const all = [...state.customRecipes, ...state.onlineRecipes, ...DEFAULT_RECIPES];
     const r = all.find(x => x.id === id);
     if (!r) return;
     const ratio = (state.servings * state.days) / (r.servings || 4);
-
     document.getElementById("detail-modal-body").innerHTML = `
       <div class="card-title">
         <span>${r.title}</span>
         <button class="btn btn-sm" onclick="document.getElementById('detail-modal').classList.remove('open')">✕</button>
       </div>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-        Adag: <strong>${state.servings * state.days} fő/adag</strong> • Elkészítési idő: ${r.time}${r.sourceSite ? ` • Forrás: <strong>${r.sourceSite}</strong>` : ""}
-      </p>
-      <h4 style="font-size:0.9rem; margin-bottom:6px;">Hozzávalók:</h4>
       <ul style="padding-left:18px; margin-bottom:12px; font-size:0.88rem;">
         ${r.ingredients.map(i => `<li>${i.name}: <strong>${Math.round(i.qty * ratio * 100) / 100} ${i.unit}</strong></li>`).join("")}
       </ul>
-      <h4 style="font-size:0.9rem; margin-bottom:6px;">Elkészítés:</h4>
       <p style="white-space:pre-line; font-size:0.88rem; margin-bottom:14px;">${r.steps}</p>
       <button class="btn btn-primary" style="width:100%;" onclick="addRecipeToShopping('${r.id}'); document.getElementById('detail-modal').classList.remove('open');">
         🛒 Összes hozzávaló a bevásárlólistára
@@ -1441,12 +1514,7 @@
     document.getElementById("detail-modal").classList.add("open");
   }
 
-  function openCustomRecipeModal(prefillTitle = "") {
-    if (prefillTitle) {
-      document.getElementById("cust-title").value = prefillTitle.charAt(0).toUpperCase() + prefillTitle.slice(1);
-    }
-    document.getElementById("custom-modal").classList.add("open");
-  }
+  function openCustomRecipeModal() { document.getElementById("custom-modal").classList.add("open"); }
   function closeCustomRecipeModal() { document.getElementById("custom-modal").classList.remove("open"); }
 
   function saveCustomRecipe() {
@@ -1454,33 +1522,14 @@
     const cat = document.getElementById("cust-cat").value;
     const servings = parseInt(document.getElementById("cust-servings").value, 10) || 4;
     const lines = document.getElementById("cust-ings").value.split("\n").map(l => l.trim()).filter(Boolean);
-
-    if (!title || !lines.length) {
-      showMessage("Add meg az étel nevét és legalább egy hozzávalót!");
-      return;
-    }
+    if (!title || !lines.length) return showMessage("Add meg az étel nevét és legalább egy hozzávalót!");
 
     const ingredients = lines.map(line => {
       const parts = line.split(";").map(p => p.trim());
-      return {
-        name: parts[0] || "Alapanyag",
-        qty: parseFloat(parts[1]) || 1,
-        unit: parts[2] || "db"
-      };
+      return { name: parts[0] || "Alapanyag", qty: parseFloat(parts[1]) || 1, unit: parts[2] || "db" };
     });
 
-    state.customRecipes.unshift({
-      id: "cust-" + Date.now(),
-      title,
-      category: cat,
-      tags: [cat, "Magyaros"],
-      time: "45 perc",
-      servings,
-      icon: "👨‍🍳",
-      ingredients,
-      steps: "Saját mentett recept."
-    });
-
+    state.customRecipes.unshift({ id: "cust-" + Date.now(), title, category: cat, tags: [cat, "Magyaros"], time: "45 perc", servings, icon: "👨‍🍳", ingredients, steps: "Saját mentett recept." });
     saveState();
     closeCustomRecipeModal();
     renderRecipes();
@@ -1490,16 +1539,10 @@
     const f = String(fromUnit || "db").toLowerCase().trim();
     const t = String(toUnit || "db").toLowerCase().trim();
     if (f === t || t === "db" || t === "csomag") return qty;
-
     const mass = { g: 1, dkg: 10, kg: 1000 };
     const vol = { ml: 1, dl: 100, l: 1000 };
-
-    if (f in mass && t in mass) {
-      return (qty * mass[f]) / mass[t];
-    }
-    if (f in vol && t in vol) {
-      return (qty * vol[f]) / vol[t];
-    }
+    if (f in mass && t in mass) return (qty * mass[f]) / mass[t];
+    if (f in vol && t in vol) return (qty * vol[f]) / vol[t];
     return qty;
   }
 
@@ -1517,8 +1560,7 @@
       const convertedQty = convertUnitAmount(item.qty, item.unit, baseUnit);
       activeIds.forEach(sId => {
         if (entry.prices[sId]) {
-          const total = Math.round((entry.prices[sId] / divisor) * convertedQty);
-          offers.push({ storeId: sId, price: Math.max(total, 50), estimated: false });
+          offers.push({ storeId: sId, price: Math.max(Math.round((entry.prices[sId] / divisor) * convertedQty), 50), estimated: false });
         }
       });
     }
@@ -1526,17 +1568,14 @@
     if (!offers.length) {
       const base = item.manualPrice ? item.manualPrice * item.qty : Math.max(250, Math.round(item.qty * 490));
       activeIds.forEach((sId, idx) => {
-        const factor = 1 + ((idx % 4) * 0.04);
-        offers.push({ storeId: sId, price: Math.round(base * factor), estimated: !item.manualPrice });
+        offers.push({ storeId: sId, price: Math.round(base * (1 + ((idx % 4) * 0.04))), estimated: !item.manualPrice });
       });
     }
 
     offers.sort((a, b) => a.price - b.price);
     const cheapest = offers[0];
     const mostExpensive = offers[offers.length - 1];
-    const savings = mostExpensive ? Math.max(0, mostExpensive.price - cheapest.price) : 0;
-
-    return { cheapest, offers, savings };
+    return { cheapest, offers, savings: mostExpensive ? Math.max(0, mostExpensive.price - cheapest.price) : 0 };
   }
 
   function addRecipeToShopping(recipeId) {
@@ -1544,25 +1583,17 @@
     const r = all.find(x => x.id === recipeId);
     if (!r) return;
     const ratio = (state.servings * state.days) / (r.servings || 4);
-
-    r.ingredients.forEach(ing => {
-      const scaledQty = Math.round(ing.qty * ratio * 100) / 100;
-      upsertShoppingItem({ name: ing.name, qty: scaledQty, unit: ing.unit });
-    });
-
+    r.ingredients.forEach(ing => upsertShoppingItem({ name: ing.name, qty: Math.round(ing.qty * ratio * 100) / 100, unit: ing.unit }));
     saveState();
     updateCartBadges();
-    showMessage(`„${r.title}” hozzávalói (${state.servings * state.days} adag) hozzáadva a bevásárlólistához!`);
+    showMessage(`„${r.title}” hozzávalói hozzáadva a bevásárlólistához!`);
   }
 
   function upsertShoppingItem(newItem) {
     const existing = state.shoppingList.find(i => i.name.toLowerCase() === newItem.name.toLowerCase() && i.unit === newItem.unit);
     if (existing) {
       existing.qty = Math.round((existing.qty + newItem.qty) * 100) / 100;
-      if (newItem.customPrice) {
-        existing.customPrice = newItem.customPrice;
-        existing.customStore = newItem.customStore;
-      }
+      if (newItem.customPrice) { existing.customPrice = newItem.customPrice; existing.customStore = newItem.customStore; }
     } else {
       state.shoppingList.push({
         id: "item-" + Date.now() + Math.random().toString(16).slice(2, 6),
@@ -1587,16 +1618,14 @@
     const qty = parseFloat(qtyInput.value) || 1;
     const unit = unitSelect.value || "db";
     const price = parseFloat(priceInput.value) || null;
-    if (!name) {
-      nameInput.focus();
-      return;
-    }
+    if (!name) return nameInput.focus();
 
     upsertShoppingItem({ name, qty, unit, manualPrice: price });
     nameInput.value = "";
     priceInput.value = "";
     qtyInput.value = "1";
     manualUnitTouched = false;
+    closeItemDropdown();
     saveState();
     renderShoppingList();
   }
@@ -1645,11 +1674,8 @@
       const { cheapest } = calculateItemPrices(item);
       if (cheapest) counts[cheapest.storeId] = (counts[cheapest.storeId] || 0) + 1;
     });
-    let bestStore = "";
-    let maxCount = -1;
-    Object.entries(counts).forEach(([sId, cnt]) => {
-      if (cnt > maxCount) { maxCount = cnt; bestStore = sId; }
-    });
+    let bestStore = "", maxCount = -1;
+    Object.entries(counts).forEach(([sId, cnt]) => { if (cnt > maxCount) { maxCount = cnt; bestStore = sId; } });
     state.singleStoreFocus = bestStore;
     document.getElementById("single-store-focus").value = bestStore;
     setShoppingView("stores");
@@ -1668,68 +1694,46 @@
 
     const prevFocus = state.singleStoreFocus;
     focusSelect.innerHTML = `<option value="">-- Összes kiválasztott bolt --</option>` +
-      state.activeStores.map(sId => {
-        const st = getStoreObj(sId);
-        return `<option value="${sId}" ${prevFocus === sId ? "selected" : ""}>Fókusz: ${st.name}</option>`;
-      }).join("");
+      state.activeStores.map(sId => `<option value="${sId}" ${prevFocus === sId ? "selected" : ""}>Fókusz: ${getStoreObj(sId).name}</option>`).join("");
 
     if (!state.shoppingList.length) {
       summaryEl.innerHTML = "";
       focusBanner.style.display = "none";
-      container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px;">A bevásárlólistád jelenleg üres. Adj hozzá tételeket receptekből, az Akciók fülről vagy kézzel fent!</p>`;
+      container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px;">A bevásárlólistád jelenleg üres.</p>`;
       return;
     }
 
-    let totalCheapest = 0;
-    let totalSavings = 0;
+    let totalCheapest = 0, totalSavings = 0;
     const storeGroups = {};
-
     const enriched = state.shoppingList.map(item => {
       const calc = calculateItemPrices(item);
       if (!item.checked && calc.cheapest) {
         totalCheapest += calc.cheapest.price;
         totalSavings += calc.savings;
       }
-      const targetStoreId = (state.singleStoreFocus && calc.offers.some(o => o.storeId === state.singleStoreFocus))
-        ? state.singleStoreFocus
-        : calc.cheapest.storeId;
-
+      const targetStoreId = (state.singleStoreFocus && calc.offers.some(o => o.storeId === state.singleStoreFocus)) ? state.singleStoreFocus : calc.cheapest.storeId;
       if (!storeGroups[targetStoreId]) storeGroups[targetStoreId] = [];
       storeGroups[targetStoreId].push({ item, calc });
       return { item, calc };
     });
 
     summaryEl.innerHTML = `
-      <div class="stat-box">
-        <div class="stat-label">Tételek száma</div>
-        <div class="stat-val">${state.shoppingList.length} db</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Becsült legolcsóbb kosár</div>
-        <div class="stat-val green">${totalCheapest.toLocaleString("hu-HU")} Ft</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">Megtakarítás a legolcsóbb boltokkal</div>
-        <div class="stat-val" style="color:var(--accent);">~${totalSavings.toLocaleString("hu-HU")} Ft</div>
-      </div>
+      <div class="stat-box"><div class="stat-label">Tételek száma</div><div class="stat-val">${state.shoppingList.length} db</div></div>
+      <div class="stat-box"><div class="stat-label">Becsült legolcsóbb kosár</div><div class="stat-val green">${totalCheapest.toLocaleString("hu-HU")} Ft</div></div>
+      <div class="stat-box"><div class="stat-label">Megtakarítás</div><div class="stat-val" style="color:var(--accent);">~${totalSavings.toLocaleString("hu-HU")} Ft</div></div>
     `;
 
+    focusBanner.style.display = state.singleStoreFocus ? "block" : "none";
     if (state.singleStoreFocus) {
       const focusSt = getStoreObj(state.singleStoreFocus);
       const inFocusCount = (storeGroups[state.singleStoreFocus] || []).length;
-      focusBanner.style.display = "block";
-      focusBanner.innerHTML = `⭐ <strong>Egy bolt fókusz (${focusSt.name}):</strong> A listán szereplő <strong>${state.shoppingList.length}</strong> tételből <strong>${inFocusCount} tételt</strong> meg tudsz venni itt egy körben.`;
-    } else {
-      focusBanner.style.display = "none";
+      focusBanner.innerHTML = `⭐ <strong>Egy bolt fókusz (${focusSt.name}):</strong> ${inFocusCount} tétel elérhető itt.`;
     }
 
     if (state.shoppingView === "stores") {
       container.innerHTML = Object.entries(storeGroups).map(([sId, entries]) => {
         const st = getStoreObj(sId);
-        const subTotal = entries.reduce((sum, e) => {
-          const offer = e.calc.offers.find(o => o.storeId === sId) || e.calc.cheapest;
-          return sum + offer.price;
-        }, 0);
+        const subTotal = entries.reduce((sum, e) => sum + (e.calc.offers.find(o => o.storeId === sId) || e.calc.cheapest).price, 0);
         return `
           <div class="card" style="border-left: 5px solid ${st.color}; margin-bottom:12px;">
             <div class="card-title">
@@ -1746,15 +1750,9 @@
   }
 
   function renderSingleListItemHTML(item, calc, forcedStoreId = null) {
-    const chosenOffer = forcedStoreId
-      ? (calc.offers.find(o => o.storeId === forcedStoreId) || calc.cheapest)
-      : calc.cheapest;
+    const chosenOffer = forcedStoreId ? (calc.offers.find(o => o.storeId === forcedStoreId) || calc.cheapest) : calc.cheapest;
     const bestStore = getStoreObj(chosenOffer.storeId);
-    const alternatives = calc.offers
-      .filter(o => o.storeId !== chosenOffer.storeId)
-      .slice(0, 3)
-      .map(o => `${getStoreObj(o.storeId).name}: ${o.price.toLocaleString("hu-HU")} Ft`)
-      .join(" • ");
+    const alternatives = calc.offers.filter(o => o.storeId !== chosenOffer.storeId).slice(0, 3).map(o => `${getStoreObj(o.storeId).name}: ${o.price.toLocaleString("hu-HU")} Ft`).join(" • ");
 
     return `
       <div class="list-item ${item.checked ? 'checked' : ''}">
@@ -1767,20 +1765,14 @@
             </div>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
-            <a class="gvh-link" href="${getGvhSearchUrl(item.name)}" target="_blank" rel="noopener noreferrer" title="Keresés a GVH Árfigyelőben">GVH keresés ↗</a>
+            <a class="gvh-link" href="${getGvhSearchUrl(item.name)}" target="_blank" rel="noopener noreferrer">GVH keresés ↗</a>
             <button class="btn btn-sm" onclick="removeShoppingItem('${item.id}')">🗑️</button>
           </div>
         </div>
-
         <div class="cheapest-row">
           <div>
-            <span style="font-weight:600;">${forcedStoreId ? "Ár ebben a boltban:" : "Legolcsóbb itt:"}</span>
             <span class="store-pill" style="background:${bestStore.color};">${bestStore.name}</span>
-            <strong style="font-size:0.95rem; color:var(--primary-dark); margin-left:4px;">
-              ${chosenOffer.price.toLocaleString("hu-HU")} Ft
-            </strong>
-            ${chosenOffer.estimated ? `<span style="font-size:0.74rem; color:var(--muted);">(becsült)</span>` : ""}
-            ${!forcedStoreId && calc.savings > 0 ? `<span style="color:var(--primary-dark); font-weight:700; margin-left:6px;">(-${calc.savings.toLocaleString("hu-HU")} Ft spórolás)</span>` : ""}
+            <strong style="font-size:0.95rem; color:var(--primary-dark); margin-left:4px;">${chosenOffer.price.toLocaleString("hu-HU")} Ft</strong>
           </div>
           <div class="other-prices">${alternatives ? `Másutt: ${alternatives}` : ""}</div>
         </div>
@@ -1812,21 +1804,10 @@
       perStore[cheapest.storeId].total += cheapest.price;
     });
 
-    sideCart.innerHTML = `
-      <div style="margin-bottom:6px;">Aktív tételek: <strong>${activeCount} db</strong></div>
-      <div style="font-size:1.15rem; font-weight:800; color:var(--primary-dark);">
-        Összesen: ${sum.toLocaleString("hu-HU")} Ft
-      </div>
-    `;
-
+    sideCart.innerHTML = `<div style="margin-bottom:6px;">Aktív tételek: <strong>${activeCount} db</strong></div><div style="font-size:1.15rem; font-weight:800; color:var(--primary-dark);">Összesen: ${sum.toLocaleString("hu-HU")} Ft</div>`;
     sideStores.innerHTML = Object.entries(perStore).map(([sId, info]) => {
       const st = getStoreObj(sId);
-      return `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border);">
-          <span><span class="store-dot" style="background:${st.color};"></span>${st.name} (${info.count})</span>
-          <strong>${info.total.toLocaleString("hu-HU")} Ft</strong>
-        </div>
-      `;
+      return `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);"><span><span class="store-dot" style="background:${st.color};"></span>${st.name} (${info.count})</span><strong>${info.total.toLocaleString("hu-HU")} Ft</strong></div>`;
     }).join("");
   }
 
@@ -1837,34 +1818,20 @@
       state.activeStores.map(sId => `<option value="${sId}" ${currentVal === sId ? "selected" : ""}>${getStoreObj(sId).name}</option>`).join("");
 
     const selectedStore = filterSelect.value;
-    const visiblePromos = PROMOS.filter(p => {
-      if (!state.activeStores.includes(p.store)) return false;
-      if (selectedStore !== "ALL" && p.store !== selectedStore) return false;
-      return true;
-    });
-
-    const grid = document.getElementById("promo-grid");
-    if (!visiblePromos.length) {
-      grid.innerHTML = `<p style="color:var(--muted);">Nincs megjeleníthető akció a kiválasztott boltokhoz.</p>`;
-      return;
-    }
-
-    grid.innerHTML = visiblePromos.map(p => {
+    const visiblePromos = PROMOS.filter(p => state.activeStores.includes(p.store) && (selectedStore === "ALL" || p.store === selectedStore));
+    document.getElementById("promo-grid").innerHTML = visiblePromos.map(p => {
       const st = getStoreObj(p.store);
       return `
         <div class="promo-card">
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
               <span class="store-pill" style="background:${st.color};">${st.name}</span>
               <span style="background:var(--warning-light); color:var(--warning); font-weight:700; font-size:0.74rem; padding:2px 7px; border-radius:6px;">${p.badge}</span>
             </div>
             <div style="font-weight:700; font-size:0.94rem;">${p.name}</div>
           </div>
           <div>
-            <div style="margin-bottom:8px;">
-              <span class="promo-price">${p.price.toLocaleString("hu-HU")} Ft</span>
-              <span class="promo-old">${p.oldPrice.toLocaleString("hu-HU")} Ft</span>
-            </div>
+            <div style="margin-bottom:8px;"><span class="promo-price">${p.price.toLocaleString("hu-HU")} Ft</span><span class="promo-old">${p.oldPrice.toLocaleString("hu-HU")} Ft</span></div>
             <button class="btn btn-primary btn-sm" style="width:100%;" onclick="addPromoToShopping('${p.id}')">+ Listára ezen az áron</button>
           </div>
         </div>
@@ -1875,27 +1842,18 @@
   function addPromoToShopping(promoId) {
     const p = PROMOS.find(x => x.id === promoId);
     if (!p) return;
-    upsertShoppingItem({
-      name: p.name,
-      qty: p.qty,
-      unit: p.unit,
-      customPrice: p.price / p.qty,
-      customStore: p.store
-    });
+    upsertShoppingItem({ name: p.name, qty: p.qty, unit: p.unit, customPrice: p.price / p.qty, customStore: p.store });
     saveState();
     updateCartBadges();
-    showMessage(`„${p.name}” (${getStoreObj(p.store).name} akciós ár) hozzáadva a listához!`);
+    showMessage(`„${p.name}” hozzáadva a listához!`);
   }
 
   function renderStores() {
-    const grid = document.getElementById("stores-grid");
-    grid.innerHTML = STORES.map(s => {
+    document.getElementById("stores-grid").innerHTML = STORES.map(s => {
       const active = state.activeStores.includes(s.id);
       return `
         <div class="store-card ${active ? 'active' : ''}" onclick="toggleStore('${s.id}')">
-          <div style="font-weight:700; font-size:0.9rem;">
-            <span class="store-dot" style="background:${s.color};"></span>${s.name}
-          </div>
+          <div style="font-weight:700; font-size:0.9rem;"><span class="store-dot" style="background:${s.color};"></span>${s.name}</div>
           <input type="checkbox" ${active ? "checked" : ""} style="pointer-events:none; accent-color:var(--primary);" />
         </div>
       `;
@@ -1904,10 +1862,7 @@
 
   function toggleStore(id) {
     if (state.activeStores.includes(id)) {
-      if (state.activeStores.length === 1) {
-        showMessage("Legalább egy boltnak aktívnak kell maradnia az ár-összehasonlításhoz!");
-        return;
-      }
+      if (state.activeStores.length === 1) return showMessage("Legalább egy boltnak aktívnak kell maradnia!");
       state.activeStores = state.activeStores.filter(x => x !== id);
     } else {
       state.activeStores.push(id);
@@ -1926,9 +1881,7 @@
 
   const manualNameInput = document.getElementById("new-item-name");
   const manualUnitSelect = document.getElementById("new-item-unit");
-  manualUnitSelect.addEventListener("change", () => {
-    manualUnitTouched = true;
-  });
+  manualUnitSelect.addEventListener("change", () => { manualUnitTouched = true; });
   manualNameInput.addEventListener("change", () => {
     if (manualUnitTouched) return;
     const lower = manualNameInput.value.trim().toLowerCase();
