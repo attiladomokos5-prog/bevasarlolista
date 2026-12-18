@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026. 12. 18. 07:08",
-  "source": "GVH Árfigyelő élő lekérés (22/25 tétel frissítve)",
+  "updated_at": "2026. 12. 18. 07:14",
+  "source": "GVH Árfigyelő élő lekérés (24/31 tétel frissítve)",
   "items": {
     "csirkemell": {
       "unit": "kg",
@@ -122,11 +122,11 @@
     "tv paprika": {
       "unit": "db",
       "prices": {
-        "lidl": 1199,
+        "lidl": 1249,
         "aldi": 999,
         "spar": 139,
         "tesco": 939,
-        "penny": 1223,
+        "penny": 1249,
         "auchan": 107,
         "cba": 249,
         "coop": 259,
@@ -369,6 +369,28 @@
         "coop": 849,
         "real": 819,
         "kifli": 890
+      }
+    },
+    "tejszín": {
+      "unit": "l",
+      "prices": {
+        "aldi": 1129,
+        "lidl": 790,
+        "spar": 795,
+        "tesco": 998,
+        "auchan": 1190,
+        "penny": 1758
+      }
+    },
+    "cukor": {
+      "unit": "kg",
+      "prices": {
+        "auchan": 313,
+        "aldi": 315,
+        "lidl": 315,
+        "penny": 315,
+        "spar": 315,
+        "tesco": 326
       }
     }
   }
