@@ -45,9 +45,9 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "max_price": 12000,
     },
     "darált hús": {
-        "query": "darált hús",
+        "query": "darálthús",
         "unit": "kg",
-        "must_contain": ["daralt"],
+        "must_contain": ["daralthús", "daralthusz", "daralt hus", "daralthús"],
         "exclude": ["kutya", "macska", "konzerv"],
         "min_price": 900,
         "max_price": 6500,
@@ -103,7 +103,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
     "sárgarépa": {
         "query": "sárgarépa",
         "unit": "kg",
-        "must_contain": ["sargarépa", "sargarepa", "repa"],
+        "must_contain": ["sargarepa", "repa"],
         "exclude": ["le", "pure", "feherrepa"],
         "min_price": 120,
         "max_price": 1500,
@@ -129,7 +129,7 @@ TRACKED_ITEMS: dict[str, dict[str, Any]] = {
         "unit": "g",
         "per": 100,
         "must_contain": ["tejfol"],
-        "exclude": ["novenyi", "vegán", "vegan"],
+        "exclude": ["novenyi", "vegan"],
         "min_price": 50,
         "max_price": 800,
     },
@@ -265,10 +265,11 @@ FALLBACK_ITEMS: dict[str, dict[str, Any]] = {
 }
 
 
-def normalize_text(value: str) -> str:
+def normalize_text(value: str, collapse_spaces: bool = False) -> str:
     nfkd = unicodedata.normalize("NFKD", value.lower())
     without_accents = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
-    return re.sub(r"\s+", " ", without_accents).strip()
+    cleaned = re.sub(r"\s+", "" if collapse_spaces else " ", without_accents)
+    return cleaned.strip()
 
 
 def map_store_id(raw_name: str) -> str | None:
@@ -367,16 +368,16 @@ def fetch_search_products(term: str) -> list[dict[str, Any]]:
 
 def extract_prices_for_item(products: list[dict[str, Any]], target_cfg: dict[str, Any]) -> dict[str, int]:
     best_by_store: dict[str, int] = {}
-    must_contain = [normalize_text(tok) for tok in target_cfg.get("must_contain", [])]
-    exclude_tokens = [normalize_text(tok) for tok in target_cfg.get("exclude", [])]
+    must_contain = [normalize_text(tok, collapse_spaces=True) for tok in target_cfg.get("must_contain", [])]
+    exclude_tokens = [normalize_text(tok, collapse_spaces=True) for tok in target_cfg.get("exclude", [])]
     min_price = target_cfg.get("min_price", 1)
     max_price = target_cfg.get("max_price", 1_000_000)
 
     for prod in products:
-        prod_name_norm = normalize_text(str(prod.get("name") or ""))
-        if must_contain and not any(tok in prod_name_norm for tok in must_contain):
+        prod_name_compact = normalize_text(str(prod.get("name") or ""), collapse_spaces=True)
+        if must_contain and not any(tok in prod_name_compact for tok in must_contain):
             continue
-        if exclude_tokens and any(tok in prod_name_norm for tok in exclude_tokens):
+        if exclude_tokens and any(tok in prod_name_compact for tok in exclude_tokens):
             continue
 
         product_unit = str(prod.get("unit") or prod.get("unitTitle") or "")
