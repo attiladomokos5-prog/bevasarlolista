@@ -48,24 +48,8 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.03);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.1rem;
-      color: var(--primary-dark);
-    }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 1.15rem;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; color: var(--primary-dark); }
+    .brand-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 1.15rem; }
 
     .desktop-nav { display: none; gap: 6px; flex-wrap: wrap; }
     .nav-btn {
@@ -83,59 +67,18 @@
       transition: 0.15s;
     }
     .nav-btn:hover { background: var(--surface-2); color: var(--text); }
-    .nav-btn.active {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      border-color: #bbf7d0;
-    }
+    .nav-btn.active { background: var(--primary-light); color: var(--primary-dark); border-color: #bbf7d0; }
 
-    .badge-count {
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.75rem;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
+    .badge-count { background: var(--primary); color: #fff; font-size: 0.75rem; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
 
-    .price-status-bar {
-      background: #eff6ff;
-      border-bottom: 1px solid #bfdbfe;
-      padding: 8px 16px;
-      font-size: 0.82rem;
-      color: #1e3a8a;
-    }
-    .price-status-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .price-status-bar { background: #eff6ff; border-bottom: 1px solid #bfdbfe; padding: 8px 16px; font-size: 0.82rem; color: #1e3a8a; }
+    .price-status-inner { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .price-status-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .container { max-width: 1320px; margin: 0 auto; padding: 16px; }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-    .card-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
     .btn {
       border: 1px solid var(--border);
@@ -175,79 +118,29 @@
     .search-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .search-row input[type="text"] { flex: 2; min-width: 190px; }
     .search-row select { flex: 1; min-width: 170px; width: auto; }
-    .scaler-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      background: var(--surface-2);
-      padding: 10px 12px;
-      border-radius: 10px;
-    }
+    .scaler-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--surface-2); padding: 10px 12px; border-radius: 10px; }
     .scaler-group { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 600; }
     .scaler-group select { width: auto; padding: 5px 10px; }
 
     .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--muted);
-    }
+    .pill { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 0.82rem; font-weight: 600; cursor: pointer; color: var(--muted); }
     .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .recipe-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    .recipe-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow);
-    }
-    .recipe-thumb {
-      height: 130px;
-      background: linear-gradient(135deg, #dcfce7, #dbeafe);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.8rem;
-      position: relative;
-    }
-    .recipe-tag {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(15, 23, 42, 0.78);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
+    .recipe-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); }
+    .recipe-thumb { height: 130px; background: linear-gradient(135deg, #dcfce7, #dbeafe); display: flex; align-items: center; justify-content: center; font-size: 2.8rem; position: relative; }
+    .recipe-tag { position: absolute; top: 10px; left: 10px; background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 0.72rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
     .recipe-body { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
     .recipe-title { font-weight: 700; font-size: 1rem; }
     .recipe-meta { font-size: 0.79rem; color: var(--muted); }
     .ing-preview { display: flex; flex-wrap: wrap; gap: 4px; }
     .ing-chip { font-size: 0.74rem; background: var(--surface-2); padding: 2px 8px; border-radius: 6px; color: var(--text); }
 
+    .excl-scroll { max-height: 520px; overflow-y: auto; padding-right: 4px; }
     .excl-cat { margin-bottom: 12px; }
-    .excl-cat-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .excl-cat-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
     .excl-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-    .excl-chip {
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.8rem;
-      cursor: pointer;
-      user-select: none;
-    }
+    .excl-chip { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 0.8rem; cursor: pointer; user-select: none; }
     .excl-chip.blocked { background: var(--danger-light); border-color: #fca5a5; color: var(--danger); font-weight: 700; text-decoration: line-through; }
 
     .summary-banner { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -263,7 +156,7 @@
       top: calc(100% + 4px);
       left: 0;
       right: 0;
-      max-height: 260px;
+      max-height: 280px;
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -321,18 +214,7 @@
     .promo-price { font-size: 1.15rem; font-weight: 800; color: var(--primary-dark); }
     .promo-old { text-decoration: line-through; color: var(--muted); font-size: 0.82rem; margin-left: 6px; }
 
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      z-index: 50;
-      padding: 6px 2px;
-    }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 50; padding: 6px 2px; }
     .bottom-btn { border: none; background: transparent; color: var(--muted); font-size: 0.68rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; cursor: pointer; }
     .bottom-btn.active { color: var(--primary-dark); }
     .bottom-btn span.ico { font-size: 1.15rem; }
@@ -364,7 +246,6 @@
     <div>Bevásárló &amp; Recept Tervező</div>
   </div>
 
-  <!-- Felső sáv: Receptek -> Saját receptek -> Bevásárlólista -> Bolti akciók -> Boltok -->
   <nav class="desktop-nav">
     <button class="nav-btn active" data-tab="recipes" onclick="switchTab('recipes')">🍲 Receptek</button>
     <button class="nav-btn" data-tab="own" onclick="switchTab('own')">
@@ -402,20 +283,20 @@
           <span>🚫 Mit ne tartalmazzon?</span>
           <button class="btn btn-sm" onclick="clearExclusions()">Törlés</button>
         </div>
-        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
-          Jelöld be a tiltott alapanyagokat (<strong id="excl-count-desktop">0</strong> aktív).
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">
+          Minden alapanyag (<strong id="excl-count-desktop">0</strong> tiltott).
         </p>
-        <div id="exclusions-desktop"></div>
+        <input type="text" id="excl-filter-desktop" placeholder="Szűrés a tiltólistában..." oninput="renderExclusions()" style="margin-bottom:10px; padding:6px 10px; font-size:0.84rem;" />
+        <div class="excl-scroll" id="exclusions-desktop"></div>
       </div>
     </aside>
 
     <main>
-      <!-- 1. RECEPTEK (100 recept) -->
       <section id="tab-recipes" class="tab-panel active">
         <div class="card">
           <div class="controls-grid">
             <div class="search-row">
-              <input type="text" id="recipe-search" placeholder="Keresés a 100 recept között (pl. csirkepaprikás, gulyás, lecsó, rakott krumpli)..." oninput="handleSearchInput()" />
+              <input type="text" id="recipe-search" placeholder="Keresés a 100 recept között..." oninput="handleSearchInput()" />
               <select id="recipe-site-select" onchange="renderRecipes()">
                 <option value="all">Minden forrás</option>
                 <option value="nosalty.hu">NoSalty.hu</option>
@@ -464,7 +345,8 @@
           <summary style="font-weight:700; cursor:pointer;">🚫 Mit ne tartalmazzon? (<span id="excl-count-mobile">0</span>)</summary>
           <div style="margin-top:12px;">
             <button class="btn btn-sm" style="margin-bottom:10px;" onclick="clearExclusions()">Összes tiltás törlése</button>
-            <div id="exclusions-mobile"></div>
+            <input type="text" id="excl-filter-mobile" placeholder="Szűrés a tiltólistában..." oninput="renderExclusions()" style="margin-bottom:10px; padding:6px 10px; font-size:0.84rem;" />
+            <div class="excl-scroll" id="exclusions-mobile"></div>
           </div>
         </details>
 
@@ -472,7 +354,6 @@
         <div class="recipe-grid" id="recipe-grid"></div>
       </section>
 
-      <!-- 2. SAJÁT RECEPTEK (elmentett + saját hozzáadott) -->
       <section id="tab-own" class="tab-panel">
         <div class="card">
           <div class="card-title">
@@ -490,7 +371,6 @@
         </div>
       </section>
 
-      <!-- 3. BEVÁSÁRLÓLISTA -->
       <section id="tab-shopping" class="tab-panel">
         <div class="card">
           <div class="card-title">
@@ -524,7 +404,7 @@
                 type="text"
                 id="new-item-name"
                 autocomplete="off"
-                placeholder="Válassz tételt a listából vagy írj be újat..."
+                placeholder="Válassz bármely alapanyagot vagy írj be újat..."
                 onfocus="openItemDropdown()"
                 oninput="handleItemComboInput()"
                 onkeydown="handleItemComboKeydown(event)"
@@ -550,7 +430,6 @@
         </div>
       </section>
 
-      <!-- 4. BOLTI AKCIÓK -->
       <section id="tab-promos" class="tab-panel">
         <div class="card">
           <div class="card-title">
@@ -561,7 +440,6 @@
         </div>
       </section>
 
-      <!-- 5. BOLTOK -->
       <section id="tab-stores" class="tab-panel">
         <div class="card">
           <div class="card-title">
@@ -600,7 +478,6 @@
   <button class="bottom-btn" data-tab="stores" onclick="switchTab('stores')"><span class="ico">🏪</span><span>Boltok</span></button>
 </nav>
 
-<!-- SAJÁT RECEPT LÉTREHOZÓ / MÓDOSÍTÓ MODAL -->
 <div class="modal-backdrop" id="custom-modal">
   <div class="modal">
     <div class="card-title">
@@ -719,6 +596,7 @@
     priceMeta = { updatedAt: data.updated_at || new Date().toLocaleString("hu-HU"), sourceLabel: data.source || originNote || "GVH Árfigyelő", isLiveJson: true };
     localStorage.setItem("brt_cached_gvh_json", JSON.stringify({ data, originNote }));
     renderPriceStatusBar();
+    renderExclusions();
     if (state.activeTab === "shopping") renderShoppingList();
     updateCartBadges();
   }
@@ -756,7 +634,6 @@
 
   function getGvhSearchUrl(name) { return `https://arfigyelo.gvh.hu/kereses?q=${encodeURIComponent(name.trim())}`; }
 
-  // 100 receptes katalógus felépítése
   const BASE_RECIPES = [
     { title: "Klasszikus csirkepaprikás galuskával", sourceSite: "nosalty.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "45 perc", servings: 4, icon: "🍗", ingredients: [{ name: "Csirkemell", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.25, unit: "kg" }, { name: "TV paprika", qty: 2, unit: "db" }, { name: "Tejföl", qty: 350, unit: "g" }, { name: "Liszt", qty: 0.4, unit: "kg" }], steps: "Hagymás-paprikás alapon megpároljuk, tejföllel sűrítjük." },
     { title: "Hagyományos bográcsos marhagulyás", sourceSite: "mindmegette.hu", category: "Leves", tags: ["Magyaros", "Leves"], time: "90 perc", servings: 4, icon: "🍲", ingredients: [{ name: "Marhalábszár", qty: 0.7, unit: "kg" }, { name: "Burgonya", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.3, unit: "kg" }, { name: "Sárgarépa", qty: 0.3, unit: "kg" }], steps: "Pörköltalapon lepirítjuk, zöldségekkel és burgonyával főzzük." },
@@ -787,7 +664,7 @@
     };
   });
 
-  const EXCLUSION_CATEGORIES = [
+  const BASE_EXCLUSION_CATEGORIES = [
     { name: "Tejtermékek & Tojás", items: [
       { id: "tej", label: "Tej", synonyms: ["tej"] },
       { id: "tejfol", label: "Tejföl", synonyms: ["tejföl"] },
@@ -816,12 +693,10 @@
   ];
 
   function loadOwnRecipesInitial() {
-    const ownRaw = localStorage.getItem("brt_own_recipes");
-    if (ownRaw) { try { return JSON.parse(ownRaw); } catch (_) {} }
-    const savedRaw = localStorage.getItem("brt_saved_recipes");
-    if (savedRaw) { try { return JSON.parse(savedRaw); } catch (_) {} }
-    const customRaw = localStorage.getItem("brt_custom_recipes");
-    if (customRaw) { try { return JSON.parse(customRaw); } catch (_) {} }
+    for (const key of ["brt_own_recipes", "brt_saved_recipes", "brt_custom_recipes"]) {
+      const raw = localStorage.getItem(key);
+      if (raw) { try { return JSON.parse(raw); } catch (_) {} }
+    }
     return [];
   }
 
@@ -849,15 +724,53 @@
     localStorage.setItem("brt_shopping", JSON.stringify(state.shoppingList));
   }
 
-  function findRecipeById(id) {
-    return state.ownRecipes.find(r => r.id === id) || CATALOG_100.find(r => r.id === id);
+  function slugId(str) {
+    return "ing-" + str.toLowerCase().trim().replace(/[^a-z0-9áéíóöőúüű]+/gi, "_");
   }
 
-  function isOwnRecipe(id) {
-    return state.ownRecipes.some(r => r.id === id);
+  function collectAllIngredientNames() {
+    const names = new Map();
+    const addName = (raw) => {
+      const clean = String(raw || "").trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (!names.has(key)) names.set(key, clean.charAt(0).toUpperCase() + clean.slice(1));
+    };
+
+    Object.keys(STORE_PRICE_DB).forEach(addName);
+    CATALOG_100.forEach(r => (r.ingredients || []).forEach(i => addName(i.name)));
+    state.ownRecipes.forEach(r => (r.ingredients || []).forEach(i => addName(i.name)));
+    PROMOS.forEach(p => addName(p.name));
+    state.shoppingList.forEach(i => addName(i.name));
+    return [...names.values()].sort((a, b) => a.localeCompare(b, "hu"));
   }
 
-  // --- SAJÁT RECEPTEK: MENTÉS, MÓDOSÍTÁS, TÖRLÉS ---
+  function getExclusionCategories() {
+    const cats = structuredClone(BASE_EXCLUSION_CATEGORIES);
+    const coveredLower = new Set(
+      cats.flatMap(c => c.items.flatMap(i => [i.label.toLowerCase(), ...(i.synonyms || []).map(s => s.toLowerCase())]))
+    );
+
+    const extraItems = [];
+    collectAllIngredientNames().forEach(name => {
+      const lower = name.toLowerCase();
+      const alreadyCovered = [...coveredLower].some(syn => lower.includes(syn) || syn.includes(lower));
+      if (!alreadyCovered) {
+        extraItems.push({ id: slugId(name), label: name, synonyms: [lower] });
+        coveredLower.add(lower);
+      }
+    });
+
+    if (extraItems.length) {
+      cats.push({ name: "Összes többi alapanyag", items: extraItems });
+    }
+    return cats;
+  }
+
+  // --- SAJÁT RECEPTEK ---
+  function findRecipeById(id) { return state.ownRecipes.find(r => r.id === id) || CATALOG_100.find(r => r.id === id); }
+  function isOwnRecipe(id) { return state.ownRecipes.some(r => r.id === id); }
+
   function openRecipeEditorModal(recipeId = null) {
     const idEl = document.getElementById("edit-recipe-id");
     const titleEl = document.getElementById("cust-title");
@@ -883,19 +796,12 @@
       idEl.value = "";
       document.getElementById("editor-modal-title").textContent = "✍️ Új saját recept";
       document.getElementById("editor-save-btn").textContent = "Mentés a Saját receptek közé";
-      titleEl.value = "";
-      catEl.value = "Magyaros";
-      servEl.value = "4";
-      timeEl.value = "45 perc";
-      ingsEl.value = "";
-      stepsEl.value = "";
+      titleEl.value = ""; catEl.value = "Magyaros"; servEl.value = "4"; timeEl.value = "45 perc"; ingsEl.value = ""; stepsEl.value = "";
     }
     document.getElementById("custom-modal").classList.add("open");
   }
 
-  function closeRecipeEditorModal() {
-    document.getElementById("custom-modal").classList.remove("open");
-  }
+  function closeRecipeEditorModal() { document.getElementById("custom-modal").classList.remove("open"); }
 
   function saveRecipeFromEditor() {
     const editId = document.getElementById("edit-recipe-id").value.trim();
@@ -905,7 +811,6 @@
     const time = document.getElementById("cust-time").value.trim() || "45 perc";
     const lines = document.getElementById("cust-ings").value.split("\n").map(l => l.trim()).filter(Boolean);
     const steps = document.getElementById("cust-steps").value.trim() || "Saját recept.";
-
     if (!title || !lines.length) return showMessage("Add meg az étel nevét és legalább egy hozzávalót!");
 
     const ingredients = lines.map(line => {
@@ -915,78 +820,41 @@
 
     if (editId) {
       const idx = state.ownRecipes.findIndex(r => r.id === editId);
-      if (idx !== -1) {
-        state.ownRecipes[idx] = { ...state.ownRecipes[idx], title, category: cat, tags: [cat, "Magyaros"], servings, time, ingredients, steps };
-      }
+      if (idx !== -1) state.ownRecipes[idx] = { ...state.ownRecipes[idx], title, category: cat, tags: [cat, "Magyaros"], servings, time, ingredients, steps };
       showMessage(`„${title}” módosítva!`);
     } else {
-      state.ownRecipes.unshift({
-        id: "own-" + Date.now(),
-        title,
-        category: cat,
-        tags: [cat, "Magyaros"],
-        time,
-        servings,
-        icon: "👨‍🍳",
-        ingredients,
-        steps,
-        originType: "custom"
-      });
+      state.ownRecipes.unshift({ id: "own-" + Date.now(), title, category: cat, tags: [cat, "Magyaros"], time, servings, icon: "👨‍🍳", ingredients, steps, originType: "custom" });
       showMessage(`„${title}” hozzáadva a Saját receptekhez!`);
     }
-
-    saveState();
-    closeRecipeEditorModal();
-    updateCartBadges();
-    renderRecipes();
-    renderOwnRecipes();
+    saveState(); closeRecipeEditorModal(); updateCartBadges(); renderExclusions(); renderRecipes(); renderOwnRecipes();
   }
 
   function saveCatalogRecipeToOwn(recipeId) {
     const r = CATALOG_100.find(x => x.id === recipeId);
     if (!r) return;
-    const already = state.ownRecipes.some(x => x.sourceId === r.id);
-    if (already) {
-      switchTab("own");
-      return;
-    }
-    state.ownRecipes.unshift({
-      ...structuredClone(r),
-      id: "own-" + Date.now() + "-" + Math.random().toString(16).slice(2, 5),
-      sourceId: r.id,
-      originType: "saved"
-    });
-    saveState();
-    updateCartBadges();
-    renderRecipes();
-    renderOwnRecipes();
-    showMessage(`„${r.title}” elmentve a Saját receptek fülre!`);
+    if (state.ownRecipes.some(x => x.sourceId === r.id)) { switchTab("own"); return; }
+    state.ownRecipes.unshift({ ...structuredClone(r), id: "own-" + Date.now() + "-" + Math.random().toString(16).slice(2, 5), sourceId: r.id, originType: "saved" });
+    saveState(); updateCartBadges(); renderRecipes(); renderOwnRecipes(); showMessage(`„${r.title}” elmentve a Saját receptek fülre!`);
   }
 
   function deleteOwnRecipe(recipeId) {
     const r = state.ownRecipes.find(x => x.id === recipeId);
     state.ownRecipes = state.ownRecipes.filter(x => x.id !== recipeId);
-    saveState();
-    updateCartBadges();
-    renderRecipes();
-    renderOwnRecipes();
+    saveState(); updateCartBadges(); renderExclusions(); renderRecipes(); renderOwnRecipes();
     if (r) showMessage(`„${r.title}” törölve.`);
   }
 
   function clearOwnRecipes() {
     if (!state.ownRecipes.length) return;
     state.ownRecipes = [];
-    saveState();
-    updateCartBadges();
-    renderRecipes();
-    renderOwnRecipes();
-    showMessage("Minden saját recept törölve.");
+    saveState(); updateCartBadges(); renderExclusions(); renderRecipes(); renderOwnRecipes(); showMessage("Minden saját recept törölve.");
   }
 
-  // --- COMBOBOX ---
+  // --- TELJES TÉTELVÁLASZTÓ (COMBOBOX) ---
   function getSelectableCatalog() {
     const map = new Map();
     const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
+
     Object.entries(STORE_PRICE_DB).forEach(([key, entry]) => {
       const unit = entry.unit || "kg";
       const divisor = entry.per || 1;
@@ -994,6 +862,22 @@
       const best = prices.length ? Math.round(Math.min(...prices) / divisor) : null;
       map.set(key.toLowerCase(), { name: key.charAt(0).toUpperCase() + key.slice(1), unit, price: best, source: "Árlista" });
     });
+
+    CATALOG_100.forEach(r => (r.ingredients || []).forEach(ing => {
+      const k = ing.name.trim().toLowerCase();
+      if (k && !map.has(k)) map.set(k, { name: ing.name.trim(), unit: ing.unit || "db", price: null, source: "Recept" });
+    }));
+
+    state.ownRecipes.forEach(r => (r.ingredients || []).forEach(ing => {
+      const k = ing.name.trim().toLowerCase();
+      if (k && !map.has(k)) map.set(k, { name: ing.name.trim(), unit: ing.unit || "db", price: null, source: "Saját recept" });
+    }));
+
+    PROMOS.forEach(p => {
+      const k = p.name.trim().toLowerCase();
+      if (k && !map.has(k)) map.set(k, { name: p.name.trim(), unit: p.unit || "db", price: p.price, source: "Akció" });
+    });
+
     return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, "hu"));
   }
 
@@ -1002,7 +886,7 @@
     const dropdown = document.getElementById("item-combo-dropdown");
     const q = input.value.trim().toLowerCase();
     const catalog = getSelectableCatalog();
-    currentComboItems = q ? catalog.filter(i => i.name.toLowerCase().includes(q)).slice(0, 18) : catalog.slice(0, 18);
+    currentComboItems = q ? catalog.filter(i => i.name.toLowerCase().includes(q)).slice(0, 35) : catalog.slice(0, 35);
     if (comboActiveIndex >= currentComboItems.length) comboActiveIndex = currentComboItems.length ? 0 : -1;
 
     if (!currentComboItems.length) {
@@ -1010,7 +894,7 @@
       dropdown.classList.add("open");
       return;
     }
-    dropdown.innerHTML = currentComboItems.map((item, idx) => `<button type="button" class="combo-option ${idx === comboActiveIndex ? "active" : ""}" onmousedown="event.preventDefault(); selectComboItem(${idx})"><span>${escapeHtml(item.name)}</span><span class="combo-meta">${item.price ? `${item.price.toLocaleString("hu-HU")} Ft / ${item.unit}` : item.unit}</span></button>`).join("");
+    dropdown.innerHTML = currentComboItems.map((item, idx) => `<button type="button" class="combo-option ${idx === comboActiveIndex ? "active" : ""}" onmousedown="event.preventDefault(); selectComboItem(${idx})"><span>${escapeHtml(item.name)}</span><span class="combo-meta">${item.price ? `${item.price.toLocaleString("hu-HU")} Ft / ${item.unit}` : `${item.unit} • ${item.source}`}</span></button>`).join("");
     dropdown.classList.add("open");
   }
 
@@ -1056,8 +940,7 @@
     state.servings = parseInt(document.getElementById("servings-select").value, 10);
     state.days = parseInt(document.getElementById("days-select").value, 10);
     document.getElementById("scale-summary").textContent = `Összesen: ${state.servings * state.days} adag (${state.servings} fő × ${state.days} nap)`;
-    renderRecipes();
-    renderOwnRecipes();
+    renderRecipes(); renderOwnRecipes();
   }
 
   function setCategory(cat) {
@@ -1067,9 +950,17 @@
   }
 
   function renderExclusions() {
-    const html = EXCLUSION_CATEGORIES.map(cat => `<div class="excl-cat"><div class="excl-cat-title">${cat.name}</div><div class="excl-grid">${cat.items.map(item => `<span class="excl-chip ${state.exclusions.includes(item.id) ? "blocked" : ""}" onclick="toggleExclusion('${item.id}')">${item.label}</span>`).join("")}</div></div>`).join("");
-    document.getElementById("exclusions-desktop").innerHTML = html;
-    document.getElementById("exclusions-mobile").innerHTML = html;
+    const filterQ = (document.getElementById("excl-filter-desktop")?.value || document.getElementById("excl-filter-mobile")?.value || "").trim().toLowerCase();
+    const cats = getExclusionCategories();
+
+    const html = cats.map(cat => {
+      const items = filterQ ? cat.items.filter(i => i.label.toLowerCase().includes(filterQ)) : cat.items;
+      if (!items.length) return "";
+      return `<div class="excl-cat"><div class="excl-cat-title">${escapeHtml(cat.name)}</div><div class="excl-grid">${items.map(item => `<span class="excl-chip ${state.exclusions.includes(item.id) ? "blocked" : ""}" onclick="toggleExclusion('${item.id}')">${escapeHtml(item.label)}</span>`).join("")}</div></div>`;
+    }).join("");
+
+    document.getElementById("exclusions-desktop").innerHTML = html || `<p style="font-size:0.8rem; color:var(--muted);">Nincs találat.</p>`;
+    document.getElementById("exclusions-mobile").innerHTML = html || `<p style="font-size:0.8rem; color:var(--muted);">Nincs találat.</p>`;
     document.getElementById("excl-count-desktop").textContent = state.exclusions.length;
     document.getElementById("excl-count-mobile").textContent = state.exclusions.length;
   }
@@ -1083,7 +974,7 @@
 
   function recipeHasExcludedIngredient(recipe) {
     if (!state.exclusions.length) return false;
-    const allItems = EXCLUSION_CATEGORIES.flatMap(c => c.items);
+    const allItems = getExclusionCategories().flatMap(c => c.items);
     const blocked = state.exclusions.flatMap(id => allItems.find(i => i.id === id)?.synonyms || []);
     return recipe.ingredients.some(ing => blocked.some(syn => ing.name.toLowerCase().includes(syn.toLowerCase())));
   }
@@ -1095,27 +986,7 @@
     const alreadySaved = state.ownRecipes.some(x => x.id === r.id || x.sourceId === r.id);
     const badge = isOwn ? (r.originType === "saved" ? "Elmentett" : "Saját") : (r.sourceSite || r.category);
 
-    return `
-      <div class="recipe-card">
-        <div class="recipe-thumb">${r.icon || "🍲"}<span class="recipe-tag">${escapeHtml(badge)} • ${escapeHtml(r.time || "45 perc")}</span></div>
-        <div class="recipe-body">
-          <div>
-            <div class="recipe-title">${escapeHtml(r.title)}</div>
-            <div class="recipe-meta">${totalPortions} adagra átszámolva (alap: ${r.servings} fő)</div>
-          </div>
-          <div class="ing-preview">${ings}</div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" style="flex:1;" onclick="addRecipeToShopping('${r.id}')">🛒 Listára</button>
-            <button class="btn btn-sm" onclick="openRecipeDetail('${r.id}')">Elkészítés</button>
-            ${isOwn
-              ? `<button class="btn btn-sm" onclick="openRecipeEditorModal('${r.id}')">✏️ Módosítás</button>
-                 <button class="btn btn-danger btn-sm" onclick="deleteOwnRecipe('${r.id}')">🗑️ Törlés</button>`
-              : `<button class="btn btn-sm" onclick="saveCatalogRecipeToOwn('${r.id}')">${alreadySaved ? "✅ Mentve" : "💾 Mentés"}</button>`
-            }
-          </div>
-        </div>
-      </div>
-    `;
+    return `<div class="recipe-card"><div class="recipe-thumb">${r.icon || "🍲"}<span class="recipe-tag">${escapeHtml(badge)} • ${escapeHtml(r.time || "45 perc")}</span></div><div class="recipe-body"><div><div class="recipe-title">${escapeHtml(r.title)}</div><div class="recipe-meta">${totalPortions} adagra átszámolva (alap: ${r.servings} fő)</div></div><div class="ing-preview">${ings}</div><div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn btn-primary btn-sm" style="flex:1;" onclick="addRecipeToShopping('${r.id}')">🛒 Listára</button><button class="btn btn-sm" onclick="openRecipeDetail('${r.id}')">Elkészítés</button>${isOwn ? `<button class="btn btn-sm" onclick="openRecipeEditorModal('${r.id}')">✏️ Módosítás</button><button class="btn btn-danger btn-sm" onclick="deleteOwnRecipe('${r.id}')">🗑️ Törlés</button>` : `<button class="btn btn-sm" onclick="saveCatalogRecipeToOwn('${r.id}')">${alreadySaved ? "✅ Mentve" : "💾 Mentés"}</button>`}</div></div></div>`;
   }
 
   function renderRecipes() {
@@ -1137,10 +1008,7 @@
     const list = state.ownRecipes.filter(r => !q || r.title.toLowerCase().includes(q) || (r.ingredients || []).some(i => i.name.toLowerCase().includes(q)));
     document.getElementById("own-tab-count").textContent = state.ownRecipes.length;
     const grid = document.getElementById("own-recipes-grid");
-    if (!list.length) {
-      grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; padding:16px; text-align:center;">Még nincs saját vagy elmentett recepted. Ments el egyet a <strong>Receptek</strong> fülön, vagy kattints a <strong>+ Új recept hozzáadása</strong> gombra!</p>`;
-      return;
-    }
+    if (!list.length) { grid.innerHTML = `<p style="color:var(--muted); grid-column:1/-1; padding:16px; text-align:center;">Még nincs saját vagy elmentett recepted.</p>`; return; }
     grid.innerHTML = list.map(r => renderRecipeCardHTML(r, { isOwn: true })).join("");
   }
 
@@ -1152,15 +1020,7 @@
     if (!r) return;
     const ratio = (state.servings * state.days) / (r.servings || 4);
     const own = isOwnRecipe(r.id);
-    document.getElementById("detail-modal-body").innerHTML = `
-      <div class="card-title"><span>${escapeHtml(r.title)}</span><button class="btn btn-sm" onclick="document.getElementById('detail-modal').classList.remove('open')">✕</button></div>
-      <ul style="padding-left:18px; margin-bottom:12px; font-size:0.88rem;">${r.ingredients.map(i => `<li>${escapeHtml(i.name)}: <strong>${Math.round(i.qty * ratio * 100) / 100} ${escapeHtml(i.unit)}</strong></li>`).join("")}</ul>
-      <p style="white-space:pre-line; font-size:0.88rem; margin-bottom:14px;">${escapeHtml(r.steps || "")}</p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-primary" style="flex:1;" onclick="addRecipeToShopping('${r.id}'); document.getElementById('detail-modal').classList.remove('open');">🛒 Bevásárlólistára</button>
-        ${own ? `<button class="btn btn-sm" onclick="document.getElementById('detail-modal').classList.remove('open'); openRecipeEditorModal('${r.id}');">✏️ Módosítás</button>` : `<button class="btn btn-sm" onclick="saveCatalogRecipeToOwn('${r.id}')">💾 Mentés</button>`}
-      </div>
-    `;
+    document.getElementById("detail-modal-body").innerHTML = `<div class="card-title"><span>${escapeHtml(r.title)}</span><button class="btn btn-sm" onclick="document.getElementById('detail-modal').classList.remove('open')">✕</button></div><ul style="padding-left:18px; margin-bottom:12px; font-size:0.88rem;">${r.ingredients.map(i => `<li>${escapeHtml(i.name)}: <strong>${Math.round(i.qty * ratio * 100) / 100} ${escapeHtml(i.unit)}</strong></li>`).join("")}</ul><p style="white-space:pre-line; font-size:0.88rem; margin-bottom:14px;">${escapeHtml(r.steps || "")}</p><div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="btn btn-primary" style="flex:1;" onclick="addRecipeToShopping('${r.id}'); document.getElementById('detail-modal').classList.remove('open');">🛒 Bevásárlólistára</button>${own ? `<button class="btn btn-sm" onclick="document.getElementById('detail-modal').classList.remove('open'); openRecipeEditorModal('${r.id}');">✏️ Módosítás</button>` : `<button class="btn btn-sm" onclick="saveCatalogRecipeToOwn('${r.id}')">💾 Mentés</button>`}</div>`;
     document.getElementById("detail-modal").classList.add("open");
   }
 
@@ -1180,9 +1040,8 @@
     const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
     const key = Object.keys(STORE_PRICE_DB).find(k => item.name.toLowerCase().includes(k));
     let offers = [];
-    if (item.customPrice && item.customStore) {
-      offers.push({ storeId: item.customStore, price: Math.round(item.customPrice * item.qty) });
-    } else if (key) {
+    if (item.customPrice && item.customStore) offers.push({ storeId: item.customStore, price: Math.round(item.customPrice * item.qty) });
+    else if (key) {
       const entry = STORE_PRICE_DB[key];
       const div = entry.per || 1;
       const conv = convertUnitAmount(item.qty, item.unit, entry.unit || "kg");
@@ -1232,9 +1091,7 @@
     state.shoppingList.forEach(item => { const { cheapest } = calculateItemPrices(item); if (cheapest) counts[cheapest.storeId] = (counts[cheapest.storeId] || 0) + 1; });
     let best = "", max = -1;
     Object.entries(counts).forEach(([sId, c]) => { if (c > max) { max = c; best = sId; } });
-    state.singleStoreFocus = best;
-    document.getElementById("single-store-focus").value = best;
-    setShoppingView("stores");
+    state.singleStoreFocus = best; document.getElementById("single-store-focus").value = best; setShoppingView("stores");
   }
 
   function getStoreObj(id) { return STORES.find(s => s.id === id) || { id, name: id, color: "#475569" }; }
@@ -1271,9 +1128,7 @@
         const sub = entries.reduce((sum, e) => sum + (e.calc.offers.find(o => o.storeId === sId) || e.calc.cheapest).price, 0);
         return `<div class="card" style="border-left:5px solid ${st.color}; margin-bottom:12px;"><div class="card-title"><span><span class="store-pill" style="background:${st.color};">${st.name}</span> (${entries.length})</span><strong>${sub.toLocaleString("hu-HU")} Ft</strong></div>${entries.map(({ item, calc }) => renderSingleListItemHTML(item, calc, sId)).join("")}</div>`;
       }).join("");
-    } else {
-      container.innerHTML = enriched.map(({ item, calc }) => renderSingleListItemHTML(item, calc)).join("");
-    }
+    } else container.innerHTML = enriched.map(({ item, calc }) => renderSingleListItemHTML(item, calc)).join("");
   }
 
   function renderSingleListItemHTML(item, calc, forcedStoreId = null) {
