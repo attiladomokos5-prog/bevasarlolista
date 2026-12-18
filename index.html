@@ -191,7 +191,7 @@
 
 <div class="price-status-bar">
   <div class="price-status-inner">
-    <div id="price-source-status">📊 Árak frissítve: <strong>2026. 12. 18. 12:33</strong> – <em>GVH Árfigyelő alap-katalógus (becsült árak)</em></div>
+    <div id="price-source-status">📊 Árak frissítve: <strong>2026. 12. 18. 12:45</strong> – <em>GVH katalógus (104 tétel, becsült alapárak)</em></div>
     <div class="price-status-actions">
       <button class="btn btn-sm" onclick="loadExternalPriceJson(true)">🔄 gvh_arak.json</button>
       <label class="btn btn-sm" style="cursor:pointer;">📂 JSON import<input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" onchange="handleJsonFileUpload(event)" /></label>
@@ -209,7 +209,7 @@
           <button class="btn btn-sm" onclick="clearExclusions()">Törlés</button>
         </div>
         <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">Tiltott: <strong id="excl-count-desktop">0</strong></p>
-        <input type="text" id="excl-filter-desktop" placeholder="Keresés a GVH alapanyagokban..." oninput="renderExclusions()" style="margin-bottom:10px; padding:6px 10px; font-size:0.84rem;" />
+        <input type="text" id="excl-filter-desktop" placeholder="Keresés a 104 árucikkben..." oninput="renderExclusions()" style="margin-bottom:10px; padding:6px 10px; font-size:0.84rem;" />
         <div class="excl-scroll" id="exclusions-desktop"></div>
       </div>
     </aside>
@@ -247,7 +247,7 @@
           <summary style="font-weight:700; cursor:pointer;">🚫 Tiltólista (<span id="excl-count-mobile">0</span> / <span id="excl-total-mobile">0</span>)</summary>
           <div style="margin-top:12px;">
             <button class="btn btn-sm" style="margin-bottom:10px;" onclick="clearExclusions()">Összes tiltás törlése</button>
-            <input type="text" id="excl-filter-mobile" placeholder="Keresés a GVH alapanyagokban..." oninput="renderExclusions()" style="margin-bottom:10px; padding:6px 10px; font-size:0.84rem;" />
+            <input type="text" id="excl-filter-mobile" placeholder="Keresés a 104 árucikkben..." oninput="renderExclusions()" style="margin-bottom:10px; padding:6px 10px; font-size:0.84rem;" />
             <div class="excl-scroll" id="exclusions-mobile"></div>
           </div>
         </details>
@@ -294,7 +294,7 @@
 
           <div class="add-item-grid">
             <div class="combo-wrap" id="item-combo-wrap">
-              <input type="text" id="new-item-name" autocomplete="off" placeholder="GVH Árfigyelő termék keresése..." onfocus="openItemDropdown()" onblur="setTimeout(closeItemDropdown, 150)" oninput="handleItemComboInput()" onkeydown="handleItemComboKeydown(event)" />
+              <input type="text" id="new-item-name" autocomplete="off" placeholder="Árucikk keresése (104 tétel)..." onfocus="openItemDropdown()" onblur="setTimeout(closeItemDropdown, 150)" oninput="handleItemComboInput()" onkeydown="handleItemComboKeydown(event)" />
               <div class="combo-dropdown" id="item-combo-dropdown" role="listbox"></div>
             </div>
             <input type="number" id="new-item-qty" value="1" min="0.1" step="any" />
@@ -303,7 +303,7 @@
             <button class="btn btn-primary" onclick="addManualItem()">+ Hozzáad</button>
           </div>
           <div style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">
-            Tipp: A tej és tejföl zsírtartalmai külön árkulccsal futnak; az alap-katalógus becsült árakat használ, importált <code>gvh_arak.json</code> esetén az abban szereplő árak és tételek felülírják.
+            Tipp: Az ESL és UHT tejek, valamint a 12%-os és 20%-os tejfölök külön árkulccsal futnak; importált <code>gvh_arak.json</code> esetén az abban szereplő árak felülírják a becsült alapárakat.
           </div>
 
           <div id="shopping-list-container"></div>
@@ -374,174 +374,277 @@
     { id: "kifli", name: "Kifli.hu", color: "#689f38" }
   ];
 
-  // Bővített GVH-alapú katalógus (külön % tej/tejföl kulcsokkal + margarin/sütőmargarin + mentes/háztartási tételek)
+  // Mind a 104 árucikk az Árucikkek.docx-ból, külön % / típus árkulcsokkal
   const GVH_ARFIGYELO_CATALOG = [
-    // Tej (külön %)
-    { name: "UHT tej 1,5%", unit: "l", priceKey: "tej_1_5", fallbackKey: "tej" },
-    { name: "UHT tej 2,8%", unit: "l", priceKey: "tej_2_8", fallbackKey: "tej" },
-    { name: "Friss tej 1,5%", unit: "l", priceKey: "tej_friss_1_5", fallbackKey: "tej_1_5" },
-    { name: "Friss tej 2,8%", unit: "l", priceKey: "tej_friss_2_8", fallbackKey: "tej_2_8" },
-    { name: "Laktózmentes tej 1,5%", unit: "l", priceKey: "tej_lm_1_5", fallbackKey: "tej_1_5" },
-    { name: "Laktózmentes tej 2,8%", unit: "l", priceKey: "tej_lm_2_8", fallbackKey: "tej_2_8" },
-    // Tejföl (külön %)
-    { name: "Tejföl 12%", unit: "g", priceKey: "tejfol_12", fallbackKey: "tejföl" },
-    { name: "Tejföl 20%", unit: "g", priceKey: "tejfol_20", fallbackKey: "tejföl" },
-    { name: "Laktózmentes tejföl 12%", unit: "g", priceKey: "tejfol_lm_12", fallbackKey: "tejfol_12" },
-    { name: "Laktózmentes tejföl 20%", unit: "g", priceKey: "tejfol_lm_20", fallbackKey: "tejfol_20" },
-    { name: "Növényi tejföl", unit: "g", priceKey: "novenyi_tejfol", fallbackKey: "tejföl" },
-    // Növényi italok & víz
-    { name: "Növényi ital (1 l)", unit: "l", priceKey: "novenyi_ital" },
-    { name: "Ásványvíz (1,5 l)", unit: "l", priceKey: "asvanyviz" },
-    // Sajt, túró, joghurt, kefir, vaj, margarin
-    { name: "Trappista sajt", unit: "kg", priceKey: "trappista sajt" },
-    { name: "Laktózmentes trappista sajt", unit: "kg", priceKey: "trappista_lm", fallbackKey: "trappista sajt" },
-    { name: "Tehéntúró félzsíros", unit: "g", priceKey: "turo_felzsiros", fallbackKey: "túró" },
-    { name: "Tehéntúró zsíros", unit: "g", priceKey: "turo_zsiros", fallbackKey: "túró" },
-    { name: "Laktózmentes túró", unit: "g", priceKey: "turo_lm", fallbackKey: "túró" },
-    { name: "Natúr joghurt", unit: "g", priceKey: "joghurt" },
-    { name: "Laktózmentes natúr joghurt", unit: "g", priceKey: "joghurt_lm", fallbackKey: "joghurt" },
-    { name: "Kefir", unit: "g", priceKey: "kefir" },
-    { name: "Laktózmentes kefir", unit: "g", priceKey: "kefir_lm", fallbackKey: "kefir" },
-    { name: "Vaj 82%", unit: "g", priceKey: "vaj_82", fallbackKey: "vaj" },
-    { name: "Laktózmentes vaj", unit: "g", priceKey: "vaj_lm", fallbackKey: "vaj" },
+    // Tej termékek
+    { name: "Pasztőrözött ESL tej, 2,8% zsírtart.", unit: "l", priceKey: "esl_tej_2_8" },
+    { name: "Pasztőrözött ESL tej, 1,5% zsírtart.", unit: "l", priceKey: "esl_tej_1_5" },
+    { name: "UHT tej dobozban, 2,8% zsírtart.", unit: "l", priceKey: "uht_tej_2_8" },
+    { name: "UHT tej dobozban, 1,5% zsírtart.", unit: "l", priceKey: "uht_tej_1_5" },
+    { name: "Tejföl 20% zsírtart.", unit: "g", priceKey: "tejfol_20" },
+    { name: "Tejföl 12% zsírtart.", unit: "g", priceKey: "tejfol_12" },
+    { name: "Natúr joghurt", unit: "g", priceKey: "natur_joghurt" },
+    { name: "Kefir és kaukázusi kefir", unit: "g", priceKey: "kefir" },
+    { name: "Tehéntúró", unit: "kg", priceKey: "tehenturo" },
+    { name: "Gyümölcsjoghurt", unit: "g", priceKey: "gyumolcsjoghurt" },
+    { name: "Trappista tömbsajt", unit: "kg", priceKey: "trappista_tomb" },
+    { name: "Trappista darabolt sajt", unit: "kg", priceKey: "trappista_darabolt" },
+    { name: "Trappista szeletelt sajt", unit: "kg", priceKey: "trappista_szeletelt" },
+    { name: "Ementáli", unit: "kg", priceKey: "ementali" },
+    { name: "Cheddar", unit: "kg", priceKey: "cheddar" },
+    { name: "Gouda", unit: "kg", priceKey: "gouda" },
+    { name: "Edami", unit: "kg", priceKey: "edami" },
+    { name: "Camambert", unit: "kg", priceKey: "camambert" },
+    { name: "Brie", unit: "kg", priceKey: "brie" },
+    { name: "Feta", unit: "kg", priceKey: "feta" },
+    { name: "Mozzarella", unit: "kg", priceKey: "mozzarella" },
+    { name: "Ömlesztett sajtok", unit: "kg", priceKey: "omlesztett_sajt" },
     { name: "Margarin", unit: "g", priceKey: "margarin" },
-    { name: "Margarin (csökkentett zsírtartalmú)", unit: "g", priceKey: "margarin_light", fallbackKey: "margarin" },
-    { name: "Sütőmargarin", unit: "g", priceKey: "sutomargarin", fallbackKey: "margarin" },
-    { name: "Laktózmentes margarin és sütőmargarin", unit: "g", priceKey: "margarin_lm", fallbackKey: "margarin" },
-    { name: "Vajkrém natúr", unit: "g", priceKey: "vajkrém" },
-    { name: "Laktózmentes vajkrém", unit: "g", priceKey: "vajkrem_lm", fallbackKey: "vajkrém" },
-    // Tojás, húsok
-    { name: "Friss tojás (M)", unit: "db", priceKey: "tojás" },
-    { name: "Csirkemell filé", unit: "kg", priceKey: "csirkemell" },
-    { name: "Csirkecomb", unit: "kg", priceKey: "csirkecomb" },
-    { name: "Sertéscomb", unit: "kg", priceKey: "sertéscomb" },
+    { name: "Vaj", unit: "g", priceKey: "vaj" },
+    { name: "Vajkrém", unit: "g", priceKey: "vajkrem" },
+    { name: "Sütőmargarin", unit: "g", priceKey: "sutomargarin" },
+    { name: "Tojás", unit: "db", priceKey: "tojas" },
+    { name: "Főzőtejszín", unit: "ml", priceKey: "fozotejszin" },
+    { name: "Habtejszín", unit: "ml", priceKey: "habtejszin" },
+    { name: "Túródesszert", unit: "g", priceKey: "turodesszert" },
+
+    // Hús, hal, felvágott
+    { name: "Sertéscomb", unit: "kg", priceKey: "sertescomb" },
     { name: "Sertéskaraj", unit: "kg", priceKey: "serteskaraj" },
-    { name: "Marhalábszár", unit: "kg", priceKey: "marhalábszár" },
-    { name: "Füstölt kolbász", unit: "kg", priceKey: "füstölt kolbász" },
-    // Zöldség, gyümölcs
-    { name: "Étkezési burgonya", unit: "kg", priceKey: "burgonya" },
-    { name: "Vöröshagyma", unit: "kg", priceKey: "vöröshagyma" },
-    { name: "TV paprika", unit: "db", priceKey: "tv paprika" },
-    { name: "Fürtös paradicsom", unit: "kg", priceKey: "paradicsom_furtos", fallbackKey: "paradicsom" },
-    { name: "Koktélparadicsom", unit: "kg", priceKey: "paradicsom_koktel", fallbackKey: "paradicsom" },
-    { name: "Sárgarépa", unit: "kg", priceKey: "sárgarépa" },
-    // Szárazáru, pékáru, mentes
-    { name: "Hosszú szemű rizs", unit: "kg", priceKey: "rizs" },
-    { name: "Száraztészta (spagetti)", unit: "g", priceKey: "tészta" },
-    { name: "Száraztészta (penne)", unit: "g", priceKey: "tészta" },
-    { name: "Száraztészta (fusilli)", unit: "g", priceKey: "tészta" },
-    { name: "Gluténmentes tészta", unit: "g", priceKey: "teszta_gm", fallbackKey: "tészta" },
-    { name: "Búzafinomliszt BL-55", unit: "kg", priceKey: "liszt" },
-    { name: "Kenyér / cipó / vekni", unit: "kg", priceKey: "kenyer" },
-    { name: "Gluténmentes kenyér", unit: "g", priceKey: "kenyer_gm", fallbackKey: "kenyer" },
-    { name: "Napraforgó étolaj", unit: "l", priceKey: "etolaj" },
-    { name: "Kristálycukor", unit: "kg", priceKey: "cukor" },
-    // Háztartási / higiénés kategóriák (GVH bővítés)
-    { name: "Mosogatószer", unit: "db", priceKey: "mosogatoszer" },
-    { name: "Mosógél / mosópor", unit: "db", priceKey: "mososzer" },
-    { name: "WC-papír", unit: "csomag", priceKey: "wcpapir" }
+    { name: "Darált sertéshús", unit: "kg", priceKey: "daralt_serteshus" },
+    { name: "Sertésoldalas", unit: "kg", priceKey: "sertesoldalas" },
+    { name: "Sertéstarja", unit: "kg", priceKey: "sertestarja" },
+    { name: "Egész csirke és tyúk", unit: "kg", priceKey: "egesz_csirke" },
+    { name: "Csirkemellfilé", unit: "kg", priceKey: "csirkemellfile" },
+    { name: "Csirkecomb", unit: "kg", priceKey: "csirkecomb" },
+    { name: "Csirkeszárny", unit: "kg", priceKey: "csirkeszarny" },
+    { name: "Pulykamellfilé", unit: "kg", priceKey: "pulykamellfile" },
+    { name: "Marhalábszár", unit: "kg", priceKey: "marhalabszar" },
+    { name: "Darált marhahús", unit: "kg", priceKey: "daralt_marhahus" },
+    { name: "Fehérpecsenye", unit: "kg", priceKey: "feherpecsenye" },
+    { name: "Sertészsír", unit: "g", priceKey: "serteszsir" },
+    { name: "Virsli", unit: "kg", priceKey: "virsli" },
+    { name: "Párizsi", unit: "kg", priceKey: "parizsi" },
+    { name: "Téliszalámi", unit: "kg", priceKey: "teliszalami" },
+    { name: "Pulykamell sonka", unit: "kg", priceKey: "pulykamell_sonka" },
+    { name: "Sonka, sertéscombból", unit: "kg", priceKey: "sonka_sertescomb" },
+    { name: "Szárazkolbász", unit: "kg", priceKey: "szarazkolbasz" },
+    { name: "Császárszalonna", unit: "kg", priceKey: "csaszarszalonna" },
+    { name: "Kolozsvári szalonna", unit: "kg", priceKey: "kolozsvari_szalonna" },
+    { name: "Pontyszelet", unit: "kg", priceKey: "pontyszelet" },
+    { name: "Harcsafilé", unit: "kg", priceKey: "harcsafile" },
+    { name: "Tengeri halfilé", unit: "kg", priceKey: "tengeri_halfile" },
+
+    // Zöldség, gyümölcs (+ pékáru a dokumentum szerinti csoportban)
+    { name: "Alma", unit: "kg", priceKey: "alma" },
+    { name: "Körte", unit: "kg", priceKey: "korte" },
+    { name: "Földieper", unit: "kg", priceKey: "foldieper" },
+    { name: "Banán", unit: "kg", priceKey: "banan" },
+    { name: "Citrom", unit: "kg", priceKey: "citrom" },
+    { name: "Narancs", unit: "kg", priceKey: "narancs" },
+    { name: "Paradicsom", unit: "kg", priceKey: "paradicsom" },
+    { name: "Zöldpaprika", unit: "kg", priceKey: "zoldpaprika" },
+    { name: "Sárgarépa", unit: "kg", priceKey: "sargarepa" },
+    { name: "Petrezselyemgyökér", unit: "kg", priceKey: "petrezselyemgyoker" },
+    { name: "Uborka", unit: "kg", priceKey: "uborka" },
+    { name: "Fokhagyma", unit: "kg", priceKey: "fokhagyma" },
+    { name: "Vöröshagyma", unit: "kg", priceKey: "voroshagyma" },
+    { name: "Étkezési burgonya", unit: "kg", priceKey: "etkezesi_burgonya" },
+    { name: "Étkezési újburgonya", unit: "kg", priceKey: "etkezesi_ujburgonya" },
+    { name: "Fejes káposzta", unit: "kg", priceKey: "fejes_kaposzta" },
+    { name: "Kelkáposzta", unit: "kg", priceKey: "kelkaposzta" },
+    { name: "Karfiol", unit: "kg", priceKey: "karfiol" },
+    { name: "Brokkoli", unit: "kg", priceKey: "brokkoli" },
+    { name: "Gyorsfagyasztott zöldborsó", unit: "g", priceKey: "fagy_zoldborso" },
+    { name: "Hasábburgonya", unit: "g", priceKey: "hasabburgonya" },
+    { name: "Fagyasztott brokkoli", unit: "g", priceKey: "fagy_brokkoli" },
+    { name: "Fehér kenyér, cipó és vekni", unit: "kg", priceKey: "feher_kenyer" },
+    { name: "Félbarna kenyér, cipó és vekni", unit: "kg", priceKey: "felbarna_kenyer" },
+    { name: "Teljes kiőrlésű kenyér, cipó és vekni", unit: "kg", priceKey: "tk_kenyer" },
+    { name: "Rozsos kenyér, cipó és vekni", unit: "kg", priceKey: "rozsos_kenyer" },
+    { name: "Zsemle", unit: "db", priceKey: "zsemle" },
+
+    // Tartós élelmiszerek, italok
+    { name: "Száraztészta", unit: "g", priceKey: "szarazteszta" },
+    { name: "Háztartási keksz", unit: "g", priceKey: "haztartasi_keksz" },
+    { name: "Étolaj, napraforgó", unit: "l", priceKey: "napraforgo_etolaj" },
+    { name: "Finomliszt", unit: "kg", priceKey: "finomliszt" },
+    { name: "Rétesliszt", unit: "kg", priceKey: "retesliszt" },
+    { name: "Kristálycukor", unit: "kg", priceKey: "kristalycukor" },
+    { name: "Porcukor", unit: "kg", priceKey: "porcukor" },
+    { name: "Extra szűz olívaolaj", unit: "l", priceKey: "extra_szuz_olivaolaj" },
+    { name: "Olívapogácsa olaj", unit: "l", priceKey: "olivapogacsa_olaj" },
+    { name: "Csemegekukorica-konzerv", unit: "g", priceKey: "csemegekukorica" },
+    { name: "Csemegeuborka", unit: "g", priceKey: "csemegeuborka" },
+    { name: "Narancslé", unit: "l", priceKey: "narancsle" },
+    { name: "Almalé", unit: "l", priceKey: "almale" },
+    { name: "Ásványvíz", unit: "l", priceKey: "asvanyviz" },
+    { name: "Rizs", unit: "kg", priceKey: "rizs" },
+    { name: "Lencse", unit: "kg", priceKey: "lencse" },
+    { name: "Földimogyoró", unit: "g", priceKey: "foldimogyoro" },
+    { name: "Őrölt kávé", unit: "g", priceKey: "orolt_kave" },
+    { name: "Tea", unit: "g", priceKey: "tea" },
+    { name: "Szemes kávé", unit: "kg", priceKey: "szemes_kave" },
+    { name: "Kakaópor 10-12% kakaóvajjal", unit: "g", priceKey: "kakaopor_10_12" },
+    { name: "Kakaópor 20-22% kakaóvajjal", unit: "g", priceKey: "kakaopor_20_22" }
   ];
 
+  function makeStorePrices(base) {
+    return {
+      lidl: Math.round(base * 0.96),
+      aldi: Math.round(base * 0.98),
+      spar: Math.round(base * 1.09),
+      tesco: Math.round(base * 1.02),
+      penny: Math.round(base * 0.94),
+      auchan: Math.round(base * 1.00),
+      cba: Math.round(base * 1.13),
+      coop: Math.round(base * 1.15),
+      real: Math.round(base * 1.11),
+      ecofamily: Math.round(base * 1.04),
+      kifli: Math.round(base * 1.20)
+    };
+  }
+
+  // Becsült alapárak (a gvh_arak.json import felülírja)
   const FALLBACK_PRICE_DB = {
-    "csirkemell": { unit: "kg", prices: { lidl: 1890, aldi: 1920, spar: 2190, tesco: 1990, penny: 1850, auchan: 1950, cba: 2290, coop: 2350, real: 2250, kifli: 2390 } },
-    "csirkecomb": { unit: "kg", prices: { lidl: 1190, aldi: 1220, spar: 1390, tesco: 1250, penny: 1150, auchan: 1210, cba: 1450, coop: 1490, kifli: 1550 } },
-    "sertéscomb": { unit: "kg", prices: { lidl: 1790, aldi: 1820, spar: 1990, tesco: 1850, penny: 1750, auchan: 1790, cba: 2090, coop: 2150, real: 2050, kifli: 2190 } },
-    "serteskaraj": { unit: "kg", prices: { lidl: 1990, aldi: 2050, spar: 2290, tesco: 2090, penny: 1950, auchan: 2050, cba: 2390, coop: 2450, kifli: 2490 } },
-    "marhalábszár": { unit: "kg", prices: { lidl: 3690, aldi: 3750, spar: 3990, tesco: 3890, penny: 3650, auchan: 3790, cba: 4190, coop: 4290, kifli: 4390 } },
-    "füstölt kolbász": { unit: "kg", prices: { lidl: 3490, aldi: 3590, spar: 3890, tesco: 3690, penny: 3390, auchan: 3550, cba: 3790, coop: 3850, real: 3750, kifli: 4190 } },
-    "burgonya": { unit: "kg", prices: { lidl: 299, aldi: 319, spar: 369, tesco: 329, penny: 289, auchan: 310, cba: 389, coop: 399, real: 379, kifli: 420 } },
-    "vöröshagyma": { unit: "kg", prices: { lidl: 349, aldi: 359, spar: 419, tesco: 379, penny: 329, auchan: 349, cba: 429, coop: 439, real: 419, kifli: 450 } },
-    "tv paprika": { unit: "db", prices: { lidl: 199, aldi: 209, spar: 239, tesco: 219, penny: 189, auchan: 199, cba: 249, coop: 259, kifli: 269 } },
-    "paradicsom": { unit: "kg", prices: { lidl: 890, aldi: 920, spar: 990, tesco: 950, penny: 860, auchan: 899, cba: 1090, coop: 1120, kifli: 1190 } },
-    "paradicsom_furtos": { unit: "kg", prices: { lidl: 990, aldi: 1020, spar: 1150, tesco: 1050, penny: 950, auchan: 999, cba: 1190, coop: 1250, kifli: 1290 } },
-    "paradicsom_koktel": { unit: "kg", prices: { lidl: 1390, aldi: 1450, spar: 1590, tesco: 1490, penny: 1350, auchan: 1420, cba: 1690, coop: 1750, kifli: 1790 } },
-    "sárgarépa": { unit: "kg", prices: { lidl: 369, aldi: 379, spar: 429, tesco: 389, penny: 349, auchan: 369, cba: 449, coop: 459, kifli: 479 } },
-    "tej": { unit: "l", prices: { lidl: 349, aldi: 349, spar: 389, tesco: 359, penny: 339, auchan: 349, cba: 399, coop: 409, real: 395, kifli: 419 } },
-    "tej_1_5": { unit: "l", prices: { lidl: 329, aldi: 335, spar: 375, tesco: 345, penny: 319, auchan: 335, cba: 385, coop: 395, real: 379, kifli: 399 } },
-    "tej_2_8": { unit: "l", prices: { lidl: 349, aldi: 355, spar: 399, tesco: 369, penny: 339, auchan: 359, cba: 409, coop: 419, real: 399, kifli: 429 } },
-    "tej_friss_1_5": { unit: "l", prices: { lidl: 379, aldi: 389, spar: 429, tesco: 399, penny: 369, auchan: 389, cba: 449, coop: 459, kifli: 469 } },
-    "tej_friss_2_8": { unit: "l", prices: { lidl: 399, aldi: 409, spar: 449, tesco: 419, penny: 389, auchan: 409, cba: 469, coop: 479, real: 459, kifli: 489 } },
-    "tej_lm_1_5": { unit: "l", prices: { lidl: 459, aldi: 469, spar: 529, tesco: 489, penny: 449, auchan: 479, cba: 549, coop: 559, real: 539, kifli: 569 } },
-    "tej_lm_2_8": { unit: "l", prices: { lidl: 489, aldi: 499, spar: 559, tesco: 519, penny: 479, auchan: 509, cba: 579, coop: 589, kifli: 599 } },
-    "novenyi_ital": { unit: "l", prices: { lidl: 649, aldi: 669, spar: 749, tesco: 699, penny: 629, auchan: 679, cba: 779, coop: 799, kifli: 829 } },
-    "asvanyviz": { unit: "l", prices: { lidl: 79, aldi: 85, spar: 99, tesco: 89, penny: 75, auchan: 85, cba: 109, coop: 115, kifli: 129 } },
-    "tejföl": { unit: "g", per: 100, prices: { lidl: 165, aldi: 169, spar: 195, tesco: 179, penny: 159, auchan: 169, cba: 199, coop: 205, real: 195, kifli: 215 } },
-    "tejfol_12": { unit: "g", per: 100, prices: { lidl: 145, aldi: 149, spar: 175, tesco: 159, penny: 139, auchan: 149, cba: 179, coop: 185, real: 175, kifli: 189 } },
-    "tejfol_20": { unit: "g", per: 100, prices: { lidl: 175, aldi: 179, spar: 205, tesco: 189, penny: 169, auchan: 179, cba: 215, coop: 219, real: 209, kifli: 229 } },
-    "tejfol_lm_12": { unit: "g", per: 100, prices: { lidl: 199, aldi: 205, spar: 235, tesco: 215, penny: 195, auchan: 209, cba: 245, coop: 249, kifli: 259 } },
-    "tejfol_lm_20": { unit: "g", per: 100, prices: { lidl: 229, aldi: 235, spar: 269, tesco: 249, penny: 219, auchan: 239, cba: 279, coop: 289, real: 275, kifli: 299 } },
-    "novenyi_tejfol": { unit: "g", per: 100, prices: { lidl: 249, aldi: 259, spar: 299, tesco: 279, penny: 239, auchan: 269, cba: 309, coop: 319, kifli: 329 } },
-    "tojás": { unit: "db", prices: { lidl: 75, aldi: 76, spar: 85, tesco: 79, penny: 72, auchan: 76, cba: 88, coop: 89, real: 85, kifli: 95 } },
-    "trappista sajt": { unit: "kg", prices: { lidl: 2590, aldi: 2650, spar: 2990, tesco: 2750, penny: 2490, auchan: 2690, cba: 3090, coop: 3150, kifli: 3190 } },
-    "trappista_lm": { unit: "kg", prices: { lidl: 3490, aldi: 3590, spar: 3990, tesco: 3690, penny: 3390, auchan: 3590, cba: 4090, coop: 4190, kifli: 4290 } },
-    "túró": { unit: "kg", prices: { lidl: 1890, aldi: 1950, spar: 2190, tesco: 1990, penny: 1790, auchan: 1920, cba: 2290, coop: 2350, kifli: 2450 } },
-    "turo_felzsiros": { unit: "kg", prices: { lidl: 1850, aldi: 1890, spar: 2150, tesco: 1950, penny: 1750, auchan: 1890, cba: 2250, coop: 2290, kifli: 2390 } },
-    "turo_zsiros": { unit: "kg", prices: { lidl: 2090, aldi: 2150, spar: 2390, tesco: 2190, penny: 1990, auchan: 2150, cba: 2490, coop: 2550, kifli: 2650 } },
-    "turo_lm": { unit: "kg", prices: { lidl: 2590, aldi: 2690, spar: 2990, tesco: 2790, penny: 2490, auchan: 2690, cba: 3090, coop: 3190, kifli: 3290 } },
-    "joghurt": { unit: "kg", prices: { lidl: 990, aldi: 1020, spar: 1190, tesco: 1090, penny: 950, auchan: 1050, cba: 1250, coop: 1290, kifli: 1350 } },
-    "joghurt_lm": { unit: "kg", prices: { lidl: 1490, aldi: 1550, spar: 1790, tesco: 1650, penny: 1450, auchan: 1590, cba: 1890, coop: 1950, kifli: 1990 } },
-    "kefir": { unit: "kg", prices: { lidl: 1090, aldi: 1120, spar: 1290, tesco: 1150, penny: 1050, auchan: 1120, cba: 1350, coop: 1390, kifli: 1450 } },
-    "kefir_lm": { unit: "kg", prices: { lidl: 1590, aldi: 1650, spar: 1890, tesco: 1750, penny: 1550, auchan: 1690, cba: 1990, coop: 2050, kifli: 2150 } },
-    "vaj": { unit: "kg", prices: { lidl: 3290, aldi: 3390, spar: 3790, tesco: 3490, penny: 3190, auchan: 3350, cba: 3890, coop: 3990, kifli: 4090 } },
-    "vaj_82": { unit: "kg", prices: { lidl: 3390, aldi: 3490, spar: 3890, tesco: 3590, penny: 3290, auchan: 3450, cba: 3990, coop: 4090, kifli: 4190 } },
-    "vaj_lm": { unit: "kg", prices: { lidl: 4390, aldi: 4490, spar: 4990, tesco: 4690, penny: 4290, auchan: 4590, cba: 5190, coop: 5290, kifli: 5390 } },
-    "margarin": { unit: "kg", prices: { lidl: 1190, aldi: 1240, spar: 1450, tesco: 1290, penny: 1150, auchan: 1220, cba: 1490, coop: 1540, real: 1480, kifli: 1590 } },
-    "margarin_light": { unit: "kg", prices: { lidl: 1090, aldi: 1120, spar: 1320, tesco: 1180, penny: 1040, auchan: 1110, cba: 1360, coop: 1390, real: 1350, kifli: 1450 } },
-    "sutomargarin": { unit: "kg", prices: { lidl: 990, aldi: 1020, spar: 1190, tesco: 1090, penny: 950, auchan: 1040, cba: 1250, coop: 1290, kifli: 1350 } },
-    "margarin_lm": { unit: "kg", prices: { lidl: 1590, aldi: 1650, spar: 1890, tesco: 1750, penny: 1540, auchan: 1690, cba: 1990, coop: 2050, kifli: 2150 } },
-    "vajkrém": { unit: "g", per: 100, prices: { lidl: 349, aldi: 359, spar: 419, tesco: 379, penny: 339, auchan: 369, cba: 429, coop: 439, kifli: 459 } },
-    "vajkrem_lm": { unit: "g", per: 100, prices: { lidl: 439, aldi: 449, spar: 519, tesco: 469, penny: 429, auchan: 459, cba: 529, coop: 539, kifli: 559 } },
-    "rizs": { unit: "kg", prices: { lidl: 549, aldi: 559, spar: 629, tesco: 579, penny: 529, auchan: 549, cba: 649, coop: 659, kifli: 679 } },
-    "tészta": { unit: "g", per: 500, prices: { lidl: 379, aldi: 389, spar: 449, tesco: 399, penny: 359, auchan: 379, cba: 459, coop: 469, kifli: 489 } },
-    "teszta_gm": { unit: "g", per: 500, prices: { lidl: 699, aldi: 729, spar: 849, tesco: 769, penny: 679, auchan: 749, cba: 879, coop: 899, kifli: 929 } },
-    "liszt": { unit: "kg", prices: { lidl: 219, aldi: 225, spar: 259, tesco: 229, penny: 209, auchan: 219, cba: 269, coop: 275, kifli: 279 } },
-    "kenyer": { unit: "kg", prices: { lidl: 690, aldi: 720, spar: 790, tesco: 740, penny: 670, auchan: 710, cba: 820, coop: 840, kifli: 890 } },
-    "kenyer_gm": { unit: "kg", prices: { lidl: 1990, aldi: 2090, spar: 2390, tesco: 2190, penny: 1950, auchan: 2150, cba: 2490, coop: 2590, kifli: 2690 } },
-    "etolaj": { unit: "l", prices: { lidl: 649, aldi: 669, spar: 749, tesco: 689, penny: 629, auchan: 659, cba: 779, coop: 799, kifli: 829 } },
-    "cukor": { unit: "kg", prices: { lidl: 399, aldi: 409, spar: 459, tesco: 419, penny: 389, auchan: 409, cba: 479, coop: 489, kifli: 509 } },
-    "mosogatoszer": { unit: "db", prices: { lidl: 699, aldi: 729, spar: 849, tesco: 769, penny: 679, auchan: 749, cba: 879, coop: 899, kifli: 929 } },
-    "mososzer": { unit: "db", prices: { lidl: 2990, aldi: 3090, spar: 3590, tesco: 3290, penny: 2890, auchan: 3190, cba: 3690, coop: 3790, kifli: 3990 } },
-    "wcpapir": { unit: "csomag", prices: { lidl: 1290, aldi: 1340, spar: 1590, tesco: 1390, penny: 1240, auchan: 1350, cba: 1640, coop: 1690, kifli: 1790 } }
+    esl_tej_2_8: { unit: "l", prices: makeStorePrices(429) },
+    esl_tej_1_5: { unit: "l", prices: makeStorePrices(399) },
+    uht_tej_2_8: { unit: "l", prices: makeStorePrices(369) },
+    uht_tej_1_5: { unit: "l", prices: makeStorePrices(345) },
+    tejfol_20: { unit: "g", per: 100, prices: makeStorePrices(185) },
+    tejfol_12: { unit: "g", per: 100, prices: makeStorePrices(155) },
+    natur_joghurt: { unit: "kg", prices: makeStorePrices(1090) },
+    kefir: { unit: "kg", prices: makeStorePrices(1150) },
+    tehenturo: { unit: "kg", prices: makeStorePrices(1990) },
+    gyumolcsjoghurt: { unit: "kg", prices: makeStorePrices(1390) },
+    trappista_tomb: { unit: "kg", prices: makeStorePrices(2790) },
+    trappista_darabolt: { unit: "kg", prices: makeStorePrices(2990) },
+    trappista_szeletelt: { unit: "kg", prices: makeStorePrices(3290) },
+    ementali: { unit: "kg", prices: makeStorePrices(4490) },
+    cheddar: { unit: "kg", prices: makeStorePrices(4690) },
+    gouda: { unit: "kg", prices: makeStorePrices(3890) },
+    edami: { unit: "kg", prices: makeStorePrices(3690) },
+    camambert: { unit: "kg", prices: makeStorePrices(4990) },
+    brie: { unit: "kg", prices: makeStorePrices(5190) },
+    feta: { unit: "kg", prices: makeStorePrices(4390) },
+    mozzarella: { unit: "kg", prices: makeStorePrices(3790) },
+    omlesztett_sajt: { unit: "kg", prices: makeStorePrices(3190) },
+    margarin: { unit: "kg", prices: makeStorePrices(1290) },
+    vaj: { unit: "kg", prices: makeStorePrices(3690) },
+    vajkrem: { unit: "g", per: 100, prices: makeStorePrices(379) },
+    sutomargarin: { unit: "kg", prices: makeStorePrices(1140) },
+    tojas: { unit: "db", prices: makeStorePrices(79) },
+    fozotejszin: { unit: "l", prices: makeStorePrices(1490) },
+    habtejszin: { unit: "l", prices: makeStorePrices(1790) },
+    turodesszert: { unit: "kg", prices: makeStorePrices(2490) },
+
+    sertescomb: { unit: "kg", prices: makeStorePrices(1890) },
+    serteskaraj: { unit: "kg", prices: makeStorePrices(2150) },
+    daralt_serteshus: { unit: "kg", prices: makeStorePrices(1990) },
+    sertesoldalas: { unit: "kg", prices: makeStorePrices(2290) },
+    sertestarja: { unit: "kg", prices: makeStorePrices(2390) },
+    egesz_csirke: { unit: "kg", prices: makeStorePrices(1290) },
+    csirkemellfile: { unit: "kg", prices: makeStorePrices(2050) },
+    csirkecomb: { unit: "kg", prices: makeStorePrices(1290) },
+    csirkeszarny: { unit: "kg", prices: makeStorePrices(1190) },
+    pulykamellfile: { unit: "kg", prices: makeStorePrices(2590) },
+    marhalabszar: { unit: "kg", prices: makeStorePrices(3990) },
+    daralt_marhahus: { unit: "kg", prices: makeStorePrices(3490) },
+    feherpecsenye: { unit: "kg", prices: makeStorePrices(2490) },
+    serteszsir: { unit: "kg", prices: makeStorePrices(1290) },
+    virsli: { unit: "kg", prices: makeStorePrices(2690) },
+    parizsi: { unit: "kg", prices: makeStorePrices(1890) },
+    teliszalami: { unit: "kg", prices: makeStorePrices(5490) },
+    pulykamell_sonka: { unit: "kg", prices: makeStorePrices(3390) },
+    sonka_sertescomb: { unit: "kg", prices: makeStorePrices(3190) },
+    szarazkolbasz: { unit: "kg", prices: makeStorePrices(3790) },
+    csaszarszalonna: { unit: "kg", prices: makeStorePrices(2890) },
+    kolozsvari_szalonna: { unit: "kg", prices: makeStorePrices(3290) },
+    pontyszelet: { unit: "kg", prices: makeStorePrices(3490) },
+    harcsafile: { unit: "kg", prices: makeStorePrices(4990) },
+    tengeri_halfile: { unit: "kg", prices: makeStorePrices(3890) },
+
+    alma: { unit: "kg", prices: makeStorePrices(590) },
+    korte: { unit: "kg", prices: makeStorePrices(790) },
+    foldieper: { unit: "kg", prices: makeStorePrices(2490) },
+    banan: { unit: "kg", prices: makeStorePrices(690) },
+    citrom: { unit: "kg", prices: makeStorePrices(790) },
+    narancs: { unit: "kg", prices: makeStorePrices(690) },
+    paradicsom: { unit: "kg", prices: makeStorePrices(990) },
+    zoldpaprika: { unit: "kg", prices: makeStorePrices(1190) },
+    sargarepa: { unit: "kg", prices: makeStorePrices(399) },
+    petrezselyemgyoker: { unit: "kg", prices: makeStorePrices(1190) },
+    uborka: { unit: "kg", prices: makeStorePrices(890) },
+    fokhagyma: { unit: "kg", prices: makeStorePrices(1890) },
+    voroshagyma: { unit: "kg", prices: makeStorePrices(379) },
+    etkezesi_burgonya: { unit: "kg", prices: makeStorePrices(339) },
+    etkezesi_ujburgonya: { unit: "kg", prices: makeStorePrices(590) },
+    fejes_kaposzta: { unit: "kg", prices: makeStorePrices(349) },
+    kelkaposzta: { unit: "kg", prices: makeStorePrices(449) },
+    karfiol: { unit: "kg", prices: makeStorePrices(690) },
+    brokkoli: { unit: "kg", prices: makeStorePrices(990) },
+    fagy_zoldborso: { unit: "kg", prices: makeStorePrices(1090) },
+    hasabburgonya: { unit: "kg", prices: makeStorePrices(990) },
+    fagy_brokkoli: { unit: "kg", prices: makeStorePrices(1190) },
+    feher_kenyer: { unit: "kg", prices: makeStorePrices(720) },
+    felbarna_kenyer: { unit: "kg", prices: makeStorePrices(790) },
+    tk_kenyer: { unit: "kg", prices: makeStorePrices(990) },
+    rozsos_kenyer: { unit: "kg", prices: makeStorePrices(940) },
+    zsemle: { unit: "db", prices: makeStorePrices(79) },
+
+    szarazteszta: { unit: "g", per: 500, prices: makeStorePrices(419) },
+    haztartasi_keksz: { unit: "kg", prices: makeStorePrices(1490) },
+    napraforgo_etolaj: { unit: "l", prices: makeStorePrices(699) },
+    finomliszt: { unit: "kg", prices: makeStorePrices(239) },
+    retesliszt: { unit: "kg", prices: makeStorePrices(259) },
+    kristalycukor: { unit: "kg", prices: makeStorePrices(419) },
+    porcukor: { unit: "kg", prices: makeStorePrices(499) },
+    extra_szuz_olivaolaj: { unit: "l", prices: makeStorePrices(4490) },
+    olivapogacsa_olaj: { unit: "l", prices: makeStorePrices(2790) },
+    csemegekukorica: { unit: "kg", prices: makeStorePrices(1590) },
+    csemegeuborka: { unit: "kg", prices: makeStorePrices(1390) },
+    narancsle: { unit: "l", prices: makeStorePrices(690) },
+    almale: { unit: "l", prices: makeStorePrices(549) },
+    asvanyviz: { unit: "l", prices: makeStorePrices(99) },
+    rizs: { unit: "kg", prices: makeStorePrices(599) },
+    lencse: { unit: "kg", prices: makeStorePrices(990) },
+    foldimogyoro: { unit: "kg", prices: makeStorePrices(1990) },
+    orolt_kave: { unit: "kg", prices: makeStorePrices(4990) },
+    tea: { unit: "kg", prices: makeStorePrices(6990) },
+    szemes_kave: { unit: "kg", prices: makeStorePrices(5690) },
+    kakaopor_10_12: { unit: "kg", prices: makeStorePrices(3490) },
+    kakaopor_20_22: { unit: "kg", prices: makeStorePrices(4990) }
   };
 
   let STORE_PRICE_DB = structuredClone(FALLBACK_PRICE_DB);
   let externalGvhItems = [];
-  let priceMeta = { updatedAt: "2026. 12. 18. 12:33", sourceLabel: "GVH Árfigyelő alap-katalógus (becsült árak)", isLiveJson: false };
+  let priceMeta = { updatedAt: "2026. 12. 18. 12:45", sourceLabel: "GVH katalógus (104 tétel, becsült alapárak)", isLiveJson: false };
 
   function normalizePriceKey(name) {
     const n = String(name || "").toLowerCase().trim();
-    if (n.includes("tej") && !n.includes("tejföl")) {
-      const lm = n.includes("laktózmentes") || n.includes("lm");
-      const friss = n.includes("friss");
-      if (n.includes("1,5") || n.includes("1.5")) return lm ? "tej_lm_1_5" : (friss ? "tej_friss_1_5" : "tej_1_5");
-      if (n.includes("2,8") || n.includes("2.8")) return lm ? "tej_lm_2_8" : (friss ? "tej_friss_2_8" : "tej_2_8");
-      return "tej";
-    }
-    if (n.includes("tejföl")) {
-      if (n.includes("növényi")) return "novenyi_tejfol";
-      const lm = n.includes("laktózmentes") || n.includes("lm");
-      if (n.includes("12")) return lm ? "tejfol_lm_12" : "tejfol_12";
-      if (n.includes("20")) return lm ? "tejfol_lm_20" : "tejfol_20";
-      return "tejföl";
-    }
-    if (n.includes("margarin")) {
-      if (n.includes("sütő")) return (n.includes("laktózmentes") || n.includes("lm")) ? "margarin_lm" : "sutomargarin";
-      if (n.includes("laktózmentes") || n.includes("lm")) return "margarin_lm";
-      return (n.includes("light") || n.includes("csökkentett")) ? "margarin_light" : "margarin";
-    }
-    const variant = GVH_ARFIGYELO_CATALOG.find(v => v.name.toLowerCase() === n);
-    if (variant) return variant.priceKey;
-    return Object.keys(STORE_PRICE_DB).find(k => n.includes(k)) || null;
-  }
+    const exact = GVH_ARFIGYELO_CATALOG.find(v => v.name.toLowerCase() === n);
+    if (exact) return exact.priceKey;
 
-  function getPriceEntryForName(name) {
-    const key = normalizePriceKey(name);
-    if (key && STORE_PRICE_DB[key]) return { key, entry: STORE_PRICE_DB[key] };
-    const variant = GVH_ARFIGYELO_CATALOG.find(v => v.name.toLowerCase() === String(name || "").toLowerCase().trim());
-    if (variant?.fallbackKey && STORE_PRICE_DB[variant.fallbackKey]) {
-      return { key: variant.fallbackKey, entry: STORE_PRICE_DB[variant.fallbackKey] };
-    }
-    return { key: null, entry: null };
+    if (n.includes("esl")) return (n.includes("1,5") || n.includes("1.5")) ? "esl_tej_1_5" : "esl_tej_2_8";
+    if (n.includes("uht")) return (n.includes("1,5") || n.includes("1.5")) ? "uht_tej_1_5" : "uht_tej_2_8";
+    if (n.includes("tejföl")) return n.includes("12") ? "tejfol_12" : "tejfol_20";
+    if (n.includes("sütőmargarin")) return "sutomargarin";
+    if (n.includes("margarin")) return "margarin";
+    if (n.includes("kakaópor")) return (n.includes("20") || n.includes("22")) ? "kakaopor_20_22" : "kakaopor_10_12";
+    if (n.includes("rétesliszt")) return "retesliszt";
+    if (n.includes("finomliszt") || n.includes("liszt")) return "finomliszt";
+    if (n.includes("extra szűz")) return "extra_szuz_olivaolaj";
+    if (n.includes("olívapogácsa")) return "olivapogacsa_olaj";
+    if (n.includes("csirkemell")) return "csirkemellfile";
+    if (n.includes("vöröshagyma")) return "voroshagyma";
+    if (n.includes("burgonya") && !n.includes("új") && !n.includes("hasáb")) return "etkezesi_burgonya";
+    if (n.includes("tészta")) return "szarazteszta";
+    if (n.includes("tojás")) return "tojas";
+    if (n.includes("vajkrém")) return "vajkrem";
+    if (n.includes("vaj")) return "vaj";
+    if (n.includes("túró")) return "tehenturo";
+    if (n.includes("rizs")) return "rizs";
+    return Object.keys(STORE_PRICE_DB).find(k => n.includes(k)) || null;
   }
 
   function renderPriceStatusBar() {
@@ -565,7 +668,7 @@
         const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
         const vals = activeIds.map(id => merged[key].prices?.[id]).filter(v => typeof v === "number");
         const best = vals.length ? Math.round(Math.min(...vals) / (merged[key].per || 1)) : null;
-        parsedItems.push({ name: cleanName.charAt(0).toUpperCase() + cleanName.slice(1), unit: merged[key].unit, price: best, source: "GVH JSON" });
+        parsedItems.push({ name: cleanName, unit: merged[key].unit, price: best, source: "GVH JSON" });
       }
     });
     STORE_PRICE_DB = merged;
@@ -589,7 +692,7 @@
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       applyPriceJsonData(await resp.json(), "GVH Árfigyelő napi JSON");
       if (showFeedback) showMessage("Friss GVH árak betöltve!");
-    } catch (_) { renderPriceStatusBar(); if (showFeedback) showMessage("GVH alap-katalógus aktív."); }
+    } catch (_) { renderPriceStatusBar(); if (showFeedback) showMessage("Becsült alap-katalógus aktív."); }
   }
 
   function handleJsonFileUpload(e) {
@@ -602,13 +705,12 @@
   function getGvhSearchUrl(name) { return `https://arfigyelo.gvh.hu/kereses?q=${encodeURIComponent(name.trim())}`; }
 
   const BASE_RECIPES = [
-    { title: "Klasszikus csirkepaprikás galuskával", sourceSite: "nosalty.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "45 perc", servings: 4, icon: "🍗", ingredients: [{ name: "Csirkemell filé", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.25, unit: "kg" }, { name: "TV paprika", qty: 2, unit: "db" }, { name: "Tejföl 20%", qty: 350, unit: "g" }, { name: "Búzafinomliszt BL-55", qty: 0.4, unit: "kg" }], steps: "Hagymás-paprikás alapon megpároljuk, tejföllel sűrítjük." },
+    { title: "Klasszikus csirkepaprikás galuskával", sourceSite: "nosalty.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "45 perc", servings: 4, icon: "🍗", ingredients: [{ name: "Csirkemellfilé", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.25, unit: "kg" }, { name: "Zöldpaprika", qty: 0.2, unit: "kg" }, { name: "Tejföl 20% zsírtart.", qty: 350, unit: "g" }, { name: "Finomliszt", qty: 0.4, unit: "kg" }], steps: "Hagymás-paprikás alapon megpároljuk, tejföllel sűrítjük." },
     { title: "Hagyományos bográcsos marhagulyás", sourceSite: "mindmegette.hu", category: "Leves", tags: ["Magyaros", "Leves"], time: "90 perc", servings: 4, icon: "🍲", ingredients: [{ name: "Marhalábszár", qty: 0.7, unit: "kg" }, { name: "Étkezési burgonya", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.3, unit: "kg" }, { name: "Sárgarépa", qty: 0.3, unit: "kg" }], steps: "Pörköltalapon lepirítjuk, zöldségekkel és burgonyával főzzük." },
-    { title: "Szaftos rakott krumpli füstölt kolbásszal", sourceSite: "streetkitchen.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "60 perc", servings: 4, icon: "🥘", ingredients: [{ name: "Étkezési burgonya", qty: 1.2, unit: "kg" }, { name: "Friss tojás (M)", qty: 6, unit: "db" }, { name: "Füstölt kolbász", qty: 0.3, unit: "kg" }, { name: "Tejföl 20%", qty: 450, unit: "g" }, { name: "Trappista sajt", qty: 0.2, unit: "kg" }], steps: "Rétegezzük a főtt hozzávalókat, sajttal sütjük." },
-    { title: "Sajtos-tejfölös tészta", sourceSite: "alapkatalog", category: "Gyors", tags: ["Gyors", "Főétel"], time: "25 perc", servings: 4, icon: "🍝", ingredients: [{ name: "Száraztészta (spagetti)", qty: 500, unit: "g" }, { name: "Tejföl 20%", qty: 300, unit: "g" }, { name: "Trappista sajt", qty: 0.2, unit: "kg" }], steps: "Kifőzzük a tésztát, összeforgatjuk tejföllel és sajttal." },
-    { title: "Rizses hús zöldségekkel", sourceSite: "alapkatalog", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "50 perc", servings: 4, icon: "🍚", ingredients: [{ name: "Sertéscomb", qty: 0.7, unit: "kg" }, { name: "Hosszú szemű rizs", qty: 0.4, unit: "kg" }, { name: "Vöröshagyma", qty: 0.2, unit: "kg" }, { name: "Sárgarépa", qty: 0.2, unit: "kg" }], steps: "A húst megpirítjuk, rizzsel és zöldséggel készre pároljuk." },
-    { title: "Túrós tészta tejföllel és vajjal", sourceSite: "nosalty.hu", category: "Gyors", tags: ["Magyaros", "Gyors", "Főétel"], time: "25 perc", servings: 4, icon: "🧀", ingredients: [{ name: "Száraztészta (fusilli)", qty: 500, unit: "g" }, { name: "Tehéntúró félzsíros", qty: 400, unit: "g" }, { name: "Tejföl 20%", qty: 250, unit: "g" }, { name: "Vaj 82%", qty: 80, unit: "g" }], steps: "A kifőtt tésztát vajon átforgatjuk, majd összekeverjük a túróval és tejföllel." },
-    { title: "Vajkrémes-paradicsomos reggeli tál", sourceSite: "streetkitchen.hu", category: "Gyors", tags: ["Gyors"], time: "15 perc", servings: 2, icon: "🍅", ingredients: [{ name: "Vajkrém natúr", qty: 150, unit: "g" }, { name: "Fürtös paradicsom", qty: 0.3, unit: "kg" }, { name: "Koktélparadicsom", qty: 0.2, unit: "kg" }, { name: "Friss tojás (M)", qty: 4, unit: "db" }, { name: "UHT tej 2,8%", qty: 0.2, unit: "l" }], steps: "Tejes rántottát készítünk, vajkrémmel és friss paradicsommal tálaljuk." }
+    { title: "Szaftos rakott krumpli", sourceSite: "streetkitchen.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "60 perc", servings: 4, icon: "🥘", ingredients: [{ name: "Étkezési burgonya", qty: 1.2, unit: "kg" }, { name: "Tojás", qty: 6, unit: "db" }, { name: "Szárazkolbász", qty: 0.3, unit: "kg" }, { name: "Tejföl 20% zsírtart.", qty: 450, unit: "g" }, { name: "Trappista tömbsajt", qty: 0.2, unit: "kg" }], steps: "Rétegezzük a főtt hozzávalókat, sajttal sütjük." },
+    { title: "Sajtos-tejfölös tészta", sourceSite: "alapkatalog", category: "Gyors", tags: ["Gyors", "Főétel"], time: "25 perc", servings: 4, icon: "🍝", ingredients: [{ name: "Száraztészta", qty: 500, unit: "g" }, { name: "Tejföl 20% zsírtart.", qty: 300, unit: "g" }, { name: "Trappista tömbsajt", qty: 0.2, unit: "kg" }], steps: "Kifőzzük a tésztát, összeforgatjuk tejföllel és sajttal." },
+    { title: "Rizses hús zöldségekkel", sourceSite: "alapkatalog", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "50 perc", servings: 4, icon: "🍚", ingredients: [{ name: "Sertéscomb", qty: 0.7, unit: "kg" }, { name: "Rizs", qty: 0.4, unit: "kg" }, { name: "Vöröshagyma", qty: 0.2, unit: "kg" }, { name: "Sárgarépa", qty: 0.2, unit: "kg" }], steps: "A húst megpirítjuk, rizzsel és zöldséggel készre pároljuk." },
+    { title: "Túrós tészta tejföllel és vajjal", sourceSite: "nosalty.hu", category: "Gyors", tags: ["Magyaros", "Gyors", "Főétel"], time: "25 perc", servings: 4, icon: "🧀", ingredients: [{ name: "Száraztészta", qty: 500, unit: "g" }, { name: "Tehéntúró", qty: 0.4, unit: "kg" }, { name: "Tejföl 20% zsírtart.", qty: 250, unit: "g" }, { name: "Vaj", qty: 80, unit: "g" }], steps: "A kifőtt tésztát vajon átforgatjuk, majd összekeverjük a túróval és tejföllel." }
   ];
 
   const SOURCES = ["nosalty.hu", "mindmegette.hu", "streetkitchen.hu", "alapkatalog"];
@@ -629,8 +731,8 @@
   });
 
   const PROMOS = [
-    { id: "p1", store: "lidl", name: "Csirkemell filé (1 kg)", qty: 1, unit: "kg", price: 1790, oldPrice: 2190, badge: "-18%" },
-    { id: "p2", store: "aldi", name: "Tejföl 20% (350 g)", qty: 350, unit: "g", price: 499, oldPrice: 649, badge: "Akció" },
+    { id: "p1", store: "lidl", name: "Csirkemellfilé (1 kg)", qty: 1, unit: "kg", price: 1790, oldPrice: 2190, badge: "-18%" },
+    { id: "p2", store: "aldi", name: "Tejföl 20% zsírtart. (350 g)", qty: 350, unit: "g", price: 499, oldPrice: 649, badge: "Akció" },
     { id: "p3", store: "penny", name: "Étkezési burgonya (1 kg)", qty: 1, unit: "kg", price: 269, oldPrice: 359, badge: "-25%" },
     { id: "p4", store: "spar", name: "Margarin (500 g)", qty: 500, unit: "g", price: 549, oldPrice: 699, badge: "SuperShop" }
   ];
@@ -665,23 +767,18 @@
 
   function slugId(str) { return "ing-" + str.toLowerCase().trim().replace(/[^a-z0-9áéíóöőúüű]+/gi, "_"); }
 
-  function estimateGvhPrice(item) {
-    const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
-    const { entry } = getPriceEntryForName(item.name);
-    if (!entry) return null;
-    const vals = activeIds.map(id => entry.prices?.[id]).filter(v => typeof v === "number");
-    if (!vals.length) return null;
-    return Math.round(Math.min(...vals) / (entry.per || 1));
-  }
-
   function getSelectableCatalog() {
     const map = new Map();
-    const gvhSource = externalGvhItems.length ? externalGvhItems : GVH_ARFIGYELO_CATALOG.map(v => ({
-      name: v.name, unit: v.unit, price: estimateGvhPrice(v), source: "GVH"
-    }));
-    gvhSource.forEach(item => {
+    const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
+    GVH_ARFIGYELO_CATALOG.forEach(v => {
+      const entry = STORE_PRICE_DB[v.priceKey];
+      const vals = entry ? activeIds.map(id => entry.prices?.[id]).filter(x => typeof x === "number") : [];
+      const best = vals.length ? Math.round(Math.min(...vals) / (entry.per || 1)) : null;
+      map.set(v.name.toLowerCase(), { name: v.name, unit: v.unit, price: best, source: "GVH" });
+    });
+    externalGvhItems.forEach(item => {
       const k = item.name.trim().toLowerCase();
-      if (k && !map.has(k)) map.set(k, item);
+      if (k) map.set(k, item);
     });
     return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, "hu"));
   }
@@ -840,22 +937,16 @@
   }
 
   function getItemPricePerKg(item, chosenStoreId = null, chosenPrice = null) {
-    if (item.pricePerKg && Number.isFinite(Number(item.pricePerKg))) {
-      return Math.round(Number(item.pricePerKg));
-    }
+    if (item.pricePerKg && Number.isFinite(Number(item.pricePerKg))) return Math.round(Number(item.pricePerKg));
     const unit = String(item.unit || "db").toLowerCase().trim();
     const massFactors = { kg: 1, g: 0.001, dkg: 0.01 };
-    const { entry } = getPriceEntryForName(item.name);
-
-    if (entry && entry.unit === "kg" && chosenStoreId && typeof entry.prices?.[chosenStoreId] === "number") {
-      return Math.round(entry.prices[chosenStoreId]);
-    }
-
+    const key = normalizePriceKey(item.name);
+    const entry = key ? STORE_PRICE_DB[key] : null;
+    if (entry && entry.unit === "kg" && chosenStoreId && typeof entry.prices?.[chosenStoreId] === "number") return Math.round(entry.prices[chosenStoreId]);
     if (unit in massFactors && Number(item.qty) > 0 && Number.isFinite(chosenPrice)) {
       const kgAmount = Number(item.qty) * massFactors[unit];
       if (kgAmount > 0) return Math.round(chosenPrice / kgAmount);
     }
-
     if (entry && entry.unit === "kg") {
       const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
       const vals = activeIds.map(id => entry.prices?.[id]).filter(v => typeof v === "number");
@@ -866,7 +957,8 @@
 
   function calculateItemPrices(item) {
     const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
-    const { entry } = getPriceEntryForName(item.name);
+    const key = normalizePriceKey(item.name);
+    const entry = key ? STORE_PRICE_DB[key] : null;
     let offers = [];
     if (item.customPrice && item.customStore) offers.push({ storeId: item.customStore, price: Math.round(item.customPrice * item.qty) });
     else if (entry) {
@@ -979,8 +1071,8 @@
     const lower = manualNameInput.value.trim().toLowerCase();
     const variant = GVH_ARFIGYELO_CATALOG.find(v => v.name.toLowerCase() === lower);
     if (variant && [...manualUnitSelect.options].some(o => o.value === variant.unit)) { manualUnitSelect.value = variant.unit; return; }
-    const { entry } = getPriceEntryForName(lower);
-    const u = entry?.unit || null;
+    const key = normalizePriceKey(lower);
+    const u = key ? STORE_PRICE_DB[key]?.unit : null;
     if (u && [...manualUnitSelect.options].some(o => o.value === u)) manualUnitSelect.value = u;
   });
 
