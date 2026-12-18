@@ -191,7 +191,7 @@
 
 <div class="price-status-bar">
   <div class="price-status-inner">
-    <div id="price-source-status">📊 Árak frissítve: <strong>2026. 12. 16. 07:00</strong> – <em>GVH Árfigyelő alap-katalógus</em></div>
+    <div id="price-source-status">📊 Árak frissítve: <strong>2026. 12. 18. 07:52</strong> – <em>GVH Árfigyelő alap-katalógus</em></div>
     <div class="price-status-actions">
       <button class="btn btn-sm" onclick="loadExternalPriceJson(true)">🔄 gvh_arak.json</button>
       <label class="btn btn-sm" style="cursor:pointer;">📂 JSON import<input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" onchange="handleJsonFileUpload(event)" /></label>
@@ -430,7 +430,7 @@
 
   let STORE_PRICE_DB = structuredClone(FALLBACK_PRICE_DB);
   let externalGvhItems = [];
-  let priceMeta = { updatedAt: "2026. 12. 16. 07:00", sourceLabel: "GVH Árfigyelő alap-katalógus", isLiveJson: false };
+  let priceMeta = { updatedAt: "2026. 12. 18. 07:52", sourceLabel: "GVH Árfigyelő alap-katalógus", isLiveJson: false };
 
   function renderPriceStatusBar() {
     document.getElementById("price-source-status").innerHTML = `📊 Árak frissítve: <strong style="color:${priceMeta.isLiveJson ? "#15803d" : "#1e3a8a"};">${escapeHtml(priceMeta.updatedAt)}</strong> – <em>${escapeHtml(priceMeta.sourceLabel)}</em>`;
@@ -444,7 +444,12 @@
       const cleanName = k.trim();
       const key = cleanName.toLowerCase();
       if (entry?.prices) {
-        merged[key] = { unit: entry.unit || merged[key]?.unit || "kg", per: entry.per || merged[key]?.per, prices: { ...(merged[key]?.prices || {}), ...entry.prices } };
+        merged[key] = {
+          unit: entry.unit || merged[key]?.unit || "kg",
+          per: entry.per || merged[key]?.per,
+          price_per_kg: entry.price_per_kg || merged[key]?.price_per_kg,
+          prices: { ...(merged[key]?.prices || {}), ...entry.prices }
+        };
         const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
         const vals = activeIds.map(id => merged[key].prices?.[id]).filter(v => typeof v === "number");
         const best = vals.length ? Math.round(Math.min(...vals) / (merged[key].per || 1)) : null;
@@ -724,7 +729,10 @@
     return qty;
   }
 
-  function getItemPricePerKg(item, chosenStoreId = null) {
+  function getItemPricePerKg(item, chosenStoreId = null, chosenPrice = null) {
+    if (item.pricePerKg && Number.isFinite(Number(item.pricePerKg))) {
+      return Math.round(Number(item.pricePerKg));
+    }
     const unit = String(item.unit || "db").toLowerCase().trim();
     const massFactors = { kg: 1, g: 0.001, dkg: 0.01 };
     const variant = GVH_ARFIGYELO_CATALOG.find(v => v.name.toLowerCase() === item.name.toLowerCase());
@@ -736,11 +744,9 @@
       return Math.round(entry.prices[chosenStoreId] * mult);
     }
 
-    if (unit in massFactors && item.qty > 0) {
-      const { cheapest, offers } = calculateItemPrices(item);
-      const offer = chosenStoreId ? (offers.find(o => o.storeId === chosenStoreId) || cheapest) : cheapest;
-      const kgAmount = item.qty * massFactors[unit];
-      if (offer && kgAmount > 0) return Math.round(offer.price / kgAmount);
+    if (unit in massFactors && Number(item.qty) > 0 && Number.isFinite(chosenPrice)) {
+      const kgAmount = Number(item.qty) * massFactors[unit];
+      if (kgAmount > 0) return Math.round(chosenPrice / kgAmount);
     }
 
     if (entry && entry.unit === "kg") {
@@ -830,7 +836,7 @@
   function renderSingleListItemHTML(item, calc, forcedStoreId = null) {
     const chosen = forcedStoreId ? (calc.offers.find(o => o.storeId === forcedStoreId) || calc.cheapest) : calc.cheapest;
     const st = getStoreObj(chosen.storeId);
-    const pricePerKg = getItemPricePerKg(item, chosen.storeId);
+    const pricePerKg = getItemPricePerKg(item, chosen.storeId, chosen.price);
     const kgText = pricePerKg ? `<span class="unit-price-note">(${pricePerKg.toLocaleString("hu-HU")} Ft/kg)</span>` : "";
     const alt = calc.offers.filter(o => o.storeId !== chosen.storeId).slice(0, 3).map(o => `${getStoreObj(o.storeId).name}: ${o.price.toLocaleString("hu-HU")} Ft`).join(" • ");
     return `<div class="list-item ${item.checked ? "checked" : ""}"><div class="list-item-top"><div class="item-left"><input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleItemCheck('${item.id}')" /><div><div class="item-name">${escapeHtml(item.name)}</div><div class="item-qty">${item.qty} ${escapeHtml(item.unit)}</div></div></div><div style="display:flex; gap:6px;"><a class="gvh-link" href="${getGvhSearchUrl(item.name)}" target="_blank" rel="noopener noreferrer">GVH ↗</a><button class="btn btn-sm" onclick="removeShoppingItem('${item.id}')">🗑️</button></div></div><div class="cheapest-row"><div><span class="store-pill" style="background:${st.color};">${st.name}</span><strong style="margin-left:4px; color:var(--primary-dark);">${chosen.price.toLocaleString("hu-HU")} Ft</strong>${kgText}</div><div class="other-prices">${alt}</div></div></div>`;
