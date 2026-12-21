@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026. 12. 20. 07:47",
-  "source": "GVH Árfigyelő élő lekérés (96/104 tétel frissítve)",
+  "updated_at": "2026. 12. 21. 06:58",
+  "source": "GVH Árfigyelő élő lekérés (97/104 tétel frissítve)",
   "stores": [
     {
       "id": "lidl",
@@ -70,7 +70,7 @@
         "lidl": 279,
         "aldi": 279,
         "spar": 279,
-        "tesco": 279,
+        "tesco": 392,
         "penny": 279,
         "auchan": 279,
         "cba": 451,
@@ -86,7 +86,7 @@
         "lidl": 285,
         "aldi": 315,
         "spar": 269,
-        "tesco": 428,
+        "tesco": 429,
         "penny": 285,
         "auchan": 259,
         "cba": 417,
@@ -119,7 +119,7 @@
         "aldi": 100,
         "spar": 100,
         "tesco": 100,
-        "penny": 91,
+        "penny": 100,
         "auchan": 107,
         "cba": 209,
         "coop": 213,
@@ -199,7 +199,7 @@
       "prices": {
         "lidl": 698,
         "aldi": 784,
-        "spar": 1500,
+        "spar": 1573,
         "tesco": 848,
         "penny": 1307,
         "auchan": 812,
@@ -487,7 +487,7 @@
       "unit": "l",
       "prices": {
         "lidl": 790,
-        "aldi": 1129,
+        "aldi": 1643,
         "spar": 795,
         "tesco": 998,
         "penny": 1758,
@@ -518,7 +518,7 @@
     "turodesszert": {
       "unit": "kg",
       "prices": {
-        "lidl": 5596,
+        "lidl": 4440,
         "aldi": 3055,
         "spar": 4572,
         "tesco": 3300,
@@ -550,7 +550,7 @@
     "serteskaraj": {
       "unit": "kg",
       "prices": {
-        "lidl": 1089,
+        "lidl": 1535,
         "aldi": 1535,
         "spar": 1538,
         "tesco": 2193,
@@ -602,7 +602,7 @@
         "aldi": 1689,
         "spar": 1539,
         "tesco": 3013,
-        "penny": 2698,
+        "penny": 2322,
         "auchan": 3098,
         "cba": 2701,
         "coop": 2749,
@@ -614,7 +614,7 @@
     "egesz_csirke": {
       "unit": "kg",
       "prices": {
-        "lidl": 1679,
+        "lidl": 1849,
         "aldi": 1264,
         "spar": 1213,
         "tesco": 915,
@@ -634,7 +634,7 @@
         "aldi": 1979,
         "spar": 1629,
         "tesco": 2486,
-        "penny": 1630,
+        "penny": 1979,
         "auchan": 1669,
         "cba": 2317,
         "coop": 2358,
@@ -646,7 +646,7 @@
     "csirkecomb": {
       "unit": "kg",
       "prices": {
-        "lidl": 649,
+        "lidl": 755,
         "aldi": 769,
         "spar": 1039,
         "tesco": 1446,
@@ -855,7 +855,7 @@
       "unit": "kg",
       "prices": {
         "lidl": 2990,
-        "aldi": 2563,
+        "aldi": 3897,
         "spar": 2990,
         "tesco": 2990,
         "penny": 2990,
@@ -870,7 +870,7 @@
     "kolozsvari_szalonna": {
       "unit": "kg",
       "prices": {
-        "lidl": 3983,
+        "lidl": 2663,
         "aldi": 4099,
         "spar": 3989,
         "tesco": 4179,
@@ -937,7 +937,7 @@
         "lidl": 319,
         "aldi": 323,
         "spar": 399,
-        "tesco": 647,
+        "tesco": 1199,
         "penny": 555,
         "auchan": 299,
         "cba": 667,
@@ -954,7 +954,7 @@
         "aldi": 529,
         "spar": 536,
         "tesco": 535,
-        "penny": 2202,
+        "penny": 999,
         "auchan": 607,
         "cba": 893,
         "coop": 909,
@@ -982,7 +982,7 @@
     "banan": {
       "unit": "kg",
       "prices": {
-        "lidl": 599,
+        "lidl": 399,
         "aldi": 676,
         "spar": 684,
         "tesco": 1942,
@@ -1016,7 +1016,7 @@
       "prices": {
         "lidl": 310,
         "aldi": 648,
-        "spar": 499,
+        "spar": 548,
         "tesco": 648,
         "penny": 419,
         "auchan": 400,
@@ -1082,7 +1082,7 @@
         "aldi": 1299,
         "spar": 689,
         "tesco": 1214,
-        "penny": 444,
+        "penny": 1299,
         "auchan": 689,
         "cba": 1345,
         "coop": 1369,
@@ -1095,7 +1095,7 @@
       "unit": "kg",
       "prices": {
         "lidl": 854,
-        "aldi": 289,
+        "aldi": 399,
         "spar": 970,
         "tesco": 908,
         "penny": 837,
@@ -1126,11 +1126,11 @@
     "voroshagyma": {
       "unit": "kg",
       "prices": {
-        "lidl": 190,
+        "lidl": 129,
         "aldi": 195,
         "spar": 216,
         "tesco": 190,
-        "penny": 129,
+        "penny": 195,
         "auchan": 195,
         "cba": 428,
         "coop": 436,
@@ -1178,7 +1178,7 @@
         "aldi": 205,
         "spar": 380,
         "tesco": 356,
-        "penny": 169,
+        "penny": 205,
         "auchan": 195,
         "cba": 394,
         "coop": 401,
@@ -1226,7 +1226,7 @@
         "aldi": 1198,
         "spar": 1198,
         "tesco": 1309,
-        "penny": 1042,
+        "penny": 1198,
         "auchan": 1307,
         "cba": 1119,
         "coop": 1139,
@@ -1336,7 +1336,7 @@
       "prices": {
         "lidl": 1318,
         "aldi": 921,
-        "spar": 918,
+        "spar": 978,
         "tesco": 959,
         "penny": 578,
         "auchan": 940,
@@ -1531,7 +1531,7 @@
         "aldi": 1275,
         "spar": 1386,
         "tesco": 1426,
-        "penny": 1426,
+        "penny": 1711,
         "auchan": 1397,
         "cba": 1571,
         "coop": 1599,
