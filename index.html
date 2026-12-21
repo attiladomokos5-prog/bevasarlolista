@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bevásárló &amp; Recept Tervező</title>
+  <meta name="description" content="Bevásárlólista és recepttervező 100 recepttel, saját recept szerkesztővel, tiltólistával és GVH Árfigyelő alapú bolti ár-összehasonlítással." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://attiladomokos5-prog.github.io/bevasarlolista/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="hu_HU" />
+  <meta property="og:title" content="Bevásárló &amp; Recept Tervező" />
+  <meta property="og:description" content="Receptek, tiltólista és bolti ár-összehasonlítás egy helyen." />
+  <meta property="og:url" content="https://attiladomokos5-prog.github.io/bevasarlolista/" />
   <style>
     :root {
       --bg: #f6f8fa;
@@ -126,6 +134,23 @@
       .add-item-grid .combo-wrap, .add-item-grid .btn { grid-column: 1 / -1; }
     }
 
+    .ing-builder-list { display: grid; gap: 8px; margin-top: 6px; }
+    .ing-builder-row {
+      display: grid;
+      grid-template-columns: 2.2fr 0.9fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--surface-2);
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .ing-builder-row .combo-dropdown { max-height: 220px; }
+    @media (max-width: 620px) {
+      .ing-builder-row { grid-template-columns: 1fr 1fr; }
+      .ing-builder-row .combo-wrap { grid-column: 1 / -1; }
+    }
+
     .list-item { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: var(--surface); }
     .list-item.checked { opacity: 0.55; background: var(--surface-2); }
     .list-item-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -159,7 +184,7 @@
     .tab-panel.active { display: block; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: var(--surface); border-radius: 16px; max-width: 560px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px; }
+    .modal { background: var(--surface); border-radius: 16px; max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto; padding: 20px; }
     .sidebar-panel { display: none; }
 
     @media (min-width: 960px) {
@@ -383,14 +408,20 @@
     <div class="card-title"><span id="editor-modal-title">✍️ Új saját recept</span><button class="btn btn-sm" onclick="closeRecipeEditorModal()">✕</button></div>
     <input type="hidden" id="edit-recipe-id" value="" />
     <div style="display:grid; gap:10px; margin-top:10px;">
-      <div><label style="font-size:0.82rem; font-weight:700;">Étel neve</label><input type="text" id="cust-title" /></div>
+      <div><label style="font-size:0.82rem; font-weight:700;">Étel neve</label><input type="text" id="cust-title" placeholder="pl. Paprikás csirke" /></div>
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
         <div><label style="font-size:0.82rem; font-weight:700;">Kategória</label><select id="cust-cat"><option value="Magyaros">Magyaros</option><option value="Főétel">Főétel</option><option value="Leves">Leves</option><option value="Gyors">Gyors</option></select></div>
         <div><label style="font-size:0.82rem; font-weight:700;">Adag (fő)</label><input type="number" id="cust-servings" value="4" min="1" max="20" /></div>
         <div><label style="font-size:0.82rem; font-weight:700;">Idő</label><input type="text" id="cust-time" value="45 perc" /></div>
       </div>
-      <div><label style="font-size:0.82rem; font-weight:700;">Hozzávalók (név; mennyiség; egység)</label><textarea id="cust-ings" rows="5"></textarea></div>
-      <div><label style="font-size:0.82rem; font-weight:700;">Elkészítés</label><textarea id="cust-steps" rows="3"></textarea></div>
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+          <label style="font-size:0.82rem; font-weight:700;">Hozzávalók (katalógusból választható)</label>
+          <button type="button" class="btn btn-sm" onclick="addEditorIngredientRow()">+ Hozzávaló sor</button>
+        </div>
+        <div class="ing-builder-list" id="cust-ings-builder"></div>
+      </div>
+      <div><label style="font-size:0.82rem; font-weight:700;">Elkészítés</label><textarea id="cust-steps" rows="3" placeholder="Rövid leírás..."></textarea></div>
       <button class="btn btn-primary" id="editor-save-btn" onclick="saveRecipeFromEditor()">Mentés</button>
     </div>
   </div>
@@ -402,6 +433,7 @@
 <script>
   function showMessage(text) { document.getElementById("msg-modal-text").textContent = text; document.getElementById("msg-modal").classList.add("open"); }
   function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+  function escapeJsAttr(str) { return escapeHtml(str).replace(/\\/g, "\\\\").replace(/'/g, "&#39;"); }
   function cloneData(obj) { return typeof structuredClone === "function" ? structuredClone(obj) : JSON.parse(JSON.stringify(obj)); }
 
   const STORES = [
@@ -756,6 +788,9 @@
   let comboActiveIndex = -1;
   let currentComboItems = [];
 
+  let editorIngredients = [];
+  let activeEditorDropdownRow = null;
+
   function saveState() {
     localStorage.setItem("brt_stores", JSON.stringify(state.activeStores));
     localStorage.setItem("brt_excl", JSON.stringify(state.exclusions));
@@ -890,36 +925,213 @@
     else if (e.key === "Escape") closeItemDropdown();
   }
 
+  function createEmptyIngredientRow() {
+    const first = getSelectableCatalog()[0];
+    return {
+      rowId: "ingrow-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6),
+      name: "",
+      qty: 1,
+      unit: first?.unit || "kg",
+      unitTouched: false
+    };
+  }
+
+  function addEditorIngredientRow(prefill = null) {
+    editorIngredients.push({
+      rowId: "ingrow-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6),
+      name: prefill?.name || "",
+      qty: prefill?.qty ?? 1,
+      unit: prefill?.unit || "kg",
+      unitTouched: Boolean(prefill?.unit)
+    });
+    renderEditorIngredientRows();
+  }
+
+  function removeEditorIngredientRow(rowId) {
+    editorIngredients = editorIngredients.filter(r => r.rowId !== rowId);
+    if (!editorIngredients.length) editorIngredients.push(createEmptyIngredientRow());
+    renderEditorIngredientRows();
+  }
+
+  function updateEditorIngredientField(rowId, field, value) {
+    const row = editorIngredients.find(r => r.rowId === rowId);
+    if (!row) return;
+    if (field === "qty") {
+      row.qty = parseFloat(value);
+    } else if (field === "unit") {
+      row.unit = value;
+      row.unitTouched = true;
+    } else if (field === "name") {
+      row.name = value;
+      if (!row.unitTouched) {
+        const match = getSelectableCatalog().find(c => c.name.toLowerCase() === value.trim().toLowerCase());
+        if (match) row.unit = match.unit;
+      }
+      renderEditorRowDropdown(rowId, true);
+    }
+  }
+
+  function selectEditorCatalogItem(rowId, catalogName, catalogUnit) {
+    const row = editorIngredients.find(r => r.rowId === rowId);
+    if (!row) return;
+    row.name = catalogName;
+    row.unit = catalogUnit || row.unit || "kg";
+    row.unitTouched = true;
+    activeEditorDropdownRow = null;
+    renderEditorIngredientRows();
+  }
+
+  function renderEditorRowDropdown(rowId, forceOpen = false) {
+    const dd = document.getElementById(`editor-dd-${rowId}`);
+    const row = editorIngredients.find(r => r.rowId === rowId);
+    if (!dd || !row) return;
+    if (forceOpen) activeEditorDropdownRow = rowId;
+    if (activeEditorDropdownRow !== rowId) {
+      dd.classList.remove("open");
+      return;
+    }
+    const q = (row.name || "").trim().toLowerCase();
+    const catalog = getSelectableCatalog();
+    const matches = (q
+      ? catalog.filter(c => c.name.toLowerCase().includes(q) || foldHungarianKey(c.name).includes(foldHungarianKey(q)))
+      : catalog
+    ).slice(0, 30);
+
+    dd.innerHTML = matches.length
+      ? matches.map(m => `
+          <button type="button" class="combo-option" onmousedown="event.preventDefault(); selectEditorCatalogItem('${rowId}', '${escapeJsAttr(m.name)}', '${escapeJsAttr(m.unit)}')">
+            <span>${escapeHtml(m.name)}</span>
+            <span class="combo-meta">${escapeHtml(m.unit)}${m.price ? ` • ${m.price.toLocaleString("hu-HU")} Ft` : ""}</span>
+          </button>
+        `).join("")
+      : `<div style="padding:8px 12px; font-size:0.8rem; color:var(--muted);">Egyedi hozzávalóként lesz mentve: <strong>${escapeHtml(row.name)}</strong></div>`;
+    dd.classList.add("open");
+  }
+
+  function renderEditorIngredientRows() {
+    const container = document.getElementById("cust-ings-builder");
+    if (!container) return;
+    const units = ["db", "kg", "g", "dkg", "l", "dl", "ml", "csomag"];
+
+    container.innerHTML = editorIngredients.map(row => `
+      <div class="ing-builder-row">
+        <div class="combo-wrap">
+          <input
+            type="text"
+            value="${escapeHtml(row.name)}"
+            placeholder="Válassz vagy írj hozzávalót..."
+            autocomplete="off"
+            onfocus="activeEditorDropdownRow='${row.rowId}'; renderEditorRowDropdown('${row.rowId}', true)"
+            onblur="setTimeout(() => { if (activeEditorDropdownRow === '${row.rowId}') activeEditorDropdownRow = null; const el = document.getElementById('editor-dd-${row.rowId}'); if (el) el.classList.remove('open'); }, 150)"
+            oninput="updateEditorIngredientField('${row.rowId}', 'name', this.value)"
+          />
+          <div class="combo-dropdown" id="editor-dd-${row.rowId}" role="listbox"></div>
+        </div>
+        <input
+          type="number"
+          min="0.01"
+          step="any"
+          value="${Number.isFinite(row.qty) ? row.qty : 1}"
+          aria-label="Mennyiség"
+          onchange="updateEditorIngredientField('${row.rowId}', 'qty', this.value)"
+        />
+        <select aria-label="Egység" onchange="updateEditorIngredientField('${row.rowId}', 'unit', this.value)">
+          ${units.map(u => `<option value="${u}" ${row.unit === u ? "selected" : ""}>${u}</option>`).join("")}
+        </select>
+        <button type="button" class="btn btn-danger btn-sm" onclick="removeEditorIngredientRow('${row.rowId}')" title="Sor törlése">✕</button>
+      </div>
+    `).join("");
+  }
+
   function findRecipeById(id) { return state.ownRecipes.find(r => r.id === id) || CATALOG_100.find(r => r.id === id); }
   function isOwnRecipe(id) { return state.ownRecipes.some(r => r.id === id); }
 
   function openRecipeEditorModal(recipeId = null) {
-    const idEl = document.getElementById("edit-recipe-id"); const titleEl = document.getElementById("cust-title");
-    const catEl = document.getElementById("cust-cat"); const servEl = document.getElementById("cust-servings");
-    const timeEl = document.getElementById("cust-time"); const ingsEl = document.getElementById("cust-ings"); const stepsEl = document.getElementById("cust-steps");
+    const idEl = document.getElementById("edit-recipe-id");
+    const titleEl = document.getElementById("cust-title");
+    const catEl = document.getElementById("cust-cat");
+    const servEl = document.getElementById("cust-servings");
+    const timeEl = document.getElementById("cust-time");
+    const stepsEl = document.getElementById("cust-steps");
+
     if (recipeId) {
-      const r = state.ownRecipes.find(x => x.id === recipeId); if (!r) return;
-      idEl.value = r.id; document.getElementById("editor-modal-title").textContent = "✏️ Saját recept módosítása"; document.getElementById("editor-save-btn").textContent = "Módosítások mentése";
-      titleEl.value = r.title || ""; catEl.value = r.category || "Magyaros"; servEl.value = r.servings || 4; timeEl.value = r.time || "45 perc";
-      ingsEl.value = (r.ingredients || []).map(i => `${i.name}; ${i.qty}; ${i.unit}`).join("\n"); stepsEl.value = r.steps || "";
+      const r = state.ownRecipes.find(x => x.id === recipeId);
+      if (!r) return;
+      idEl.value = r.id;
+      document.getElementById("editor-modal-title").textContent = "✏️ Saját recept módosítása";
+      document.getElementById("editor-save-btn").textContent = "Módosítások mentése";
+      titleEl.value = r.title || "";
+      catEl.value = r.category || "Magyaros";
+      servEl.value = r.servings || 4;
+      timeEl.value = r.time || "45 perc";
+      stepsEl.value = r.steps || "";
+      editorIngredients = (r.ingredients && r.ingredients.length ? r.ingredients : [createEmptyIngredientRow()]).map(i => ({
+        rowId: "ingrow-" + Date.now() + "-" + Math.random().toString(16).slice(2, 6),
+        name: i.name || "",
+        qty: parseFloat(i.qty) || 1,
+        unit: i.unit || "kg",
+        unitTouched: true
+      }));
     } else {
-      idEl.value = ""; document.getElementById("editor-modal-title").textContent = "✍️ Új saját recept"; document.getElementById("editor-save-btn").textContent = "Mentés";
-      titleEl.value = ""; catEl.value = "Magyaros"; servEl.value = "4"; timeEl.value = "45 perc"; ingsEl.value = ""; stepsEl.value = "";
+      idEl.value = "";
+      document.getElementById("editor-modal-title").textContent = "✍️ Új saját recept";
+      document.getElementById("editor-save-btn").textContent = "Mentés";
+      titleEl.value = "";
+      catEl.value = "Magyaros";
+      servEl.value = "4";
+      timeEl.value = "45 perc";
+      stepsEl.value = "";
+      editorIngredients = [createEmptyIngredientRow()];
     }
+
+    renderEditorIngredientRows();
     document.getElementById("custom-modal").classList.add("open");
   }
-  function closeRecipeEditorModal() { document.getElementById("custom-modal").classList.remove("open"); }
+  function closeRecipeEditorModal() { activeEditorDropdownRow = null; document.getElementById("custom-modal").classList.remove("open"); }
+
   function saveRecipeFromEditor() {
-    const editId = document.getElementById("edit-recipe-id").value.trim(); const title = document.getElementById("cust-title").value.trim();
-    const cat = document.getElementById("cust-cat").value; const servings = parseInt(document.getElementById("cust-servings").value, 10) || 4;
-    const time = document.getElementById("cust-time").value.trim() || "45 perc"; const lines = document.getElementById("cust-ings").value.split("\n").map(l => l.trim()).filter(Boolean);
+    const editId = document.getElementById("edit-recipe-id").value.trim();
+    const title = document.getElementById("cust-title").value.trim();
+    const cat = document.getElementById("cust-cat").value;
+    const servings = parseInt(document.getElementById("cust-servings").value, 10) || 4;
+    const time = document.getElementById("cust-time").value.trim() || "45 perc";
     const steps = document.getElementById("cust-steps").value.trim() || "Saját recept.";
-    if (!title || !lines.length) return showMessage("Add meg az étel nevét és legalább egy hozzávalót!");
-    const ingredients = lines.map(line => { const p = line.split(";").map(x => x.trim()); return { name: p[0] || "Alapanyag", qty: parseFloat(p[1]) || 1, unit: p[2] || "db" }; });
-    if (editId) { const idx = state.ownRecipes.findIndex(r => r.id === editId); if (idx !== -1) state.ownRecipes[idx] = { ...state.ownRecipes[idx], title, category: cat, tags: [cat, "Magyaros"], servings, time, ingredients, steps }; }
-    else state.ownRecipes.unshift({ id: "own-" + Date.now(), title, category: cat, tags: [cat, "Magyaros"], time, servings, icon: "👨‍🍳", ingredients, steps, originType: "custom" });
+
+    const ingredients = editorIngredients
+      .map(row => ({
+        name: (row.name || "").trim(),
+        qty: parseFloat(row.qty) > 0 ? parseFloat(row.qty) : 1,
+        unit: row.unit || "db"
+      }))
+      .filter(i => i.name.length > 0);
+
+    if (!title || !ingredients.length) {
+      return showMessage("Add meg az étel nevét és válassz ki legalább egy hozzávalót!");
+    }
+
+    if (editId) {
+      const idx = state.ownRecipes.findIndex(r => r.id === editId);
+      if (idx !== -1) {
+        state.ownRecipes[idx] = { ...state.ownRecipes[idx], title, category: cat, tags: [cat, "Magyaros"], servings, time, ingredients, steps };
+      }
+    } else {
+      state.ownRecipes.unshift({
+        id: "own-" + Date.now(),
+        title,
+        category: cat,
+        tags: [cat, "Magyaros"],
+        time,
+        servings,
+        icon: "👨‍🍳",
+        ingredients,
+        steps,
+        originType: "custom"
+      });
+    }
+
     saveState(); closeRecipeEditorModal(); updateCartBadges(); renderExclusions(); renderRecipes(); renderOwnRecipes();
   }
+
   function saveCatalogRecipeToOwn(recipeId) {
     const r = CATALOG_100.find(x => x.id === recipeId); if (!r) return;
     if (state.ownRecipes.some(x => x.sourceId === r.id)) { switchTab("own"); return; }
