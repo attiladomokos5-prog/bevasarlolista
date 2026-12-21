@@ -767,25 +767,59 @@
 
   function slugId(str) { return "ing-" + str.toLowerCase().trim().replace(/[^a-z0-9áéíóöőúüű]+/gi, "_"); }
 
-  function getSelectableCatalog() {
-    const map = new Map();
-    const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
-    GVH_ARFIGYELO_CATALOG.forEach(v => {
-      const entry = STORE_PRICE_DB[v.priceKey];
-      const vals = entry ? activeIds.map(id => entry.prices?.[id]).filter(x => typeof x === "number") : [];
-      const best = vals.length ? Math.round(Math.min(...vals) / (entry.per || 1)) : null;
-      map.set(v.name.toLowerCase(), { name: v.name, unit: v.unit, price: best, source: "GVH" });
-    });
-    externalGvhItems.forEach(item => {
-      const k = item.name.trim().toLowerCase();
-      if (k) map.set(k, item);
-    });
-    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, "hu"));
-  }
+ function foldHungarianKey(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
 
-  function getAllExclusionItems() {
-    return getSelectableCatalog().map(item => ({ id: slugId(item.name), label: item.name, match: item.name.toLowerCase() }));
-  }
+function getSelectableCatalog() {
+  const byKey = new Map();
+  const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
+
+  // 1. Alapkatalógus (szép magyar megnevezések + becsült/aktuális ár)
+  GVH_ARFIGYELO_CATALOG.forEach(v => {
+    const entry = STORE_PRICE_DB[v.priceKey];
+    const vals = entry ? activeIds.map(id => entry.prices?.[id]).filter(x => typeof x === "number") : [];
+    const best = vals.length ? Math.round(Math.min(...vals) / (entry.per || 1)) : null;
+    const dedupKey = v.priceKey || foldHungarianKey(v.name);
+
+    byKey.set(dedupKey, {
+      name: v.name,
+      unit: v.unit,
+      price: best,
+      source: "GVH"
+    });
+  });
+
+  // 2. gvh_arak.json tételei: ugyanarra a kulcsra olvasztjuk, ne írjuk felül a szép nevet nyers kulccsal
+  externalGvhItems.forEach(item => {
+    const rawName = String(item.name || "").trim();
+    if (!rawName) return;
+
+    const mappedKey = normalizePriceKey(rawName) || foldHungarianKey(rawName);
+    const existing = byKey.get(mappedKey);
+
+    if (existing) {
+      byKey.set(mappedKey, {
+        ...existing,
+        unit: item.unit || existing.unit,
+        price: item.price ?? existing.price,
+        source: item.source || existing.source
+      });
+    } else {
+      byKey.set(mappedKey, {
+        ...item,
+        name: rawName
+      });
+    }
+  });
+
+  return [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name, "hu"));
+}
 
   function renderExclusions() {
     const allItems = getAllExclusionItems();
