@@ -150,10 +150,10 @@
     .promo-price { font-size: 1.15rem; font-weight: 800; color: var(--primary-dark); }
     .promo-old { text-decoration: line-through; color: var(--muted); font-size: 0.82rem; margin-left: 6px; }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 50; padding: 6px 2px; }
-    .bottom-btn { border: none; background: transparent; color: var(--muted); font-size: 0.68rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; cursor: pointer; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(6, 1fr); z-index: 50; padding: 6px 2px; }
+    .bottom-btn { border: none; background: transparent; color: var(--muted); font-size: 0.65rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; cursor: pointer; }
     .bottom-btn.active { color: var(--primary-dark); }
-    .bottom-btn span.ico { font-size: 1.15rem; }
+    .bottom-btn span.ico { font-size: 1.1rem; }
 
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
@@ -185,6 +185,7 @@
     <button class="nav-btn" data-tab="shopping" onclick="switchTab('shopping')">🧾 Bevásárlólista <span class="badge-count" id="nav-list-count">0</span></button>
     <button class="nav-btn" data-tab="promos" onclick="switchTab('promos')">🏷️ Bolti akciók</button>
     <button class="nav-btn" data-tab="stores" onclick="switchTab('stores')">🏪 Boltok (<span id="nav-store-count">11</span>)</button>
+    <button class="nav-btn" data-tab="reviews" onclick="switchTab('reviews')">💬 Vélemények <span class="badge-count" id="nav-reviews-count">0</span></button>
   </nav>
   <button class="btn btn-primary btn-sm" onclick="openRecipeEditorModal()">+ Saját recept</button>
 </header>
@@ -323,6 +324,42 @@
           <div class="stores-grid" id="stores-grid"></div>
         </div>
       </section>
+
+      <section id="tab-reviews" class="tab-panel">
+        <div class="card">
+          <div class="card-title">
+            <span>💬 Vélemények az oldalról</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="exportReviewsJson()">⬇️ Export JSON</button>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                ⬆️ Import
+                <input type="file" accept=".json,application/json" style="display:none;" onchange="importReviewsJson(event)" />
+              </label>
+            </div>
+          </div>
+
+          <div class="summary-banner" id="reviews-summary"></div>
+
+          <div style="display:grid; gap:10px; margin-bottom:16px;">
+            <div style="display:grid; grid-template-columns:1fr 180px; gap:8px;">
+              <input type="text" id="review-author" placeholder="Név vagy becenév (opcionális)" />
+              <select id="review-rating">
+                <option value="5">★★★★★ (5/5)</option>
+                <option value="4">★★★★☆ (4/5)</option>
+                <option value="3">★★★☆☆ (3/5)</option>
+                <option value="2">★★☆☆☆ (2/5)</option>
+                <option value="1">★☆☆☆☆ (1/5)</option>
+              </select>
+            </div>
+            <textarea id="review-text" rows="3" placeholder="Mit szeretsz az oldalon, mi hiányzik, vagy melyik bolt/árucikk szűrése javítható?"></textarea>
+            <div style="display:flex; justify-content:flex-end;">
+              <button class="btn btn-primary" onclick="addSiteReview()">Vélemény mentése</button>
+            </div>
+          </div>
+
+          <div id="reviews-list"></div>
+        </div>
+      </section>
     </main>
 
     <aside class="sidebar-panel">
@@ -338,6 +375,7 @@
   <button class="bottom-btn" data-tab="shopping" onclick="switchTab('shopping')"><span class="ico">🧾</span><span>Lista (<span id="mob-list-count">0</span>)</span></button>
   <button class="bottom-btn" data-tab="promos" onclick="switchTab('promos')"><span class="ico">🏷️</span><span>Akciók</span></button>
   <button class="bottom-btn" data-tab="stores" onclick="switchTab('stores')"><span class="ico">🏪</span><span>Boltok</span></button>
+  <button class="bottom-btn" data-tab="reviews" onclick="switchTab('reviews')"><span class="ico">💬</span><span>Vélemény</span></button>
 </nav>
 
 <div class="modal-backdrop" id="custom-modal">
@@ -364,6 +402,7 @@
 <script>
   function showMessage(text) { document.getElementById("msg-modal-text").textContent = text; document.getElementById("msg-modal").classList.add("open"); }
   function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+  function cloneData(obj) { return typeof structuredClone === "function" ? structuredClone(obj) : JSON.parse(JSON.stringify(obj)); }
 
   const STORES = [
     { id: "lidl", name: "Lidl", color: "#0050aa" }, { id: "aldi", name: "Aldi", color: "#00205b" },
@@ -374,9 +413,7 @@
     { id: "kifli", name: "Kifli.hu", color: "#689f38" }
   ];
 
-  // Mind a 104 árucikk az Árucikkek.docx-ból, külön % / típus árkulcsokkal
   const GVH_ARFIGYELO_CATALOG = [
-    // Tej termékek
     { name: "Pasztőrözött ESL tej, 2,8% zsírtart.", unit: "l", priceKey: "esl_tej_2_8" },
     { name: "Pasztőrözött ESL tej, 1,5% zsírtart.", unit: "l", priceKey: "esl_tej_1_5" },
     { name: "UHT tej dobozban, 2,8% zsírtart.", unit: "l", priceKey: "uht_tej_2_8" },
@@ -407,8 +444,6 @@
     { name: "Főzőtejszín", unit: "ml", priceKey: "fozotejszin" },
     { name: "Habtejszín", unit: "ml", priceKey: "habtejszin" },
     { name: "Túródesszert", unit: "g", priceKey: "turodesszert" },
-
-    // Hús, hal, felvágott
     { name: "Sertéscomb", unit: "kg", priceKey: "sertescomb" },
     { name: "Sertéskaraj", unit: "kg", priceKey: "serteskaraj" },
     { name: "Darált sertéshús", unit: "kg", priceKey: "daralt_serteshus" },
@@ -434,8 +469,6 @@
     { name: "Pontyszelet", unit: "kg", priceKey: "pontyszelet" },
     { name: "Harcsafilé", unit: "kg", priceKey: "harcsafile" },
     { name: "Tengeri halfilé", unit: "kg", priceKey: "tengeri_halfile" },
-
-    // Zöldség, gyümölcs (+ pékáru a dokumentum szerinti csoportban)
     { name: "Alma", unit: "kg", priceKey: "alma" },
     { name: "Körte", unit: "kg", priceKey: "korte" },
     { name: "Földieper", unit: "kg", priceKey: "foldieper" },
@@ -463,8 +496,6 @@
     { name: "Teljes kiőrlésű kenyér, cipó és vekni", unit: "kg", priceKey: "tk_kenyer" },
     { name: "Rozsos kenyér, cipó és vekni", unit: "kg", priceKey: "rozsos_kenyer" },
     { name: "Zsemle", unit: "db", priceKey: "zsemle" },
-
-    // Tartós élelmiszerek, italok
     { name: "Száraztészta", unit: "g", priceKey: "szarazteszta" },
     { name: "Háztartási keksz", unit: "g", priceKey: "haztartasi_keksz" },
     { name: "Étolaj, napraforgó", unit: "l", priceKey: "napraforgo_etolaj" },
@@ -491,134 +522,80 @@
 
   function makeStorePrices(base) {
     return {
-      lidl: Math.round(base * 0.96),
-      aldi: Math.round(base * 0.98),
-      spar: Math.round(base * 1.09),
-      tesco: Math.round(base * 1.02),
-      penny: Math.round(base * 0.94),
-      auchan: Math.round(base * 1.00),
-      cba: Math.round(base * 1.13),
-      coop: Math.round(base * 1.15),
-      real: Math.round(base * 1.11),
-      ecofamily: Math.round(base * 1.04),
-      kifli: Math.round(base * 1.20)
+      lidl: Math.round(base * 0.96), aldi: Math.round(base * 0.98), spar: Math.round(base * 1.09),
+      tesco: Math.round(base * 1.02), penny: Math.round(base * 0.94), auchan: Math.round(base * 1.00),
+      cba: Math.round(base * 1.13), coop: Math.round(base * 1.15), real: Math.round(base * 1.11),
+      ecofamily: Math.round(base * 1.04), kifli: Math.round(base * 1.20)
     };
   }
 
-  // Becsült alapárak (a gvh_arak.json import felülírja)
   const FALLBACK_PRICE_DB = {
-    esl_tej_2_8: { unit: "l", prices: makeStorePrices(429) },
-    esl_tej_1_5: { unit: "l", prices: makeStorePrices(399) },
-    uht_tej_2_8: { unit: "l", prices: makeStorePrices(369) },
-    uht_tej_1_5: { unit: "l", prices: makeStorePrices(345) },
-    tejfol_20: { unit: "g", per: 100, prices: makeStorePrices(185) },
-    tejfol_12: { unit: "g", per: 100, prices: makeStorePrices(155) },
-    natur_joghurt: { unit: "kg", prices: makeStorePrices(1090) },
-    kefir: { unit: "kg", prices: makeStorePrices(1150) },
-    tehenturo: { unit: "kg", prices: makeStorePrices(1990) },
-    gyumolcsjoghurt: { unit: "kg", prices: makeStorePrices(1390) },
-    trappista_tomb: { unit: "kg", prices: makeStorePrices(2790) },
-    trappista_darabolt: { unit: "kg", prices: makeStorePrices(2990) },
-    trappista_szeletelt: { unit: "kg", prices: makeStorePrices(3290) },
-    ementali: { unit: "kg", prices: makeStorePrices(4490) },
-    cheddar: { unit: "kg", prices: makeStorePrices(4690) },
-    gouda: { unit: "kg", prices: makeStorePrices(3890) },
-    edami: { unit: "kg", prices: makeStorePrices(3690) },
-    camambert: { unit: "kg", prices: makeStorePrices(4990) },
-    brie: { unit: "kg", prices: makeStorePrices(5190) },
-    feta: { unit: "kg", prices: makeStorePrices(4390) },
-    mozzarella: { unit: "kg", prices: makeStorePrices(3790) },
-    omlesztett_sajt: { unit: "kg", prices: makeStorePrices(3190) },
-    margarin: { unit: "kg", prices: makeStorePrices(1290) },
-    vaj: { unit: "kg", prices: makeStorePrices(3690) },
-    vajkrem: { unit: "g", per: 100, prices: makeStorePrices(379) },
-    sutomargarin: { unit: "kg", prices: makeStorePrices(1140) },
-    tojas: { unit: "db", prices: makeStorePrices(79) },
-    fozotejszin: { unit: "l", prices: makeStorePrices(1490) },
-    habtejszin: { unit: "l", prices: makeStorePrices(1790) },
-    turodesszert: { unit: "kg", prices: makeStorePrices(2490) },
-
-    sertescomb: { unit: "kg", prices: makeStorePrices(1890) },
-    serteskaraj: { unit: "kg", prices: makeStorePrices(2150) },
-    daralt_serteshus: { unit: "kg", prices: makeStorePrices(1990) },
-    sertesoldalas: { unit: "kg", prices: makeStorePrices(2290) },
-    sertestarja: { unit: "kg", prices: makeStorePrices(2390) },
-    egesz_csirke: { unit: "kg", prices: makeStorePrices(1290) },
-    csirkemellfile: { unit: "kg", prices: makeStorePrices(2050) },
-    csirkecomb: { unit: "kg", prices: makeStorePrices(1290) },
-    csirkeszarny: { unit: "kg", prices: makeStorePrices(1190) },
-    pulykamellfile: { unit: "kg", prices: makeStorePrices(2590) },
-    marhalabszar: { unit: "kg", prices: makeStorePrices(3990) },
-    daralt_marhahus: { unit: "kg", prices: makeStorePrices(3490) },
-    feherpecsenye: { unit: "kg", prices: makeStorePrices(2490) },
-    serteszsir: { unit: "kg", prices: makeStorePrices(1290) },
-    virsli: { unit: "kg", prices: makeStorePrices(2690) },
-    parizsi: { unit: "kg", prices: makeStorePrices(1890) },
-    teliszalami: { unit: "kg", prices: makeStorePrices(5490) },
-    pulykamell_sonka: { unit: "kg", prices: makeStorePrices(3390) },
-    sonka_sertescomb: { unit: "kg", prices: makeStorePrices(3190) },
-    szarazkolbasz: { unit: "kg", prices: makeStorePrices(3790) },
-    csaszarszalonna: { unit: "kg", prices: makeStorePrices(2890) },
-    kolozsvari_szalonna: { unit: "kg", prices: makeStorePrices(3290) },
-    pontyszelet: { unit: "kg", prices: makeStorePrices(3490) },
-    harcsafile: { unit: "kg", prices: makeStorePrices(4990) },
-    tengeri_halfile: { unit: "kg", prices: makeStorePrices(3890) },
-
-    alma: { unit: "kg", prices: makeStorePrices(590) },
-    korte: { unit: "kg", prices: makeStorePrices(790) },
-    foldieper: { unit: "kg", prices: makeStorePrices(2490) },
-    banan: { unit: "kg", prices: makeStorePrices(690) },
-    citrom: { unit: "kg", prices: makeStorePrices(790) },
-    narancs: { unit: "kg", prices: makeStorePrices(690) },
-    paradicsom: { unit: "kg", prices: makeStorePrices(990) },
-    zoldpaprika: { unit: "kg", prices: makeStorePrices(1190) },
-    sargarepa: { unit: "kg", prices: makeStorePrices(399) },
-    petrezselyemgyoker: { unit: "kg", prices: makeStorePrices(1190) },
-    uborka: { unit: "kg", prices: makeStorePrices(890) },
-    fokhagyma: { unit: "kg", prices: makeStorePrices(1890) },
-    voroshagyma: { unit: "kg", prices: makeStorePrices(379) },
-    etkezesi_burgonya: { unit: "kg", prices: makeStorePrices(339) },
-    etkezesi_ujburgonya: { unit: "kg", prices: makeStorePrices(590) },
-    fejes_kaposzta: { unit: "kg", prices: makeStorePrices(349) },
-    kelkaposzta: { unit: "kg", prices: makeStorePrices(449) },
-    karfiol: { unit: "kg", prices: makeStorePrices(690) },
-    brokkoli: { unit: "kg", prices: makeStorePrices(990) },
-    fagy_zoldborso: { unit: "kg", prices: makeStorePrices(1090) },
-    hasabburgonya: { unit: "kg", prices: makeStorePrices(990) },
-    fagy_brokkoli: { unit: "kg", prices: makeStorePrices(1190) },
-    feher_kenyer: { unit: "kg", prices: makeStorePrices(720) },
-    felbarna_kenyer: { unit: "kg", prices: makeStorePrices(790) },
-    tk_kenyer: { unit: "kg", prices: makeStorePrices(990) },
-    rozsos_kenyer: { unit: "kg", prices: makeStorePrices(940) },
-    zsemle: { unit: "db", prices: makeStorePrices(79) },
-
-    szarazteszta: { unit: "g", per: 500, prices: makeStorePrices(419) },
-    haztartasi_keksz: { unit: "kg", prices: makeStorePrices(1490) },
-    napraforgo_etolaj: { unit: "l", prices: makeStorePrices(699) },
-    finomliszt: { unit: "kg", prices: makeStorePrices(239) },
-    retesliszt: { unit: "kg", prices: makeStorePrices(259) },
-    kristalycukor: { unit: "kg", prices: makeStorePrices(419) },
-    porcukor: { unit: "kg", prices: makeStorePrices(499) },
-    extra_szuz_olivaolaj: { unit: "l", prices: makeStorePrices(4490) },
-    olivapogacsa_olaj: { unit: "l", prices: makeStorePrices(2790) },
-    csemegekukorica: { unit: "kg", prices: makeStorePrices(1590) },
-    csemegeuborka: { unit: "kg", prices: makeStorePrices(1390) },
-    narancsle: { unit: "l", prices: makeStorePrices(690) },
-    almale: { unit: "l", prices: makeStorePrices(549) },
-    asvanyviz: { unit: "l", prices: makeStorePrices(99) },
-    rizs: { unit: "kg", prices: makeStorePrices(599) },
-    lencse: { unit: "kg", prices: makeStorePrices(990) },
-    foldimogyoro: { unit: "kg", prices: makeStorePrices(1990) },
-    orolt_kave: { unit: "kg", prices: makeStorePrices(4990) },
-    tea: { unit: "kg", prices: makeStorePrices(6990) },
-    szemes_kave: { unit: "kg", prices: makeStorePrices(5690) },
-    kakaopor_10_12: { unit: "kg", prices: makeStorePrices(3490) },
-    kakaopor_20_22: { unit: "kg", prices: makeStorePrices(4990) }
+    esl_tej_2_8: { unit: "l", prices: makeStorePrices(429) }, esl_tej_1_5: { unit: "l", prices: makeStorePrices(399) },
+    uht_tej_2_8: { unit: "l", prices: makeStorePrices(369) }, uht_tej_1_5: { unit: "l", prices: makeStorePrices(345) },
+    tejfol_20: { unit: "g", per: 100, prices: makeStorePrices(185) }, tejfol_12: { unit: "g", per: 100, prices: makeStorePrices(155) },
+    natur_joghurt: { unit: "kg", prices: makeStorePrices(1090) }, kefir: { unit: "kg", prices: makeStorePrices(1150) },
+    tehenturo: { unit: "kg", prices: makeStorePrices(1990) }, gyumolcsjoghurt: { unit: "kg", prices: makeStorePrices(1390) },
+    trappista_tomb: { unit: "kg", prices: makeStorePrices(2790) }, trappista_darabolt: { unit: "kg", prices: makeStorePrices(2990) },
+    trappista_szeletelt: { unit: "kg", prices: makeStorePrices(3290) }, ementali: { unit: "kg", prices: makeStorePrices(4490) },
+    cheddar: { unit: "kg", prices: makeStorePrices(4690) }, gouda: { unit: "kg", prices: makeStorePrices(3890) },
+    edami: { unit: "kg", prices: makeStorePrices(3690) }, camambert: { unit: "kg", prices: makeStorePrices(4990) },
+    brie: { unit: "kg", prices: makeStorePrices(5190) }, feta: { unit: "kg", prices: makeStorePrices(4390) },
+    mozzarella: { unit: "kg", prices: makeStorePrices(3790) }, omlesztett_sajt: { unit: "kg", prices: makeStorePrices(3190) },
+    margarin: { unit: "kg", prices: makeStorePrices(1290) }, vaj: { unit: "kg", prices: makeStorePrices(3690) },
+    vajkrem: { unit: "g", per: 100, prices: makeStorePrices(379) }, sutomargarin: { unit: "kg", prices: makeStorePrices(1140) },
+    tojas: { unit: "db", prices: makeStorePrices(79) }, fozotejszin: { unit: "l", prices: makeStorePrices(1490) },
+    habtejszin: { unit: "l", prices: makeStorePrices(1790) }, turodesszert: { unit: "kg", prices: makeStorePrices(2490) },
+    sertescomb: { unit: "kg", prices: makeStorePrices(1890) }, serteskaraj: { unit: "kg", prices: makeStorePrices(2150) },
+    daralt_serteshus: { unit: "kg", prices: makeStorePrices(1990) }, sertesoldalas: { unit: "kg", prices: makeStorePrices(2290) },
+    sertestarja: { unit: "kg", prices: makeStorePrices(2390) }, egesz_csirke: { unit: "kg", prices: makeStorePrices(1290) },
+    csirkemellfile: { unit: "kg", prices: makeStorePrices(2050) }, csirkecomb: { unit: "kg", prices: makeStorePrices(1290) },
+    csirkeszarny: { unit: "kg", prices: makeStorePrices(1190) }, pulykamellfile: { unit: "kg", prices: makeStorePrices(2590) },
+    marhalabszar: { unit: "kg", prices: makeStorePrices(3990) }, daralt_marhahus: { unit: "kg", prices: makeStorePrices(3490) },
+    feherpecsenye: { unit: "kg", prices: makeStorePrices(2490) }, serteszsir: { unit: "kg", prices: makeStorePrices(1290) },
+    virsli: { unit: "kg", prices: makeStorePrices(2690) }, parizsi: { unit: "kg", prices: makeStorePrices(1890) },
+    teliszalami: { unit: "kg", prices: makeStorePrices(5490) }, pulykamell_sonka: { unit: "kg", prices: makeStorePrices(3390) },
+    sonka_sertescomb: { unit: "kg", prices: makeStorePrices(3190) }, szarazkolbasz: { unit: "kg", prices: makeStorePrices(3790) },
+    csaszarszalonna: { unit: "kg", prices: makeStorePrices(2890) }, kolozsvari_szalonna: { unit: "kg", prices: makeStorePrices(3290) },
+    pontyszelet: { unit: "kg", prices: makeStorePrices(3490) }, harcsafile: { unit: "kg", prices: makeStorePrices(4990) },
+    tengeri_halfile: { unit: "kg", prices: makeStorePrices(3890) }, alma: { unit: "kg", prices: makeStorePrices(590) },
+    korte: { unit: "kg", prices: makeStorePrices(790) }, foldieper: { unit: "kg", prices: makeStorePrices(2490) },
+    banan: { unit: "kg", prices: makeStorePrices(690) }, citrom: { unit: "kg", prices: makeStorePrices(790) },
+    narancs: { unit: "kg", prices: makeStorePrices(690) }, paradicsom: { unit: "kg", prices: makeStorePrices(990) },
+    zoldpaprika: { unit: "kg", prices: makeStorePrices(1190) }, sargarepa: { unit: "kg", prices: makeStorePrices(399) },
+    petrezselyemgyoker: { unit: "kg", prices: makeStorePrices(1190) }, uborka: { unit: "kg", prices: makeStorePrices(890) },
+    fokhagyma: { unit: "kg", prices: makeStorePrices(1890) }, voroshagyma: { unit: "kg", prices: makeStorePrices(379) },
+    etkezesi_burgonya: { unit: "kg", prices: makeStorePrices(339) }, etkezesi_ujburgonya: { unit: "kg", prices: makeStorePrices(590) },
+    fejes_kaposzta: { unit: "kg", prices: makeStorePrices(349) }, kelkaposzta: { unit: "kg", prices: makeStorePrices(449) },
+    karfiol: { unit: "kg", prices: makeStorePrices(690) }, brokkoli: { unit: "kg", prices: makeStorePrices(990) },
+    fagy_zoldborso: { unit: "kg", prices: makeStorePrices(1090) }, hasabburgonya: { unit: "kg", prices: makeStorePrices(990) },
+    fagy_brokkoli: { unit: "kg", prices: makeStorePrices(1190) }, feher_kenyer: { unit: "kg", prices: makeStorePrices(720) },
+    felbarna_kenyer: { unit: "kg", prices: makeStorePrices(790) }, tk_kenyer: { unit: "kg", prices: makeStorePrices(990) },
+    rozsos_kenyer: { unit: "kg", prices: makeStorePrices(940) }, zsemle: { unit: "db", prices: makeStorePrices(79) },
+    szarazteszta: { unit: "g", per: 500, prices: makeStorePrices(419) }, haztartasi_keksz: { unit: "kg", prices: makeStorePrices(1490) },
+    napraforgo_etolaj: { unit: "l", prices: makeStorePrices(699) }, finomliszt: { unit: "kg", prices: makeStorePrices(239) },
+    retesliszt: { unit: "kg", prices: makeStorePrices(259) }, kristalycukor: { unit: "kg", prices: makeStorePrices(419) },
+    porcukor: { unit: "kg", prices: makeStorePrices(499) }, extra_szuz_olivaolaj: { unit: "l", prices: makeStorePrices(4490) },
+    olivapogacsa_olaj: { unit: "l", prices: makeStorePrices(2790) }, csemegekukorica: { unit: "kg", prices: makeStorePrices(1590) },
+    csemegeuborka: { unit: "kg", prices: makeStorePrices(1390) }, narancsle: { unit: "l", prices: makeStorePrices(690) },
+    almale: { unit: "l", prices: makeStorePrices(549) }, asvanyviz: { unit: "l", prices: makeStorePrices(99) },
+    rizs: { unit: "kg", prices: makeStorePrices(599) }, lencse: { unit: "kg", prices: makeStorePrices(990) },
+    foldimogyoro: { unit: "kg", prices: makeStorePrices(1990) }, orolt_kave: { unit: "kg", prices: makeStorePrices(4990) },
+    tea: { unit: "kg", prices: makeStorePrices(6990) }, szemes_kave: { unit: "kg", prices: makeStorePrices(5690) },
+    kakaopor_10_12: { unit: "kg", prices: makeStorePrices(3490) }, kakaopor_20_22: { unit: "kg", prices: makeStorePrices(4990) }
   };
 
-  let STORE_PRICE_DB = structuredClone(FALLBACK_PRICE_DB);
+  let STORE_PRICE_DB = cloneData(FALLBACK_PRICE_DB);
   let externalGvhItems = [];
   let priceMeta = { updatedAt: "2026. 12. 18. 12:45", sourceLabel: "GVH katalógus (104 tétel, becsült alapárak)", isLiveJson: false };
+
+  function foldHungarianKey(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "");
+  }
 
   function normalizePriceKey(name) {
     const n = String(name || "").toLowerCase().trim();
@@ -644,6 +621,8 @@
     if (n.includes("vaj")) return "vaj";
     if (n.includes("túró")) return "tehenturo";
     if (n.includes("rizs")) return "rizs";
+    const folded = foldHungarianKey(n);
+    if (folded in STORE_PRICE_DB) return folded;
     return Object.keys(STORE_PRICE_DB).find(k => n.includes(k)) || null;
   }
 
@@ -653,11 +632,11 @@
 
   function applyPriceJsonData(data, originNote) {
     if (!data?.items) throw new Error("Érvénytelen JSON");
-    const merged = structuredClone(FALLBACK_PRICE_DB);
+    const merged = cloneData(FALLBACK_PRICE_DB);
     const parsedItems = [];
     Object.entries(data.items).forEach(([k, entry]) => {
       const cleanName = k.trim();
-      const key = normalizePriceKey(cleanName) || cleanName.toLowerCase();
+      const key = normalizePriceKey(cleanName) || foldHungarianKey(cleanName);
       if (entry?.prices) {
         merged[key] = {
           unit: entry.unit || merged[key]?.unit || "kg",
@@ -683,7 +662,7 @@
     if (window.location.protocol === "file:") {
       const cached = localStorage.getItem("brt_cached_gvh_json");
       if (cached) { try { const p = JSON.parse(cached); applyPriceJsonData(p.data, (p.originNote || "JSON") + " (gyorsítótár)"); return; } catch (_) {} }
-      renderPriceStatusBar();
+      renderPriceStatusBar(); renderExclusions();
       if (showFeedback) showMessage("Helyi file:// módban a JSON importálást használd.");
       return;
     }
@@ -692,7 +671,7 @@
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       applyPriceJsonData(await resp.json(), "GVH Árfigyelő napi JSON");
       if (showFeedback) showMessage("Friss GVH árak betöltve!");
-    } catch (_) { renderPriceStatusBar(); if (showFeedback) showMessage("Becsült alap-katalógus aktív."); }
+    } catch (_) { renderPriceStatusBar(); renderExclusions(); if (showFeedback) showMessage("Becsült alap-katalógus aktív."); }
   }
 
   function handleJsonFileUpload(e) {
@@ -737,20 +716,39 @@
     { id: "p4", store: "spar", name: "Margarin (500 g)", qty: 500, unit: "g", price: 549, oldPrice: 699, badge: "SuperShop" }
   ];
 
+  function safeParseJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed ?? fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
   function loadOwnRecipesInitial() {
     for (const key of ["brt_own_recipes", "brt_saved_recipes", "brt_custom_recipes"]) {
-      const raw = localStorage.getItem(key);
-      if (raw) { try { return JSON.parse(raw); } catch (_) {} }
+      const parsed = safeParseJson(key, null);
+      if (Array.isArray(parsed)) return parsed;
     }
     return [];
   }
 
+  const REVIEWS_STORAGE_KEY = "brt_site_reviews_v1";
+  let siteReviews = safeParseJson(REVIEWS_STORAGE_KEY, []);
+  if (!Array.isArray(siteReviews)) siteReviews = [];
+
+  const savedStores = safeParseJson("brt_stores", null);
+  const savedExcl = safeParseJson("brt_excl", null);
+  const savedShopping = safeParseJson("brt_shopping", null);
+
   let state = {
     activeTab: "recipes", selectedCategory: "Összes", servings: 2, days: 1,
-    activeStores: JSON.parse(localStorage.getItem("brt_stores")) || STORES.map(s => s.id),
-    exclusions: JSON.parse(localStorage.getItem("brt_excl")) || [],
+    activeStores: Array.isArray(savedStores) && savedStores.length ? savedStores : STORES.map(s => s.id),
+    exclusions: Array.isArray(savedExcl) ? savedExcl : [],
     ownRecipes: loadOwnRecipesInitial(),
-    shoppingList: JSON.parse(localStorage.getItem("brt_shopping")) || [],
+    shoppingList: Array.isArray(savedShopping) ? savedShopping : [],
     shoppingView: "items", singleStoreFocus: ""
   };
 
@@ -765,82 +763,95 @@
     localStorage.setItem("brt_shopping", JSON.stringify(state.shoppingList));
   }
 
-  function slugId(str) { return "ing-" + str.toLowerCase().trim().replace(/[^a-z0-9áéíóöőúüű]+/gi, "_"); }
+  function saveSiteReviews() {
+    localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(siteReviews));
+  }
 
- function foldHungarianKey(str) {
-  return String(str || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-}
+  function slugId(str) { return "ing-" + foldHungarianKey(str); }
 
-function getSelectableCatalog() {
-  const byKey = new Map();
-  const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
+  function getSelectableCatalog() {
+    const byKey = new Map();
+    const activeIds = state.activeStores.length ? state.activeStores : STORES.map(s => s.id);
 
-  // 1. Alapkatalógus (szép magyar megnevezések + becsült/aktuális ár)
-  GVH_ARFIGYELO_CATALOG.forEach(v => {
-    const entry = STORE_PRICE_DB[v.priceKey];
-    const vals = entry ? activeIds.map(id => entry.prices?.[id]).filter(x => typeof x === "number") : [];
-    const best = vals.length ? Math.round(Math.min(...vals) / (entry.per || 1)) : null;
-    const dedupKey = v.priceKey || foldHungarianKey(v.name);
-
-    byKey.set(dedupKey, {
-      name: v.name,
-      unit: v.unit,
-      price: best,
-      source: "GVH"
+    GVH_ARFIGYELO_CATALOG.forEach(v => {
+      const entry = STORE_PRICE_DB[v.priceKey];
+      const vals = entry ? activeIds.map(id => entry.prices?.[id]).filter(x => typeof x === "number") : [];
+      const best = vals.length ? Math.round(Math.min(...vals) / (entry.per || 1)) : null;
+      const dedupKey = v.priceKey || foldHungarianKey(v.name);
+      byKey.set(dedupKey, { name: v.name, unit: v.unit, price: best, source: "GVH" });
     });
-  });
 
-  // 2. gvh_arak.json tételei: ugyanarra a kulcsra olvasztjuk, ne írjuk felül a szép nevet nyers kulccsal
-  externalGvhItems.forEach(item => {
-    const rawName = String(item.name || "").trim();
-    if (!rawName) return;
+    externalGvhItems.forEach(item => {
+      const rawName = String(item.name || "").trim();
+      if (!rawName) return;
+      const mappedKey = normalizePriceKey(rawName) || foldHungarianKey(rawName);
+      const existing = byKey.get(mappedKey);
+      if (existing) {
+        byKey.set(mappedKey, {
+          ...existing,
+          unit: item.unit || existing.unit,
+          price: item.price ?? existing.price,
+          source: item.source || existing.source
+        });
+      } else {
+        byKey.set(mappedKey, { ...item, name: rawName });
+      }
+    });
 
-    const mappedKey = normalizePriceKey(rawName) || foldHungarianKey(rawName);
-    const existing = byKey.get(mappedKey);
+    return [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name, "hu"));
+  }
 
-    if (existing) {
-      byKey.set(mappedKey, {
-        ...existing,
-        unit: item.unit || existing.unit,
-        price: item.price ?? existing.price,
-        source: item.source || existing.source
-      });
-    } else {
-      byKey.set(mappedKey, {
-        ...item,
-        name: rawName
-      });
-    }
-  });
-
-  return [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name, "hu"));
-}
+  function getAllExclusionItems() {
+    const catalog = getSelectableCatalog();
+    const list = catalog.length ? catalog : GVH_ARFIGYELO_CATALOG;
+    return list.map(item => ({ id: slugId(item.name), label: item.name, match: item.name.toLowerCase() }));
+  }
 
   function renderExclusions() {
     const allItems = getAllExclusionItems();
-    const filterQ = (document.getElementById("excl-filter-desktop")?.value || document.getElementById("excl-filter-mobile")?.value || "").trim().toLowerCase();
+    const dInput = document.getElementById("excl-filter-desktop");
+    const mInput = document.getElementById("excl-filter-mobile");
+    const filterQ = ((dInput && dInput.value) || (mInput && mInput.value) || "").trim().toLowerCase();
     const visible = filterQ ? allItems.filter(i => i.label.toLowerCase().includes(filterQ)) : allItems;
-    const html = `<div class="excl-grid">${visible.map(item => `<span class="excl-chip ${state.exclusions.includes(item.id) ? "blocked" : ""}" onclick="toggleExclusion('${item.id}')">${escapeHtml(item.label)}</span>`).join("")}</div>`;
-    document.getElementById("exclusions-desktop").innerHTML = html || `<p style="font-size:0.8rem; color:var(--muted);">Nincs találat.</p>`;
-    document.getElementById("exclusions-mobile").innerHTML = html || `<p style="font-size:0.8rem; color:var(--muted);">Nincs találat.</p>`;
-    document.getElementById("excl-count-desktop").textContent = state.exclusions.length;
-    document.getElementById("excl-count-mobile").textContent = state.exclusions.length;
-    document.getElementById("excl-total-desktop").textContent = allItems.length;
-    document.getElementById("excl-total-mobile").textContent = allItems.length;
+
+    const html = visible.length
+      ? `<div class="excl-grid">${visible.map(item => `<span class="excl-chip ${state.exclusions.includes(item.id) ? "blocked" : ""}" onclick="toggleExclusion('${item.id}')">${escapeHtml(item.label)}</span>`).join("")}</div>`
+      : `<p style="font-size:0.8rem; color:var(--muted);">Nincs találat.</p>`;
+
+    const dEl = document.getElementById("exclusions-desktop");
+    const mEl = document.getElementById("exclusions-mobile");
+    if (dEl) dEl.innerHTML = html;
+    if (mEl) mEl.innerHTML = html;
+
+    const validIds = new Set(allItems.map(i => i.id));
+    const activeBlockedCount = state.exclusions.filter(id => validIds.has(id)).length;
+
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setText("excl-count-desktop", activeBlockedCount);
+    setText("excl-count-mobile", activeBlockedCount);
+    setText("excl-total-desktop", allItems.length);
+    setText("excl-total-mobile", allItems.length);
   }
 
-  function toggleExclusion(id) { state.exclusions = state.exclusions.includes(id) ? state.exclusions.filter(x => x !== id) : [...state.exclusions, id]; saveState(); renderExclusions(); renderRecipes(); }
-  function clearExclusions() { state.exclusions = []; saveState(); renderExclusions(); renderRecipes(); }
+  function toggleExclusion(id) {
+    state.exclusions = state.exclusions.includes(id) ? state.exclusions.filter(x => x !== id) : [...state.exclusions, id];
+    saveState(); renderExclusions(); renderRecipes();
+  }
+
+  function clearExclusions() {
+    state.exclusions = [];
+    const dInput = document.getElementById("excl-filter-desktop");
+    const mInput = document.getElementById("excl-filter-mobile");
+    if (dInput) dInput.value = "";
+    if (mInput) mInput.value = "";
+    saveState(); renderExclusions(); renderRecipes();
+  }
 
   function recipeHasExcludedIngredient(recipe) {
     if (!state.exclusions.length) return false;
     const allItems = getAllExclusionItems();
     const blockedMatches = state.exclusions.map(id => allItems.find(i => i.id === id)?.match).filter(Boolean);
+    if (!blockedMatches.length) return false;
     return recipe.ingredients.some(ing => blockedMatches.some(m => ing.name.toLowerCase() === m || ing.name.toLowerCase().includes(m)));
   }
 
@@ -849,7 +860,7 @@ function getSelectableCatalog() {
     const dropdown = document.getElementById("item-combo-dropdown");
     const q = input.value.trim().toLowerCase();
     const catalog = getSelectableCatalog();
-    currentComboItems = q ? catalog.filter(i => i.name.toLowerCase().includes(q)) : catalog;
+    currentComboItems = q ? catalog.filter(i => i.name.toLowerCase().includes(q) || foldHungarianKey(i.name).includes(foldHungarianKey(q))) : catalog;
     if (comboActiveIndex >= currentComboItems.length) comboActiveIndex = currentComboItems.length ? 0 : -1;
     if (!currentComboItems.length) {
       dropdown.innerHTML = `<div style="padding:10px 12px; font-size:0.84rem; color:var(--muted);">Nincs egyezés — „<strong>${escapeHtml(input.value.trim())}</strong>” új tételként felvehető.</div>`;
@@ -912,7 +923,7 @@ function getSelectableCatalog() {
   function saveCatalogRecipeToOwn(recipeId) {
     const r = CATALOG_100.find(x => x.id === recipeId); if (!r) return;
     if (state.ownRecipes.some(x => x.sourceId === r.id)) { switchTab("own"); return; }
-    state.ownRecipes.unshift({ ...structuredClone(r), id: "own-" + Date.now() + "-" + Math.random().toString(16).slice(2, 5), sourceId: r.id, originType: "saved" });
+    state.ownRecipes.unshift({ ...cloneData(r), id: "own-" + Date.now() + "-" + Math.random().toString(16).slice(2, 5), sourceId: r.id, originType: "saved" });
     saveState(); updateCartBadges(); renderRecipes(); renderOwnRecipes(); showMessage(`„${r.title}” elmentve a Saját receptek fülre!`);
   }
   function deleteOwnRecipe(recipeId) { state.ownRecipes = state.ownRecipes.filter(x => x.id !== recipeId); saveState(); updateCartBadges(); renderExclusions(); renderRecipes(); renderOwnRecipes(); }
@@ -923,7 +934,11 @@ function getSelectableCatalog() {
     document.querySelectorAll(".tab-panel").forEach(el => el.classList.remove("active"));
     document.getElementById("tab-" + tab).classList.add("active");
     document.querySelectorAll(".nav-btn, .bottom-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
-    if (tab === "own") renderOwnRecipes(); if (tab === "shopping") renderShoppingList(); if (tab === "promos") renderPromos(); if (tab === "stores") renderStores();
+    if (tab === "own") renderOwnRecipes();
+    if (tab === "shopping") renderShoppingList();
+    if (tab === "promos") renderPromos();
+    if (tab === "stores") renderStores();
+    if (tab === "reviews") renderSiteReviews();
   }
   function updateScaling() { state.servings = parseInt(document.getElementById("servings-select").value, 10); state.days = parseInt(document.getElementById("days-select").value, 10); document.getElementById("scale-summary").textContent = `Összesen: ${state.servings * state.days} adag`; renderRecipes(); renderOwnRecipes(); }
   function setCategory(cat) { state.selectedCategory = cat; document.querySelectorAll("#category-pills .pill").forEach(p => p.classList.toggle("active", p.dataset.cat === cat)); renderRecipes(); }
@@ -1078,6 +1093,7 @@ function getSelectableCatalog() {
     document.getElementById("nav-list-count").textContent = activeCount; document.getElementById("mob-list-count").textContent = activeCount;
     document.getElementById("nav-own-count").textContent = state.ownRecipes.length; document.getElementById("mob-own-count").textContent = state.ownRecipes.length;
     document.getElementById("nav-store-count").textContent = state.activeStores.length;
+    document.getElementById("nav-reviews-count").textContent = siteReviews.length;
     const sideCart = document.getElementById("sidebar-cart-summary"); const sideStores = document.getElementById("sidebar-store-breakdown");
     if (!state.shoppingList.length) { sideCart.innerHTML = `<p style="color:var(--muted);">Üres lista.</p>`; sideStores.innerHTML = ""; return; }
     let sum = 0; const perStore = {};
@@ -1097,6 +1113,86 @@ function getSelectableCatalog() {
   function toggleStore(id) { if (state.activeStores.includes(id)) { if (state.activeStores.length === 1) return showMessage("Legalább egy bolt maradjon aktív!"); state.activeStores = state.activeStores.filter(x => x !== id); } else state.activeStores.push(id); saveState(); renderStores(); updateCartBadges(); }
   function toggleAllStores(selectAll) { state.activeStores = selectAll ? STORES.map(s => s.id) : ["lidl"]; saveState(); renderStores(); updateCartBadges(); }
 
+  function addSiteReview() {
+    const authorEl = document.getElementById("review-author");
+    const ratingEl = document.getElementById("review-rating");
+    const textEl = document.getElementById("review-text");
+    const text = (textEl?.value || "").trim();
+    if (!text) return showMessage("Írj egy rövid véleményt a mentés előtt!");
+
+    siteReviews.unshift({
+      id: "rev-" + Date.now(),
+      author: (authorEl?.value || "").trim() || "Névtelen",
+      rating: Math.min(5, Math.max(1, parseInt(ratingEl?.value, 10) || 5)),
+      text,
+      createdAt: new Date().toLocaleString("hu-HU")
+    });
+    authorEl.value = "";
+    textEl.value = "";
+    saveSiteReviews();
+    updateCartBadges();
+    renderSiteReviews();
+  }
+
+  function deleteSiteReview(id) {
+    siteReviews = siteReviews.filter(r => r.id !== id);
+    saveSiteReviews();
+    updateCartBadges();
+    renderSiteReviews();
+  }
+
+  function exportReviewsJson() {
+    const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), reviews: siteReviews }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "oldal_velemenyek.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importReviewsJson(event) {
+    const file = event.target.files?.[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        const list = Array.isArray(parsed) ? parsed : parsed?.reviews;
+        if (!Array.isArray(list)) throw new Error("Érvénytelen formátum");
+        siteReviews = list;
+        saveSiteReviews();
+        updateCartBadges();
+        renderSiteReviews();
+        showMessage("Vélemények importálva!");
+      } catch (err) {
+        showMessage("Import hiba: " + err.message);
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function renderSiteReviews() {
+    const summaryEl = document.getElementById("reviews-summary");
+    const listEl = document.getElementById("reviews-list");
+    if (!summaryEl || !listEl) return;
+
+    const count = siteReviews.length;
+    const avg = count ? (siteReviews.reduce((acc, r) => acc + (Number(r.rating) || 0), 0) / count).toFixed(1) : "–";
+    summaryEl.innerHTML = `<div class="stat-box"><div class="stat-label">Vélemények</div><div class="stat-val">${count} db</div></div><div class="stat-box"><div class="stat-label">Átlagértékelés</div><div class="stat-val green">${avg} / 5</div></div>`;
+
+    if (!count) {
+      listEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding:16px;">Még nincs elmentett vélemény.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = siteReviews.map(r => {
+      const rating = Math.min(5, Math.max(1, Number(r.rating) || 5));
+      const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+      return `<div class="list-item"><div class="list-item-top"><div><strong>${escapeHtml(r.author || "Névtelen")}</strong><span style="color:#eab308; margin-left:8px;">${stars}</span><div class="item-qty">${escapeHtml(r.createdAt || "")}</div></div><button class="btn btn-sm" onclick="deleteSiteReview('${escapeHtml(r.id)}')">🗑️</button></div><div style="font-size:0.9rem; white-space:pre-line;">${escapeHtml(r.text || "")}</div></div>`;
+    }).join("");
+  }
+
   const manualNameInput = document.getElementById("new-item-name");
   const manualUnitSelect = document.getElementById("new-item-unit");
   manualUnitSelect.addEventListener("change", () => { manualUnitTouched = true; });
@@ -1110,7 +1206,7 @@ function getSelectableCatalog() {
     if (u && [...manualUnitSelect.options].some(o => o.value === u)) manualUnitSelect.value = u;
   });
 
-  renderPriceStatusBar(); renderExclusions(); renderRecipes(); renderOwnRecipes(); renderStores(); renderPromos(); updateCartBadges(); loadExternalPriceJson(false);
+  renderPriceStatusBar(); renderExclusions(); renderRecipes(); renderOwnRecipes(); renderStores(); renderPromos(); renderSiteReviews(); updateCartBadges(); loadExternalPriceJson(false);
 </script>
 </body>
 </html>
