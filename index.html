@@ -1615,8 +1615,7 @@
         for (const u of uniqueUrls) {
           const pageText = await fetchViaReaderProxy(u);
           if (!pageText) continue;
-          const titleMatch = pageText.match(/(?:Title:|<title>)([^
-<]+)/i);
+          const titleMatch = pageText.match(/(?:Title:|<title>)([^\n<]+)/i);
           const title = (titleMatch?.[1] || `${q} (${s})`).replace(/\s*[-|–].*$/, "").trim();
           const recipe = parseTextToRecipe(pageText.slice(0, 4000), title, s, u);
           added.push(recipe);
