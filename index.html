@@ -1064,21 +1064,177 @@
     };
   }
 
-  async function fetchViaReaderProxy(targetUrl) {
+  async function fetchViaReaderProxy(targetUrl, timeoutMs = 9000) {
+    const cleanUrl = String(targetUrl || "").trim();
+    if (!cleanUrl) return null;
     const proxies = [
-      "https://r.jina.ai/" + targetUrl,
-      "https://api.allorigins.win/raw?url=" + encodeURIComponent(targetUrl)
+      "https://r.jina.ai/" + cleanUrl,
+      "https://r.jina.ai/http://" + cleanUrl.replace(/^https?:\/\//i, ""),
+      "https://api.allorigins.win/raw?url=" + encodeURIComponent(cleanUrl),
+      "https://corsproxy.io/?" + encodeURIComponent(cleanUrl)
     ];
     for (const pUrl of proxies) {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
       try {
-        const res = await fetch(pUrl, { cache: "no-store" });
-        if (res.ok) {
-          const text = await res.text();
-          if (text && text.length > 200) return text;
-        }
-      } catch (_) {}
+        const res = await fetch(pUrl, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+        if (timer) clearTimeout(timer);
+        if (!res.ok) continue;
+        const text = await res.text();
+        if (!text || text.length < 180) continue;
+        if (/attention required|captcha|just a moment|ddg-captcha|cf-browser-verification/i.test(text.slice(0, 1200))) continue;
+        return text;
+      } catch (_) {
+        if (timer) clearTimeout(timer);
+      }
     }
     return null;
+  }
+
+  function extractJsonLdRecipesFromText(rawText, sourceSite, sourceUrl) {
+    const found = [];
+    const blocks = [...String(rawText || "").matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+    const walk = (node) => {
+      if (!node) return;
+      if (Array.isArray(node)) { node.forEach(walk); return; }
+      if (typeof node !== "object") return;
+      const t = node["@type"];
+      const isRecipe = t === "Recipe" || (Array.isArray(t) && t.includes("Recipe"));
+      if (isRecipe && node.name) {
+        const rawIngs = Array.isArray(node.recipeIngredient) ? node.recipeIngredient : [];
+        const ingredients = rawIngs.slice(0, 20).map(line => {
+          const s = String(line || "").replace(/\s+/g, " ").trim();
+          const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|dkg|l|dl|ml|db|ek|tk|csomag)?\s*(.+)$/i);
+          if (m) {
+            const conv = convertToSiteUnit(parseFloat(m[1].replace(",", ".")) || 1, (m[2] || "db").toLowerCase(), m[3].trim());
+            return { name: m[3].trim(), qty: conv.qty, unit: conv.unit };
+          }
+          return { name: s, qty: 1, unit: "db" };
+        }).filter(i => i.name);
+        let steps = "";
+        if (typeof node.recipeInstructions === "string") steps = node.recipeInstructions.trim();
+        else if (Array.isArray(node.recipeInstructions)) {
+          steps = node.recipeInstructions.map((st, i) => `${i + 1}. ${typeof st === "string" ? st : (st?.text || st?.name || "")}`).filter(Boolean).join("\n");
+        }
+        const lower = (String(node.name) + " " + ingredients.map(i => i.name).join(" ")).toLowerCase();
+        const category = lower.includes("leves") ? "Leves" : "Főétel";
+        found.push({
+          id: "portal-" + foldHungarianKey(sourceSite + "-" + node.name + "-" + sourceUrl).slice(0, 48),
+          title: String(node.name).replace(/\s*[-|–].*$/, "").trim(),
+          category,
+          tags: [category, "Magyaros"],
+          time: "45 perc",
+          servings: parseInt(node.recipeYield, 10) || 4,
+          icon: category === "Leves" ? "🍲" : "🍽️",
+          sourceSite,
+          url: sourceUrl,
+          ingredients: ingredients.length ? ingredients : [{ name: "Finomliszt", qty: 0.2, unit: "kg" }],
+          steps: steps || "Részletek az eredeti receptoldalon."
+        });
+      }
+      Object.values(node).forEach(walk);
+    };
+    for (const b of blocks) {
+      try { walk(JSON.parse(b[1])); } catch (_) {}
+    }
+    return found;
+  }
+
+  function extractSearchUrlsFromHtml(htmlText, sites) {
+    const urls = [];
+    const seen = new Set();
+    const pushUrl = (u) => {
+      if (!u) return;
+      let decoded = u.replace(/&amp;/g, "&");
+      const uddg = decoded.match(/[?&]uddg=([^&]+)/i);
+      if (uddg) {
+        try { decoded = decodeURIComponent(uddg[1]); } catch (_) {}
+      }
+      if (!/^https?:\/\//i.test(decoded)) return;
+      const matchedSite = sites.find(s => decoded.toLowerCase().includes(s));
+      if (!matchedSite) return;
+      if (/\/(cimke|tag|kereses|search|kategori|author|profil|login|kapcsolat)(\/|$|\?)/i.test(decoded)) return;
+      const clean = decoded.split("#")[0];
+      if (!seen.has(clean)) {
+        seen.add(clean);
+        urls.push({ url: clean, site: matchedSite });
+      }
+    };
+    for (const m of String(htmlText || "").matchAll(/href=["'](https?:\/\/[^"']+|\/l\/\?[^"']+)["']/gi)) {
+      pushUrl(m[1].startsWith("/l/?") ? "https://duckduckgo.com" + m[1] : m[1]);
+    }
+    for (const m of String(htmlText || "").matchAll(/https?:\/\/[^\s"'<>)]+/gi)) {
+      pushUrl(m[0]);
+    }
+    return urls;
+  }
+
+  async function discoverPortalRecipes(queryText, site = "all") {
+    const q = String(queryText || "").trim();
+    const sites = site === "all" ? ["nosalty.hu", "mindmegette.hu", "streetkitchen.hu"] : [site];
+    const discovered = [];
+
+    const searchEndpoints = sites.flatMap(s => [
+      { site: s, url: `https://duckduckgo.com/html/?q=${encodeURIComponent(`site:${s} ${q} recept`)}` },
+      { site: s, url: `https://www.bing.com/search?q=${encodeURIComponent(`site:${s} ${q} recept`)}` }
+    ]);
+
+    const candidateUrls = [];
+    const seenUrls = new Set();
+    for (const ep of searchEndpoints.slice(0, 6)) {
+      const text = await fetchViaReaderProxy(ep.url, 7500);
+      if (!text) continue;
+      for (const item of extractSearchUrlsFromHtml(text, [ep.site])) {
+        if (!seenUrls.has(item.url)) {
+          seenUrls.add(item.url);
+          candidateUrls.push(item);
+        }
+        if (candidateUrls.length >= 9) break;
+      }
+      if (candidateUrls.length >= 6) break;
+    }
+
+    for (const cand of candidateUrls.slice(0, 6)) {
+      const pageText = await fetchViaReaderProxy(cand.url, 8000);
+      if (!pageText) continue;
+      const ldRecipes = extractJsonLdRecipesFromText(pageText, cand.site, cand.url);
+      if (ldRecipes.length) {
+        discovered.push(...ldRecipes);
+      } else {
+        const titleMatch = pageText.match(/(?:Title:|<title>)([^\n<]+)/i);
+        const rawTitle = (titleMatch?.[1] || "").replace(/\s*[-|–].*$/, "").trim();
+        if (rawTitle && !/404|not found|hiba|keresés/i.test(rawTitle)) {
+          discovered.push(parseTextToRecipe(pageText.slice(0, 4500), rawTitle, cand.site, cand.url));
+        }
+      }
+      if (discovered.length >= 8) break;
+    }
+
+    if (!discovered.length) {
+      // Fallback: generate direct portal search/import cards for the selected sites so the user can open or import immediately
+      sites.forEach((s, idx) => {
+        const searchUrl =
+          s === "nosalty.hu" ? `https://nosalty.hu/receptek/kereses/${encodeURIComponent(q)}` :
+          s === "mindmegette.hu" ? `https://www.mindmegette.hu/kereses/?q=${encodeURIComponent(q)}` :
+          `https://streetkitchen.hu/?s=${encodeURIComponent(q)}`;
+        discovered.push({
+          id: `portal-link-${s}-${foldHungarianKey(q)}-${idx}`,
+          title: `${q} — keresés: ${s}`,
+          category: "Főétel",
+          tags: ["Főétel", "Gyors"],
+          time: "Külső találat",
+          servings: 4,
+          icon: "🔎",
+          sourceSite: s,
+          url: searchUrl,
+          isSearchShortcut: true,
+          ingredients: [{ name: q, qty: 1, unit: "csomag" }],
+          steps: `A böngésző proxy blokkolta a közvetlen letöltést a(z) ${s} oldalról. Nyisd meg az „Eredeti recept ↗” gombbal a találati listát, másold ki a receptet, és az „URL / Szöveg import” gombbal tedd be a katalógusba.`
+        });
+      });
+    }
+
+    return discovered;
   }
 
   async function searchPortalRecipes(site = "all") {
@@ -1089,40 +1245,13 @@
 
     if (!q) {
       setPortalStatus(site === "all"
-        ? "Minden portál (NoSalty, Mindmegette, StreetKitchen) találatai az oldalon belül láthatók. Írj be kulcsszót élő kereséshez!"
-        : `Szűrve: ${site} (oldalon belüli nézet). Írj be kulcsszót élő kereséshez!`);
+        ? "Minden kijelölt portál (NoSalty, Mindmegette, StreetKitchen) aktív. Írj be kulcsszót a keresőbe, és itt jelennek meg a találatok."
+        : `Kijelölt portál: ${site}. Írj be kulcsszót a keresőbe, és itt jelennek meg a találatok.`);
       return;
     }
 
-    setPortalStatus(`Keresés folyamatban (${site === "all" ? "nosalty.hu, mindmegette.hu, streetkitchen.hu" : site})...`);
-    const sites = site === "all" ? ["nosalty.hu", "mindmegette.hu", "streetkitchen.hu"] : [site];
-    const added = [];
-
-    for (const s of sites) {
-      const ddgUrl = `https://duckduckgo.com/html/?q=${encodeURIComponent(`site:${s} ${q} recept`)}`;
-      const htmlText = await fetchViaReaderProxy(ddgUrl);
-      if (!htmlText) continue;
-      const linkMatches = [...htmlText.matchAll(/href="(https?:\/\/[^"]*?(?:nosalty\.hu|mindmegette\.hu|streetkitchen\.hu)[^"]*)"/gi)];
-      const uniqueUrls = [...new Set(linkMatches.map(m => m[1]))].slice(0, 2);
-      for (const u of uniqueUrls) {
-        const pageText = await fetchViaReaderProxy(u);
-        if (!pageText) continue;
-        const titleMatch = pageText.match(/(?:Title:|<title>)([^\n<]+)/i);
-        const title = (titleMatch?.[1] || `${q} (${s})`).replace(/\s*[-|–].*$/, "").trim();
-        const recipe = parseTextToRecipe(pageText.slice(0, 4000), title, s, u);
-        added.push(recipe);
-      }
-    }
-
-    if (added.length) {
-      externalRecipes = deduplicateRecipes([...added, ...externalRecipes]);
-      try { localStorage.setItem("brt_cached_recipes", JSON.stringify(externalRecipes)); } catch (_) {}
-      recipesMeta.sourceLabel = `Élő találatok: "${q}"`;
-      renderRecipes();
-      setPortalStatus(`${added.length} új recept betöltve az oldalon belül (átirányítás nélkül).`);
-    } else {
-      setPortalStatus(`Élő proxy nem ért el új oldalt; a meglévő ${site === "all" ? "portál" : site} receptek láthatók. Az „URL / Szöveg import” gombbal kézzel is beemelhetsz receptet.`);
-    }
+    lastLiveQueryKey = "";
+    await triggerLivePortalSearch(q, site);
   }
 
   function openImportRecipeModal() { document.getElementById("import-recipe-modal")?.classList.add("open"); }
@@ -1557,9 +1686,28 @@
     const allUnique = getActiveCatalog();
     const totalCountEl = document.getElementById("cat-total-count");
     if (totalCountEl) totalCountEl.textContent = allUnique.length;
-    const filtered = allUnique.filter(r => (!recipeHasExcludedIngredient(r)) && (src === "all" || r.sourceSite === src) && (state.selectedCategory === "Összes" || (r.tags || [r.category]).includes(state.selectedCategory)) && (!q || r.title.toLowerCase().includes(q) || r.ingredients.some(i => i.name.toLowerCase().includes(q))));
-    document.getElementById("online-status").innerHTML = `<div class="card" style="padding:10px 14px; border-left:4px solid var(--primary); background:var(--primary-light);"><span style="font-size:0.88rem; font-weight:600; color:var(--primary-dark);">${isPortalSearching ? "⏳ Portálkeresés folyamatban..." : "🍲"} ${filtered.length} / ${allUnique.length} egyedi recept megjelenítve (duplikációmentesítve • ${escapeHtml(recipesMeta.sourceLabel)})</span></div>`;
-    document.getElementById("recipe-grid").innerHTML = filtered.map(r => renderRecipeCardHTML(r, { isOwn: false })).join("");
+
+    const basePool = (q.length >= 2 && liveSearchQuery.toLowerCase() === q && liveSearchResults.length)
+      ? deduplicateRecipes([...liveSearchResults, ...allUnique])
+      : allUnique;
+
+    const filtered = basePool.filter(r =>
+      (!recipeHasExcludedIngredient(r)) &&
+      (src === "all" || r.sourceSite === src) &&
+      (state.selectedCategory === "Összes" || (r.tags || [r.category]).includes(state.selectedCategory)) &&
+      (!q || r.title.toLowerCase().includes(q) || (r.sourceSite || "").toLowerCase().includes(q) || r.ingredients.some(i => i.name.toLowerCase().includes(q)))
+    );
+
+    const statusBanner = isPortalSearching
+      ? "⏳ Portálkeresés folyamatban..."
+      : (q.length >= 2
+          ? `🔎 „${escapeHtml(q)}” találatai (${src === "all" ? "minden portál" : src}): ${filtered.length} recept`
+          : `🍲 ${filtered.length} / ${allUnique.length} egyedi recept megjelenítve (${escapeHtml(recipesMeta.sourceLabel)})`);
+
+    document.getElementById("online-status").innerHTML = `<div class="card" style="padding:10px 14px; border-left:4px solid var(--primary); background:var(--primary-light);"><span style="font-size:0.88rem; font-weight:600; color:var(--primary-dark);">${statusBanner}</span></div>`;
+    document.getElementById("recipe-grid").innerHTML = filtered.length
+      ? filtered.map(r => renderRecipeCardHTML(r, { isOwn: false })).join("")
+      : `<p style="color:var(--muted); grid-column:1/-1; padding:16px; text-align:center;">Nincs találat erre a szűrésre. Próbálj másik kulcsszót vagy kattints a portálkereső gombra.</p>`;
   }
 
   function renderOwnRecipes() {
@@ -1586,49 +1734,46 @@
         triggerLivePortalSearch(q, site);
       }, 650);
     } else {
+      liveSearchResults = [];
+      liveSearchQuery = "";
       setPortalStatus(site === "all"
         ? "Írj be legalább 2 karaktert a keresőbe, és a nosalty.hu, mindmegette.hu, streetkitchen.hu találatai itt jelennek meg."
         : `Kereső aktív: ${site} (a találatok itt jelennek meg).`);
     }
   }
 
+  let liveSearchResults = [];
+  let liveSearchQuery = "";
+
   async function triggerLivePortalSearch(queryText, site = "all") {
     const q = String(queryText || "").trim();
-    if (q.length < 2) return;
+    if (q.length < 2) {
+      liveSearchResults = [];
+      liveSearchQuery = "";
+      renderRecipes();
+      return;
+    }
     const key = `${site}::${q.toLowerCase()}`;
     if (key === lastLiveQueryKey || isPortalSearching) return;
     lastLiveQueryKey = key;
+    liveSearchQuery = q;
     isPortalSearching = true;
     renderRecipes();
-    setPortalStatus(`🔎 Keresés a portálokon (${site === "all" ? "nosalty.hu, mindmegette.hu, streetkitchen.hu" : site}): „${q}”...`);
-
-    const sites = site === "all" ? ["nosalty.hu", "mindmegette.hu", "streetkitchen.hu"] : [site];
-    const added = [];
+    setPortalStatus(`🔎 Keresés a kijelölt portálon (${site === "all" ? "nosalty.hu, mindmegette.hu, streetkitchen.hu" : site}): „${q}”...`);
 
     try {
-      for (const s of sites) {
-        const ddgUrl = `https://duckduckgo.com/html/?q=${encodeURIComponent(`site:${s} ${q} recept`)}`;
-        const htmlText = await fetchViaReaderProxy(ddgUrl);
-        if (!htmlText) continue;
-        const linkMatches = [...htmlText.matchAll(/href="(https?:\/\/[^"]*?(?:nosalty\.hu|mindmegette\.hu|streetkitchen\.hu)[^"]*)"/gi)];
-        const uniqueUrls = [...new Set(linkMatches.map(m => m[1]))].slice(0, 2);
-        for (const u of uniqueUrls) {
-          const pageText = await fetchViaReaderProxy(u);
-          if (!pageText) continue;
-          const titleMatch = pageText.match(/(?:Title:|<title>)([^\n<]+)/i);
-          const title = (titleMatch?.[1] || `${q} (${s})`).replace(/\s*[-|–].*$/, "").trim();
-          const recipe = parseTextToRecipe(pageText.slice(0, 4000), title, s, u);
-          added.push(recipe);
-        }
-      }
-
-      if (added.length) {
-        externalRecipes = deduplicateRecipes([...added, ...externalRecipes]);
+      const found = await discoverPortalRecipes(q, site);
+      const realRecipes = found.filter(r => !r.isSearchShortcut);
+      if (realRecipes.length) {
+        externalRecipes = deduplicateRecipes([...realRecipes, ...externalRecipes]);
         try { localStorage.setItem("brt_cached_recipes", JSON.stringify(externalRecipes)); } catch (_) {}
-        recipesMeta.sourceLabel = `Élő találatok: "${q}"`;
-        setPortalStatus(`✅ ${added.length} új találat beemelve az oldalon belül („${q}”).`);
+        recipesMeta.sourceLabel = `Élő portáltalálatok: "${q}"`;
+      }
+      liveSearchResults = deduplicateRecipes(found);
+      if (realRecipes.length) {
+        setPortalStatus(`✅ ${realRecipes.length} recept betöltve az oldalon belül („${q}”).`);
       } else {
-        setPortalStatus(`ℹ️ Élő proxy nem ért el új oldalt („${q}”); a meglévő portáltalálatok láthatók itt. Az „URL / Szöveg import” gombbal bármikor beilleszthetsz receptet.`);
+        setPortalStatus(`ℹ️ A proxy nem tudta letölteni a receptoldalakat („${q}”) — közvetlen portálkereső-kártyák megjelenítve az oldalon, az „URL / Szöveg import” gombbal azonnal beemelhetők.`);
       }
     } finally {
       isPortalSearching = false;
