@@ -314,8 +314,8 @@
         <div class="card">
           <div class="controls-grid">
             <div class="search-row">
-              <input type="text" id="recipe-search" placeholder="Keresés a receptek között (NoSalty, Mindmegette, StreetKitchen)..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();lastLiveQueryKey='';triggerLivePortalSearch(this.value, document.getElementById('recipe-site-select').value);}" />
-              <select id="recipe-site-select" onchange="renderRecipes(); const q=document.getElementById('recipe-search').value.trim(); if(q.length>=2){lastLiveQueryKey='';triggerLivePortalSearch(q, this.value);}">
+              <input type="text" id="recipe-search" placeholder="Keresés a receptek között (NoSalty, Mindmegette, StreetKitchen)..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();triggerLivePortalSearch(this.value, document.getElementById('recipe-site-select').value);}" />
+              <select id="recipe-site-select" onchange="renderRecipes(); const q=document.getElementById('recipe-search').value.trim(); if(q.length>=2){triggerLivePortalSearch(q, this.value);}">
                 <option value="all">Minden forrás</option>
                 <option value="nosalty.hu">NoSalty.hu</option>
                 <option value="mindmegette.hu">Mindmegette.hu</option>
@@ -544,10 +544,10 @@
   function showMessage(text) { document.getElementById("msg-modal-text").textContent = text; document.getElementById("msg-modal").classList.add("open"); }
   function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
   function escapeJsAttr(str) {
-  return escapeHtml(str)
-    .replace(/\\/g, "\\\\")
-    .replace(/'/g, "&#39;");
-}
+    return escapeHtml(str)
+      .replace(/\\/g, "\\\\")
+      .replace(/'/g, "&#39;");
+  }
   function cloneData(obj) { return typeof structuredClone === "function" ? structuredClone(obj) : JSON.parse(JSON.stringify(obj)); }
 
   const STORES = [
@@ -737,7 +737,7 @@
   function foldHungarianKey(str) {
     return String(str || "")
       .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
+      .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "_")
       .replace(/^_+|_+$/g, "");
@@ -773,15 +773,8 @@
   }
 
   const UNIT_GRAM_PER_EK = {
-    finomliszt: 12,
-    retesliszt: 12,
-    kristalycukor: 15,
-    porcukor: 10,
-    kakaopor_10_12: 10,
-    kakaopor_20_22: 10,
-    vaj: 15,
-    tejfol_20: 20,
-    tejfol_12: 20
+    finomliszt: 12, retesliszt: 12, kristalycukor: 15, porcukor: 10,
+    kakaopor_10_12: 10, kakaopor_20_22: 10, vaj: 15, tejfol_20: 20, tejfol_12: 20
   };
 
   function convertToSiteUnit(qty, unit, itemName = "", targetUnit = null) {
@@ -865,16 +858,7 @@
     } catch (_) { renderPriceStatusBar(); renderExclusions(); if (showFeedback) showMessage("Becsült alap-katalógus aktív."); }
   }
 
-  function handleJsonFileUpload(e) {
-    const file = e.target.files?.[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => { try { applyPriceJsonData(JSON.parse(reader.result), `Import: ${file.name}`); showMessage("GVH JSON importálva!"); } catch (err) { showMessage("Hibás JSON: " + err.message); } e.target.value = ""; };
-    reader.readAsText(file, "utf-8");
-  }
-
   function getGvhSearchUrl(name) { return `https://arfigyelo.gvh.hu/kereses?q=${encodeURIComponent(name.trim())}`; }
-
-
 
   const STARTER_PORTAL_RECIPES = [
     {
@@ -905,7 +889,7 @@
       servings: 4,
       icon: "🍄",
       sourceSite: "mindmegette.hu",
-      url: "https://www.mindmegette.hu/tefolos-gombaleves.recep",
+      url: "https://www.mindmegette.hu/tefolos-gombaleves.recept",
       ingredients: [
         { name: "Vöröshagyma", qty: 0.1, unit: "kg" },
         { name: "Sárgarépa", qty: 0.15, unit: "kg" },
@@ -1211,7 +1195,6 @@
     }
 
     if (!discovered.length) {
-      // Fallback: generate direct portal search/import cards for the selected sites so the user can open or import immediately
       sites.forEach((s, idx) => {
         const searchUrl =
           s === "nosalty.hu" ? `https://nosalty.hu/receptek/kereses/${encodeURIComponent(q)}` :
@@ -1250,7 +1233,6 @@
       return;
     }
 
-    lastLiveQueryKey = "";
     await triggerLivePortalSearch(q, site);
   }
 
@@ -1680,34 +1662,69 @@
     return `<div class="recipe-card"><div class="recipe-thumb">${r.icon || "🍲"}<span class="recipe-tag">${escapeHtml(badge)} • ${escapeHtml(r.time || "45 perc")}</span></div><div class="recipe-body"><div><div class="recipe-title">${escapeHtml(r.title)}</div><div class="recipe-meta">${totalPortions} adag (alap: ${r.servings} fő)</div></div><div class="ing-preview">${ings}</div><div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn btn-primary btn-sm" style="flex:1;" onclick="addRecipeToShopping('${r.id}')">🛒 Listára</button><button class="btn btn-sm" onclick="openRecipeDetail('${r.id}')">Elkészítés</button>${isOwn ? `<button class="btn btn-sm" onclick="openRecipeEditorModal('${r.id}')">✏️ Módosítás</button><button class="btn btn-danger btn-sm" onclick="deleteOwnRecipe('${r.id}')">🗑️ Törlés</button>` : `<button class="btn btn-sm" onclick="saveCatalogRecipeToOwn('${r.id}')">${alreadySaved ? "✅ Mentve" : "💾 Mentés"}</button>`}</div></div></div>`;
   }
 
+  let searchTimer = null;
+  let liveSearchTimer = null;
+  let portalRequestSeq = 0;
+  let isPortalSearching = false;
+  let liveSearchResults = [];
+  let liveSearchQuery = "";
+  let liveSearchSite = "all";
+
+  function matchesQuery(recipe, qFolded) {
+    if (!qFolded) return true;
+    const hay = foldHungarianKey(
+      [
+        recipe.title || "",
+        recipe.sourceSite || "",
+        recipe.category || "",
+        ...(recipe.ingredients || []).map(i => i.name || "")
+      ].join(" ")
+    );
+    return hay.includes(qFolded);
+  }
+
   function renderRecipes() {
-    const q = document.getElementById("recipe-search").value.trim().toLowerCase();
+    const qRaw = document.getElementById("recipe-search").value.trim();
+    const qFolded = foldHungarianKey(qRaw);
     const src = document.getElementById("recipe-site-select").value;
     const allUnique = getActiveCatalog();
     const totalCountEl = document.getElementById("cat-total-count");
     if (totalCountEl) totalCountEl.textContent = allUnique.length;
 
-    const basePool = (q.length >= 2 && liveSearchQuery.toLowerCase() === q && liveSearchResults.length)
+    const hasLiveForCurrent =
+      qRaw.length >= 2 &&
+      foldHungarianKey(liveSearchQuery) === qFolded &&
+      (liveSearchSite === "all" || liveSearchSite === src) &&
+      liveSearchResults.length > 0;
+
+    const basePool = hasLiveForCurrent
       ? deduplicateRecipes([...liveSearchResults, ...allUnique])
       : allUnique;
 
     const filtered = basePool.filter(r =>
-      (!recipeHasExcludedIngredient(r)) &&
+      !recipeHasExcludedIngredient(r) &&
       (src === "all" || r.sourceSite === src) &&
       (state.selectedCategory === "Összes" || (r.tags || [r.category]).includes(state.selectedCategory)) &&
-      (!q || r.title.toLowerCase().includes(q) || (r.sourceSite || "").toLowerCase().includes(q) || r.ingredients.some(i => i.name.toLowerCase().includes(q)))
+      matchesQuery(r, qFolded)
     );
 
     const statusBanner = isPortalSearching
-      ? "⏳ Portálkeresés folyamatban..."
-      : (q.length >= 2
-          ? `🔎 „${escapeHtml(q)}” találatai (${src === "all" ? "minden portál" : src}): ${filtered.length} recept`
+      ? `⏳ Portálkeresés folyamatban (${src === "all" ? "minden portál" : src})…`
+      : (qRaw.length >= 2
+          ? `🔎 „${escapeHtml(qRaw)}” találatai (${src === "all" ? "minden portál" : src}): ${filtered.length} recept`
           : `🍲 ${filtered.length} / ${allUnique.length} egyedi recept megjelenítve (${escapeHtml(recipesMeta.sourceLabel)})`);
 
     document.getElementById("online-status").innerHTML = `<div class="card" style="padding:10px 14px; border-left:4px solid var(--primary); background:var(--primary-light);"><span style="font-size:0.88rem; font-weight:600; color:var(--primary-dark);">${statusBanner}</span></div>`;
-    document.getElementById("recipe-grid").innerHTML = filtered.length
+
+    const gridEl = document.getElementById("recipe-grid");
+    if (isPortalSearching && filtered.length === 0) {
+      gridEl.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; padding:24px; color:var(--muted);">⏳ Keresés a kijelölt portálon… Kis türelmet.</div>`;
+      return;
+    }
+
+    gridEl.innerHTML = filtered.length
       ? filtered.map(r => renderRecipeCardHTML(r, { isOwn: false })).join("")
-      : `<p style="color:var(--muted); grid-column:1/-1; padding:16px; text-align:center;">Nincs találat erre a szűrésre. Próbálj másik kulcsszót vagy kattints a portálkereső gombra.</p>`;
+      : `<p style="color:var(--muted); grid-column:1/-1; padding:16px; text-align:center;">Nincs találat erre a szűrésre. Próbálj másik kulcsszót vagy kattints az „Élő keresés” gombok egyikére.</p>`;
   }
 
   function renderOwnRecipes() {
@@ -1717,11 +1734,6 @@
     const grid = document.getElementById("own-recipes-grid");
     grid.innerHTML = list.length ? list.map(r => renderRecipeCardHTML(r, { isOwn: true })).join("") : `<p style="color:var(--muted); grid-column:1/-1; padding:16px; text-align:center;">Még nincs saját vagy elmentett recepted.</p>`;
   }
-
-  let searchTimer = null;
-  let liveSearchTimer = null;
-  let lastLiveQueryKey = "";
-  let isPortalSearching = false;
 
   function handleSearchInput() {
     clearTimeout(searchTimer);
@@ -1734,35 +1746,38 @@
         triggerLivePortalSearch(q, site);
       }, 650);
     } else {
+      portalRequestSeq++;
+      isPortalSearching = false;
       liveSearchResults = [];
       liveSearchQuery = "";
+      liveSearchSite = site;
       setPortalStatus(site === "all"
         ? "Írj be legalább 2 karaktert a keresőbe, és a nosalty.hu, mindmegette.hu, streetkitchen.hu találatai itt jelennek meg."
         : `Kereső aktív: ${site} (a találatok itt jelennek meg).`);
     }
   }
 
-  let liveSearchResults = [];
-  let liveSearchQuery = "";
-
   async function triggerLivePortalSearch(queryText, site = "all") {
     const q = String(queryText || "").trim();
     if (q.length < 2) {
+      portalRequestSeq++;
+      isPortalSearching = false;
       liveSearchResults = [];
       liveSearchQuery = "";
       renderRecipes();
       return;
     }
-    const key = `${site}::${q.toLowerCase()}`;
-    if (key === lastLiveQueryKey || isPortalSearching) return;
-    lastLiveQueryKey = key;
+
+    const seq = ++portalRequestSeq;
     liveSearchQuery = q;
+    liveSearchSite = site;
     isPortalSearching = true;
     renderRecipes();
     setPortalStatus(`🔎 Keresés a kijelölt portálon (${site === "all" ? "nosalty.hu, mindmegette.hu, streetkitchen.hu" : site}): „${q}”...`);
 
     try {
       const found = await discoverPortalRecipes(q, site);
+      if (seq !== portalRequestSeq) return;
       const realRecipes = found.filter(r => !r.isSearchShortcut);
       if (realRecipes.length) {
         externalRecipes = deduplicateRecipes([...realRecipes, ...externalRecipes]);
@@ -1776,8 +1791,10 @@
         setPortalStatus(`ℹ️ A proxy nem tudta letölteni a receptoldalakat („${q}”) — közvetlen portálkereső-kártyák megjelenítve az oldalon, az „URL / Szöveg import” gombbal azonnal beemelhetők.`);
       }
     } finally {
-      isPortalSearching = false;
-      renderRecipes();
+      if (seq === portalRequestSeq) {
+        isPortalSearching = false;
+        renderRecipes();
+      }
     }
   }
 
