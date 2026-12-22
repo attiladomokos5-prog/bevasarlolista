@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
 
       - name: Build receptek.json
-        run: python scripts/build_recipes.py
+        run: python scripts/update-recipes.yaml
 
       - name: Commit if changed
         run: |
