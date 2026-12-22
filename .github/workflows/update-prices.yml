@@ -6,6 +6,10 @@ on:
     - cron: "0 6 * * *"
   workflow_dispatch:
 
+concurrency:
+  group: main-autocommit
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -31,7 +35,15 @@ jobs:
           git add gvh_arak.json
           if git diff --staged --quiet; then
             echo "Nem történt módosítás a gvh_arak.json fájlban."
-          else
-            git commit -m "chore: napi gvh_arak.json frissítés"
-            git push
+            exit 0
           fi
+          git commit -m "chore: napi gvh_arak.json frissítés"
+
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep $((i * 2))
+          done
+          exit 1
