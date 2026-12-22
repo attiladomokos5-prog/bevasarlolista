@@ -289,7 +289,9 @@
     <div id="price-source-status">📊 Árak frissítve: <strong>2026. 12. 18. 12:45</strong> – <em>GVH katalógus (104 tétel, becsült alapárak)</em></div>
     <div class="price-status-actions">
       <button class="btn btn-sm" onclick="loadExternalPriceJson(true)">🔄 gvh_arak.json</button>
-      <label class="btn btn-sm" style="cursor:pointer;">📂 JSON import<input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" onchange="handleJsonFileUpload(event)" /></label>
+      <label class="btn btn-sm" style="cursor:pointer;">📂 Ár JSON<input type="file" id="json-file-input" accept=".json,application/json" style="display:none;" onchange="handleJsonFileUpload(event)" /></label>
+      <button class="btn btn-sm" onclick="loadExternalRecipesJson(true)">🔄 receptek.json</button>
+      <label class="btn btn-sm" style="cursor:pointer;">📂 Recept JSON<input type="file" id="recipes-json-input" accept=".json,application/json" style="display:none;" onchange="handleRecipesJsonUpload(event)" /></label>
       <a class="btn btn-sm" href="https://arfigyelo.gvh.hu/" target="_blank" rel="noopener noreferrer">🔍 GVH Árfigyelő</a>
     </div>
   </div>
@@ -314,7 +316,7 @@
         <div class="card">
           <div class="controls-grid">
             <div class="search-row">
-              <input type="text" id="recipe-search" placeholder="Keresés a 100 recept között..." oninput="handleSearchInput()" />
+              <input type="text" id="recipe-search" placeholder="Keresés a receptek között..." oninput="handleSearchInput()" />
               <select id="recipe-site-select" onchange="renderRecipes()">
                 <option value="all">Minden forrás</option>
                 <option value="nosalty.hu">NoSalty.hu</option>
@@ -330,7 +332,7 @@
             </div>
           </div>
           <div class="cat-pills" id="category-pills">
-            <button class="pill active" data-cat="Összes" onclick="setCategory('Összes')">Összes (100)</button>
+            <button class="pill active" data-cat="Összes" onclick="setCategory('Összes')">Összes (<span id="cat-total-count">0</span>)</button>
             <button class="pill" data-cat="Magyaros" onclick="setCategory('Magyaros')">🇭🇺 Magyaros</button>
             <button class="pill" data-cat="Főétel" onclick="setCategory('Főétel')">Főételek</button>
             <button class="pill" data-cat="Leves" onclick="setCategory('Leves')">Levesek</button>
@@ -858,6 +860,102 @@
     };
   });
 
+  let externalRecipes = [];
+  let recipesMeta = { sourceLabel: "Alapkatalógus", crossSiteDedup: true };
+
+  function normalizeRecipeTitle(title = "") {
+    return String(title)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/#\d+$/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
+  function deduplicateRecipes(recipes, { crossSite = true } = {}) {
+    const seen = new Set();
+    const result = [];
+    for (const r of recipes || []) {
+      const site = String(r.sourceSite || "alapkatalog").toLowerCase().trim();
+      const normTitle = normalizeRecipeTitle(r.title);
+      if (!normTitle) continue;
+      const key = crossSite ? normTitle : `${site}::${normTitle}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(r);
+    }
+    return result;
+  }
+
+  function getActiveCatalog() {
+    const merged = [...externalRecipes, ...CATALOG_100];
+    return deduplicateRecipes(merged, { crossSite: recipesMeta.crossSiteDedup });
+  }
+
+  function applyRecipesJsonData(data, originNote = "receptek.json") {
+    const list = Array.isArray(data) ? data : data?.recipes;
+    if (!Array.isArray(list)) throw new Error("Érvénytelen receptek.json formátum (tömb vagy { recipes: [...] } szükséges)");
+    const normalized = list
+      .filter(r => r && r.title && Array.isArray(r.ingredients))
+      .map((r, idx) => ({
+        id: r.id || `ext-${Date.now()}-${idx}`,
+        title: String(r.title).trim(),
+        sourceSite: String(r.sourceSite || "alapkatalog").trim(),
+        url: r.url ? String(r.url).trim() : "",
+        category: r.category || "Főétel",
+        tags: Array.isArray(r.tags) && r.tags.length ? r.tags : [r.category || "Főétel"],
+        time: r.time || "45 perc",
+        servings: Number(r.servings) || 4,
+        icon: r.icon || "🍲",
+        ingredients: r.ingredients.map(i => ({ name: String(i.name || "").trim(), qty: Number(i.qty) || 1, unit: i.unit || "db" })).filter(i => i.name),
+        steps: r.steps || ""
+      }));
+    externalRecipes = deduplicateRecipes(normalized, { crossSite: recipesMeta.crossSiteDedup });
+    recipesMeta.sourceLabel = data?.source || originNote;
+    localStorage.setItem("brt_cached_recipes_json", JSON.stringify({ data, originNote }));
+    renderRecipes();
+  }
+
+  async function loadExternalRecipesJson(showFeedback = false) {
+    if (window.location.protocol === "file:") {
+      const cached = localStorage.getItem("brt_cached_recipes_json");
+      if (cached) {
+        try {
+          const p = JSON.parse(cached);
+          applyRecipesJsonData(p.data, (p.originNote || "receptek.json") + " (gyorsítótár)");
+          return;
+        } catch (_) {}
+      }
+      if (showFeedback) showMessage("Helyi file:// módban a Recept JSON importálást használd.");
+      return;
+    }
+    try {
+      const resp = await fetch("./receptek.json?t=" + Date.now(), { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      applyRecipesJsonData(await resp.json(), "receptek.json");
+      if (showFeedback) showMessage(`Friss receptek betöltve (${externalRecipes.length} egyedi tétel)!`);
+    } catch (_) {
+      if (showFeedback) showMessage("Nincs elérhető receptek.json, a beépített katalógus aktív.");
+    }
+  }
+
+  function handleRecipesJsonUpload(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        applyRecipesJsonData(JSON.parse(reader.result), `Import: ${file.name}`);
+        showMessage(`Receptek importálva (${externalRecipes.length} egyedi tétel, duplikációk szűrve)!`);
+      } catch (err) {
+        showMessage("Hibás recept JSON: " + err.message);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
   const PROMOS = [
     { id: "p1", store: "lidl", name: "Csirkemellfilé (1 kg)", qty: 1, unit: "kg", price: 1790, oldPrice: 2190, badge: "-18%" },
     { id: "p2", store: "aldi", name: "Tejföl 20% zsírtart. (350 g)", qty: 350, unit: "g", price: 499, oldPrice: 649, badge: "Akció" },
@@ -1142,7 +1240,7 @@
     }).join("");
   }
 
-  function findRecipeById(id) { return state.ownRecipes.find(r => r.id === id) || CATALOG_100.find(r => r.id === id); }
+  function findRecipeById(id) { return state.ownRecipes.find(r => r.id === id) || getActiveCatalog().find(r => r.id === id); }
   function isOwnRecipe(id) { return state.ownRecipes.some(r => r.id === id); }
 
   function openRecipeEditorModal(recipeId = null) {
@@ -1224,7 +1322,7 @@
   }
 
   function saveCatalogRecipeToOwn(recipeId) {
-    const r = CATALOG_100.find(x => x.id === recipeId); if (!r) return;
+    const r = getActiveCatalog().find(x => x.id === recipeId); if (!r) return;
     if (state.ownRecipes.some(x => x.sourceId === r.id)) { switchTab("own"); return; }
     state.ownRecipes.unshift({ ...cloneData(r), id: "own-" + Date.now() + "-" + Math.random().toString(16).slice(2, 5), sourceId: r.id, originType: "saved" });
     saveState(); updateCartBadges(); renderRecipes(); renderOwnRecipes(); showMessage(`„${r.title}” elmentve a Saját receptek fülre!`);
@@ -1254,13 +1352,17 @@
     }).join("");
     const alreadySaved = state.ownRecipes.some(x => x.id === r.id || x.sourceId === r.id);
     const badge = isOwn ? (r.originType === "saved" ? "Elmentett" : "Saját") : (r.sourceSite || r.category);
-    return `<div class="recipe-card"><div class="recipe-thumb">${r.icon || "🍲"}<span class="recipe-tag">${escapeHtml(badge)} • ${escapeHtml(r.time || "45 perc")}</span></div><div class="recipe-body"><div><div class="recipe-title">${escapeHtml(r.title)}</div><div class="recipe-meta">${totalPortions} adag (alap: ${r.servings} fő)</div></div><div class="ing-preview">${ings}</div><div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn btn-primary btn-sm" style="flex:1;" onclick="addRecipeToShopping('${r.id}')">🛒 Listára</button><button class="btn btn-sm" onclick="openRecipeDetail('${r.id}')">Elkészítés</button>${isOwn ? `<button class="btn btn-sm" onclick="openRecipeEditorModal('${r.id}')">✏️ Módosítás</button><button class="btn btn-danger btn-sm" onclick="deleteOwnRecipe('${r.id}')">🗑️ Törlés</button>` : `<button class="btn btn-sm" onclick="saveCatalogRecipeToOwn('${r.id}')">${alreadySaved ? "✅ Mentve" : "💾 Mentés"}</button>`}</div></div></div>`;
+    return `<div class="recipe-card"><div class="recipe-thumb">${r.icon || "🍲"}<span class="recipe-tag">${escapeHtml(badge)} • ${escapeHtml(r.time || "45 perc")}</span></div><div class="recipe-body"><div><div class="recipe-title">${escapeHtml(r.title)}</div><div class="recipe-meta">${totalPortions} adag (alap: ${r.servings} fő)</div></div><div class="ing-preview">${ings}</div><div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="btn btn-primary btn-sm" style="flex:1;" onclick="addRecipeToShopping('${r.id}')">🛒 Listára</button><button class="btn btn-sm" onclick="openRecipeDetail('${r.id}')">Elkészítés</button>${r.url ? `<a class="btn btn-sm" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">Forrás ↗</a>` : ""}${isOwn ? `<button class="btn btn-sm" onclick="openRecipeEditorModal('${r.id}')">✏️ Módosítás</button><button class="btn btn-danger btn-sm" onclick="deleteOwnRecipe('${r.id}')">🗑️ Törlés</button>` : `<button class="btn btn-sm" onclick="saveCatalogRecipeToOwn('${r.id}')">${alreadySaved ? "✅ Mentve" : "💾 Mentés"}</button>`}</div></div></div>`;
   }
 
   function renderRecipes() {
-    const q = document.getElementById("recipe-search").value.trim().toLowerCase(); const src = document.getElementById("recipe-site-select").value;
-    const filtered = CATALOG_100.filter(r => (!recipeHasExcludedIngredient(r)) && (src === "all" || r.sourceSite === src) && (state.selectedCategory === "Összes" || (r.tags || [r.category]).includes(state.selectedCategory)) && (!q || r.title.toLowerCase().includes(q) || r.ingredients.some(i => i.name.toLowerCase().includes(q))));
-    document.getElementById("online-status").innerHTML = `<div class="card" style="padding:10px 14px; border-left:4px solid var(--primary); background:var(--primary-light);"><span style="font-size:0.88rem; font-weight:600; color:var(--primary-dark);">🍲 ${filtered.length} / 100 recept megjelenítve</span></div>`;
+    const q = document.getElementById("recipe-search").value.trim().toLowerCase();
+    const src = document.getElementById("recipe-site-select").value;
+    const allUnique = getActiveCatalog();
+    const totalCountEl = document.getElementById("cat-total-count");
+    if (totalCountEl) totalCountEl.textContent = allUnique.length;
+    const filtered = allUnique.filter(r => (!recipeHasExcludedIngredient(r)) && (src === "all" || r.sourceSite === src) && (state.selectedCategory === "Összes" || (r.tags || [r.category]).includes(state.selectedCategory)) && (!q || r.title.toLowerCase().includes(q) || r.ingredients.some(i => i.name.toLowerCase().includes(q))));
+    document.getElementById("online-status").innerHTML = `<div class="card" style="padding:10px 14px; border-left:4px solid var(--primary); background:var(--primary-light);"><span style="font-size:0.88rem; font-weight:600; color:var(--primary-dark);">🍲 ${filtered.length} / ${allUnique.length} egyedi recept megjelenítve (duplikációmentesítve • ${escapeHtml(recipesMeta.sourceLabel)})</span></div>`;
     document.getElementById("recipe-grid").innerHTML = filtered.map(r => renderRecipeCardHTML(r, { isOwn: false })).join("");
   }
 
@@ -1278,7 +1380,7 @@
   function openRecipeDetail(id) {
     const r = findRecipeById(id); if (!r) return;
     const ratio = (state.servings * state.days) / (r.servings || 4); const own = isOwnRecipe(r.id);
-    document.getElementById("detail-modal-body").innerHTML = `<div class="card-title"><span>${escapeHtml(r.title)}</span><button class="btn btn-sm" onclick="document.getElementById('detail-modal').classList.remove('open')">✕</button></div><ul style="padding-left:18px; margin-bottom:12px; font-size:0.88rem;">${r.ingredients.map(i => `<li>${escapeHtml(i.name)}: <strong>${Math.round(i.qty * ratio * 100) / 100} ${escapeHtml(i.unit)}</strong>${i.originalNote ? ` <span style="color:var(--muted);">(${escapeHtml(i.originalNote)})</span>` : ""}</li>`).join("")}</ul><p style="white-space:pre-line; font-size:0.88rem; margin-bottom:14px;">${escapeHtml(r.steps || "")}</p><div style="display:flex; gap:8px;"><button class="btn btn-primary" style="flex:1;" onclick="addRecipeToShopping('${r.id}'); document.getElementById('detail-modal').classList.remove('open');">🛒 Listára</button>${own ? `<button class="btn btn-sm" onclick="document.getElementById('detail-modal').classList.remove('open'); openRecipeEditorModal('${r.id}');">✏️ Módosítás</button>` : `<button class="btn btn-sm" onclick="saveCatalogRecipeToOwn('${r.id}')">💾 Mentés</button>`}</div>`;
+    document.getElementById("detail-modal-body").innerHTML = `<div class="card-title"><span>${escapeHtml(r.title)}</span><button class="btn btn-sm" onclick="document.getElementById('detail-modal').classList.remove('open')">✕</button></div><ul style="padding-left:18px; margin-bottom:12px; font-size:0.88rem;">${r.ingredients.map(i => `<li>${escapeHtml(i.name)}: <strong>${Math.round(i.qty * ratio * 100) / 100} ${escapeHtml(i.unit)}</strong>${i.originalNote ? ` <span style="color:var(--muted);">(${escapeHtml(i.originalNote)})</span>` : ""}</li>`).join("")}</ul><p style="white-space:pre-line; font-size:0.88rem; margin-bottom:14px;">${escapeHtml(r.steps || "")}</p><div style="display:flex; gap:8px;"><button class="btn btn-primary" style="flex:1;" onclick="addRecipeToShopping('${r.id}'); document.getElementById('detail-modal').classList.remove('open');">🛒 Listára</button>${r.url ? `<a class="btn btn-sm" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">Eredeti recept ↗</a>` : ""}${own ? `<button class="btn btn-sm" onclick="document.getElementById('detail-modal').classList.remove('open'); openRecipeEditorModal('${r.id}');">✏️ Módosítás</button>` : `<button class="btn btn-sm" onclick="saveCatalogRecipeToOwn('${r.id}')">💾 Mentés</button>`}</div>`;
     document.getElementById("detail-modal").classList.add("open");
   }
 
@@ -1472,6 +1574,7 @@
     renderSiteReviews();
     updateCartBadges();
     loadExternalPriceJson(false);
+    loadExternalRecipesJson(false);
   }
 
   document.addEventListener("DOMContentLoaded", initApp);
