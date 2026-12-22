@@ -1,0 +1,126 @@
+{
+  "source": "Példa receptek.json (nosalty.hu / mindmegette.hu / streetkitchen.hu)",
+  "recipes": [
+    {
+      "id": "ext-1",
+      "title": "Klasszikus csirkepaprikás galuskával",
+      "sourceSite": "nosalty.hu",
+      "url": "https://www.nosalty.hu/recept/csirkepaprikas",
+      "category": "Főétel",
+      "tags": [
+        "Magyaros",
+        "Főétel"
+      ],
+      "time": "45 perc",
+      "servings": 4,
+      "icon": "🍗",
+      "ingredients": [
+        {
+          "name": "Csirkemellfilé",
+          "qty": 0.8,
+          "unit": "kg"
+        },
+        {
+          "name": "Vöröshagyma",
+          "qty": 0.25,
+          "unit": "kg"
+        },
+        {
+          "name": "Zöldpaprika",
+          "qty": 0.2,
+          "unit": "kg"
+        },
+        {
+          "name": "Tejföl 20% zsírtart.",
+          "qty": 350,
+          "unit": "g"
+        },
+        {
+          "name": "Finomliszt",
+          "qty": 0.4,
+          "unit": "kg"
+        }
+      ],
+      "steps": "Hagymás-paprikás alapon megpároljuk, tejföllel sűrítjük."
+    },
+    {
+      "id": "ext-2",
+      "title": "Klasszikus gulyásleves",
+      "sourceSite": "mindmegette.hu",
+      "url": "https://www.mindmegette.hu/recept/gulyasleves",
+      "category": "Leves",
+      "tags": [
+        "Magyaros",
+        "Leves"
+      ],
+      "time": "90 perc",
+      "servings": 4,
+      "icon": "🍲",
+      "ingredients": [
+        {
+          "name": "Marhalábszár",
+          "qty": 0.7,
+          "unit": "kg"
+        },
+        {
+          "name": "Étkezési burgonya",
+          "qty": 0.8,
+          "unit": "kg"
+        },
+        {
+          "name": "Vöröshagyma",
+          "qty": 0.3,
+          "unit": "kg"
+        },
+        {
+          "name": "Sárgarépa",
+          "qty": 0.3,
+          "unit": "kg"
+        }
+      ],
+      "steps": "Pörköltalapon lepirítjuk, zöldségekkel és burgonyával főzzük."
+    },
+    {
+      "id": "ext-3",
+      "title": "Szaftos rakott krumpli",
+      "sourceSite": "streetkitchen.hu",
+      "url": "https://streetkitchen.hu/rakott-krumpli/",
+      "category": "Főétel",
+      "tags": [
+        "Magyaros",
+        "Főétel"
+      ],
+      "time": "60 perc",
+      "servings": 4,
+      "icon": "🥘",
+      "ingredients": [
+        {
+          "name": "Étkezési burgonya",
+          "qty": 1.2,
+          "unit": "kg"
+        },
+        {
+          "name": "Tojás",
+          "qty": 6,
+          "unit": "db"
+        },
+        {
+          "name": "Szárazkolbász",
+          "qty": 0.3,
+          "unit": "kg"
+        },
+        {
+          "name": "Tejföl 20% zsírtart.",
+          "qty": 450,
+          "unit": "g"
+        },
+        {
+          "name": "Trappista tömbsajt",
+          "qty": 0.2,
+          "unit": "kg"
+        }
+      ],
+      "steps": "Rétegezzük a főtt hozzávalókat, sajttal sütjük."
+    }
+  ]
+}
