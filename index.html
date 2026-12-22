@@ -440,7 +440,11 @@
 <script>
   function showMessage(text) { document.getElementById("msg-modal-text").textContent = text; document.getElementById("msg-modal").classList.add("open"); }
   function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
-  function escapeJsAttr(str) { return escapeHtml(str).replace(/\/g, "\\").replace(/'/g, "&#39;"); }
+  function escapeJsAttr(str) {
+  return escapeHtml(str)
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "&#39;");
+}
   function cloneData(obj) { return typeof structuredClone === "function" ? structuredClone(obj) : JSON.parse(JSON.stringify(obj)); }
 
   const STORES = [
