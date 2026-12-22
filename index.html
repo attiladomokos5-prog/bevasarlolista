@@ -314,8 +314,8 @@
         <div class="card">
           <div class="controls-grid">
             <div class="search-row">
-              <input type="text" id="recipe-search" placeholder="Keresés a receptek között..." oninput="handleSearchInput()" />
-              <select id="recipe-site-select" onchange="renderRecipes()">
+              <input type="text" id="recipe-search" placeholder="Keresés a receptek között (NoSalty, Mindmegette, StreetKitchen)..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();lastLiveQueryKey='';triggerLivePortalSearch(this.value, document.getElementById('recipe-site-select').value);}" />
+              <select id="recipe-site-select" onchange="renderRecipes(); const q=document.getElementById('recipe-search').value.trim(); if(q.length>=2){lastLiveQueryKey='';triggerLivePortalSearch(q, this.value);}">
                 <option value="all">Minden forrás</option>
                 <option value="nosalty.hu">NoSalty.hu</option>
                 <option value="mindmegette.hu">Mindmegette.hu</option>
@@ -1558,7 +1558,7 @@
     const totalCountEl = document.getElementById("cat-total-count");
     if (totalCountEl) totalCountEl.textContent = allUnique.length;
     const filtered = allUnique.filter(r => (!recipeHasExcludedIngredient(r)) && (src === "all" || r.sourceSite === src) && (state.selectedCategory === "Összes" || (r.tags || [r.category]).includes(state.selectedCategory)) && (!q || r.title.toLowerCase().includes(q) || r.ingredients.some(i => i.name.toLowerCase().includes(q))));
-    document.getElementById("online-status").innerHTML = `<div class="card" style="padding:10px 14px; border-left:4px solid var(--primary); background:var(--primary-light);"><span style="font-size:0.88rem; font-weight:600; color:var(--primary-dark);">🍲 ${filtered.length} / ${allUnique.length} egyedi recept megjelenítve (duplikációmentesítve • ${escapeHtml(recipesMeta.sourceLabel)})</span></div>`;
+    document.getElementById("online-status").innerHTML = `<div class="card" style="padding:10px 14px; border-left:4px solid var(--primary); background:var(--primary-light);"><span style="font-size:0.88rem; font-weight:600; color:var(--primary-dark);">${isPortalSearching ? "⏳ Portálkeresés folyamatban..." : "🍲"} ${filtered.length} / ${allUnique.length} egyedi recept megjelenítve (duplikációmentesítve • ${escapeHtml(recipesMeta.sourceLabel)})</span></div>`;
     document.getElementById("recipe-grid").innerHTML = filtered.map(r => renderRecipeCardHTML(r, { isOwn: false })).join("");
   }
 
@@ -1571,7 +1571,71 @@
   }
 
   let searchTimer = null;
-  function handleSearchInput() { clearTimeout(searchTimer); searchTimer = setTimeout(renderRecipes, 120); }
+  let liveSearchTimer = null;
+  let lastLiveQueryKey = "";
+  let isPortalSearching = false;
+
+  function handleSearchInput() {
+    clearTimeout(searchTimer);
+    clearTimeout(liveSearchTimer);
+    searchTimer = setTimeout(renderRecipes, 80);
+    const q = (document.getElementById("recipe-search")?.value || "").trim();
+    const site = document.getElementById("recipe-site-select")?.value || "all";
+    if (q.length >= 2) {
+      liveSearchTimer = setTimeout(() => {
+        triggerLivePortalSearch(q, site);
+      }, 650);
+    } else {
+      setPortalStatus(site === "all"
+        ? "Írj be legalább 2 karaktert a keresőbe, és a nosalty.hu, mindmegette.hu, streetkitchen.hu találatai itt jelennek meg."
+        : `Kereső aktív: ${site} (a találatok itt jelennek meg).`);
+    }
+  }
+
+  async function triggerLivePortalSearch(queryText, site = "all") {
+    const q = String(queryText || "").trim();
+    if (q.length < 2) return;
+    const key = `${site}::${q.toLowerCase()}`;
+    if (key === lastLiveQueryKey || isPortalSearching) return;
+    lastLiveQueryKey = key;
+    isPortalSearching = true;
+    renderRecipes();
+    setPortalStatus(`🔎 Keresés a portálokon (${site === "all" ? "nosalty.hu, mindmegette.hu, streetkitchen.hu" : site}): „${q}”...`);
+
+    const sites = site === "all" ? ["nosalty.hu", "mindmegette.hu", "streetkitchen.hu"] : [site];
+    const added = [];
+
+    try {
+      for (const s of sites) {
+        const ddgUrl = `https://duckduckgo.com/html/?q=${encodeURIComponent(`site:${s} ${q} recept`)}`;
+        const htmlText = await fetchViaReaderProxy(ddgUrl);
+        if (!htmlText) continue;
+        const linkMatches = [...htmlText.matchAll(/href="(https?:\/\/[^"]*?(?:nosalty\.hu|mindmegette\.hu|streetkitchen\.hu)[^"]*)"/gi)];
+        const uniqueUrls = [...new Set(linkMatches.map(m => m[1]))].slice(0, 2);
+        for (const u of uniqueUrls) {
+          const pageText = await fetchViaReaderProxy(u);
+          if (!pageText) continue;
+          const titleMatch = pageText.match(/(?:Title:|<title>)([^
+<]+)/i);
+          const title = (titleMatch?.[1] || `${q} (${s})`).replace(/\s*[-|–].*$/, "").trim();
+          const recipe = parseTextToRecipe(pageText.slice(0, 4000), title, s, u);
+          added.push(recipe);
+        }
+      }
+
+      if (added.length) {
+        externalRecipes = deduplicateRecipes([...added, ...externalRecipes]);
+        try { localStorage.setItem("brt_cached_recipes", JSON.stringify(externalRecipes)); } catch (_) {}
+        recipesMeta.sourceLabel = `Élő találatok: "${q}"`;
+        setPortalStatus(`✅ ${added.length} új találat beemelve az oldalon belül („${q}”).`);
+      } else {
+        setPortalStatus(`ℹ️ Élő proxy nem ért el új oldalt („${q}”); a meglévő portáltalálatok láthatók itt. Az „URL / Szöveg import” gombbal bármikor beilleszthetsz receptet.`);
+      }
+    } finally {
+      isPortalSearching = false;
+      renderRecipes();
+    }
+  }
 
   function openRecipeDetail(id) {
     const r = findRecipeById(id); if (!r) return;
