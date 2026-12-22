@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bevásárló &amp; Recept Tervező</title>
-  <meta name="description" content="Bevásárlólista és recepttervező 100 recepttel, saját recept szerkesztővel, tiltólistával és GVH Árfigyelő alapú bolti ár-összehasonlítással." />
+  <meta name="description" content="Bevásárlólista és recepttervező saját recept szerkesztővel, tiltólistával és GVH Árfigyelő alapú bolti ár-összehasonlítással." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://attiladomokos5-prog.github.io/bevasarlolista/" />
   <meta property="og:type" content="website" />
@@ -832,133 +832,6 @@
 
   function getGvhSearchUrl(name) { return `https://arfigyelo.gvh.hu/kereses?q=${encodeURIComponent(name.trim())}`; }
 
-  const BASE_RECIPES = [
-    { title: "Klasszikus csirkepaprikás galuskával", sourceSite: "nosalty.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "45 perc", servings: 4, icon: "🍗", ingredients: [{ name: "Csirkemellfilé", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.25, unit: "kg" }, { name: "Zöldpaprika", qty: 0.2, unit: "kg" }, { name: "Tejföl 20% zsírtart.", qty: 350, unit: "g" }, { name: "Finomliszt", qty: 0.4, unit: "kg" }], steps: "Hagymás-paprikás alapon megpároljuk, tejföllel sűrítjük." },
-    { title: "Hagyományos bográcsos marhagulyás", sourceSite: "mindmegette.hu", category: "Leves", tags: ["Magyaros", "Leves"], time: "90 perc", servings: 4, icon: "🍲", ingredients: [{ name: "Marhalábszár", qty: 0.7, unit: "kg" }, { name: "Étkezési burgonya", qty: 0.8, unit: "kg" }, { name: "Vöröshagyma", qty: 0.3, unit: "kg" }, { name: "Sárgarépa", qty: 0.3, unit: "kg" }], steps: "Pörköltalapon lepirítjuk, zöldségekkel és burgonyával főzzük." },
-    { title: "Szaftos rakott krumpli", sourceSite: "streetkitchen.hu", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "60 perc", servings: 4, icon: "🥘", ingredients: [{ name: "Étkezési burgonya", qty: 1.2, unit: "kg" }, { name: "Tojás", qty: 6, unit: "db" }, { name: "Szárazkolbász", qty: 0.3, unit: "kg" }, { name: "Tejföl 20% zsírtart.", qty: 450, unit: "g" }, { name: "Trappista tömbsajt", qty: 0.2, unit: "kg" }], steps: "Rétegezzük a főtt hozzávalókat, sajttal sütjük." },
-    { title: "Sajtos-tejfölös tészta", sourceSite: "alapkatalog", category: "Gyors", tags: ["Gyors", "Főétel"], time: "25 perc", servings: 4, icon: "🍝", ingredients: [{ name: "Száraztészta", qty: 500, unit: "g" }, { name: "Tejföl 20% zsírtart.", qty: 300, unit: "g" }, { name: "Trappista tömbsajt", qty: 0.2, unit: "kg" }], steps: "Kifőzzük a tésztát, összeforgatjuk tejföllel és sajttal." },
-    { title: "Rizses hús zöldségekkel", sourceSite: "alapkatalog", category: "Főétel", tags: ["Magyaros", "Főétel"], time: "50 perc", servings: 4, icon: "🍚", ingredients: [{ name: "Sertéscomb", qty: 0.7, unit: "kg" }, { name: "Rizs", qty: 0.4, unit: "kg" }, { name: "Vöröshagyma", qty: 0.2, unit: "kg" }, { name: "Sárgarépa", qty: 0.2, unit: "kg" }], steps: "A húst megpirítjuk, rizzsel és zöldséggel készre pároljuk." },
-    { title: "Túrós tészta tejföllel és vajjal", sourceSite: "nosalty.hu", category: "Gyors", tags: ["Magyaros", "Gyors", "Főétel"], time: "25 perc", servings: 4, icon: "🧀", ingredients: [{ name: "Száraztészta", qty: 500, unit: "g" }, { name: "Tehéntúró", qty: 0.4, unit: "kg" }, { name: "Tejföl 20% zsírtart.", qty: 250, unit: "g" }, { name: "Vaj", qty: 80, unit: "g" }], steps: "A kifőtt tésztát vajon átforgatjuk, majd összekeverjük a túróval és tejföllel." }
-  ];
-
-  const SOURCES = ["nosalty.hu", "mindmegette.hu", "streetkitchen.hu", "alapkatalog"];
-  const VARIANT_PREFIXES = ["Házias", "Fűszeres", "Tepsis", "Serpenyős", "Békebeli", "Zöldséges", "Sajtos", "Füstös", "Villám", "Laktató", "Krémes", "Ropogós", "Vasárnapi", "Csípős", "Enyhén citromos", "Kemencés", "Tanyasi", "Pikáns", "Gombás", "Paprikás"];
-  const CATALOG_100 = Array.from({ length: 100 }, (_, idx) => {
-    const base = BASE_RECIPES[idx % BASE_RECIPES.length];
-    const sourceSite = SOURCES[idx % SOURCES.length];
-    const isBase = idx < BASE_RECIPES.length;
-    const prefix = VARIANT_PREFIXES[idx % VARIANT_PREFIXES.length];
-    const cat = idx % 7 === 0 ? "Leves" : (idx % 5 === 0 ? "Gyors" : base.category);
-    return {
-      id: `cat-100-${idx + 1}`, title: isBase ? base.title : `${prefix} ${base.title.toLowerCase()} #${idx + 1}`,
-      sourceSite, category: cat, tags: ["Magyaros", cat], time: cat === "Gyors" ? "25 perc" : base.time,
-      servings: base.servings, icon: cat === "Leves" ? "🍲" : base.icon,
-      ingredients: base.ingredients.map(i => ({ ...i })), steps: base.steps
-    };
-  });
-
-  let externalRecipes = [];
-  let recipesMeta = { sourceLabel: "Alapkatalógus", crossSiteDedup: true };
-
-  function normalizeRecipeTitle(title = "") {
-    return String(title)
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .replace(/#\d+$/g, "")
-      .replace(/[^a-z0-9]+/g, " ")
-      .trim();
-  }
-
-  function deduplicateRecipes(recipes, { crossSite = true } = {}) {
-    const seen = new Set();
-    const result = [];
-    for (const r of recipes || []) {
-      const site = String(r.sourceSite || "alapkatalog").toLowerCase().trim();
-      const normTitle = normalizeRecipeTitle(r.title);
-      if (!normTitle) continue;
-      const key = crossSite ? normTitle : `${site}::${normTitle}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      result.push(r);
-    }
-    return result;
-  }
-
-  function getActiveCatalog() {
-    const merged = [...externalRecipes, ...CATALOG_100];
-    return deduplicateRecipes(merged, { crossSite: recipesMeta.crossSiteDedup });
-  }
-
-  function applyRecipesJsonData(data, originNote = "receptek.json") {
-    const list = Array.isArray(data) ? data : data?.recipes;
-    if (!Array.isArray(list)) throw new Error("Érvénytelen receptek.json formátum (tömb vagy { recipes: [...] } szükséges)");
-    const normalized = list
-      .filter(r => r && r.title && Array.isArray(r.ingredients))
-      .map((r, idx) => ({
-        id: r.id || `ext-${Date.now()}-${idx}`,
-        title: String(r.title).trim(),
-        sourceSite: String(r.sourceSite || "alapkatalog").trim(),
-        url: r.url ? String(r.url).trim() : "",
-        category: r.category || "Főétel",
-        tags: Array.isArray(r.tags) && r.tags.length ? r.tags : [r.category || "Főétel"],
-        time: r.time || "45 perc",
-        servings: Number(r.servings) || 4,
-        icon: r.icon || "🍲",
-        ingredients: r.ingredients.map(i => ({ name: String(i.name || "").trim(), qty: Number(i.qty) || 1, unit: i.unit || "db" })).filter(i => i.name),
-        steps: r.steps || ""
-      }));
-    externalRecipes = deduplicateRecipes(normalized, { crossSite: recipesMeta.crossSiteDedup });
-    recipesMeta.sourceLabel = data?.source || originNote;
-    localStorage.setItem("brt_cached_recipes_json", JSON.stringify({ data, originNote }));
-    renderRecipes();
-  }
-
-  async function loadExternalRecipesJson(showFeedback = false) {
-    if (window.location.protocol === "file:") {
-      const cached = localStorage.getItem("brt_cached_recipes_json");
-      if (cached) {
-        try {
-          const p = JSON.parse(cached);
-          applyRecipesJsonData(p.data, (p.originNote || "receptek.json") + " (gyorsítótár)");
-          return;
-        } catch (_) {}
-      }
-      if (showFeedback) showMessage("Helyi file:// módban a Recept JSON importálást használd.");
-      return;
-    }
-    try {
-      const resp = await fetch("./receptek.json?t=" + Date.now(), { cache: "no-store" });
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
-      applyRecipesJsonData(await resp.json(), "receptek.json");
-      if (showFeedback) showMessage(`Friss receptek betöltve (${externalRecipes.length} egyedi tétel)!`);
-    } catch (_) {
-      if (showFeedback) showMessage("Nincs elérhető receptek.json, a beépített katalógus aktív.");
-    }
-  }
-
-  function handleRecipesJsonUpload(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        applyRecipesJsonData(JSON.parse(reader.result), `Import: ${file.name}`);
-        showMessage(`Receptek importálva (${externalRecipes.length} egyedi tétel, duplikációk szűrve)!`);
-      } catch (err) {
-        showMessage("Hibás recept JSON: " + err.message);
-      }
-      e.target.value = "";
-    };
-    reader.readAsText(file, "utf-8");
-  }
-
-  const PROMOS = [
-    { id: "p1", store: "lidl", name: "Csirkemellfilé (1 kg)", qty: 1, unit: "kg", price: 1790, oldPrice: 2190, badge: "-18%" },
-    { id: "p2", store: "aldi", name: "Tejföl 20% zsírtart. (350 g)", qty: 350, unit: "g", price: 499, oldPrice: 649, badge: "Akció" },
-    { id: "p3", store: "penny", name: "Étkezési burgonya (1 kg)", qty: 1, unit: "kg", price: 269, oldPrice: 359, badge: "-25%" },
-    { id: "p4", store: "spar", name: "Margarin (500 g)", qty: 500, unit: "g", price: 549, oldPrice: 699, badge: "SuperShop" }
-  ];
 
   function safeParseJson(key, fallback) {
     try {
