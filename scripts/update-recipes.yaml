@@ -14,6 +14,8 @@ FEEDS = [
 ]
 
 OUT_FILE = Path("receptek.json")
+ATOM_NS = "{http://www.w3.org/2005/Atom}"
+CONTENT_NS = "{http://purl.org/rss/1.0/modules/content/}"
 
 
 def fold_key(text: str) -> str:
@@ -28,6 +30,14 @@ def strip_html(raw: str) -> str:
     return re.sub(r"\s+", " ", no_tags).strip()
 
 
+def trim_at_word(text: str, limit: int = 450) -> str:
+    text = (text or "").strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0].strip()
+    return (cut or text[:limit]).rstrip(" ,;:-") + "…"
+
+
 def detect_category(title: str, body: str) -> tuple[str, str]:
     hay = f"{title} {body}".lower()
     if "leves" in hay:
@@ -35,6 +45,24 @@ def detect_category(title: str, body: str) -> tuple[str, str]:
     if any(k in hay for k in ("gyors", "15 perc", "20 perc", "25 perc", "serpenyő")):
         return "Gyors", "⚡"
     return "Főétel", "🍽️"
+
+
+def extract_link(item: ET.Element) -> str:
+    link_text = (item.findtext("link") or "").strip()
+    if link_text:
+        return link_text
+
+    atom_links = item.findall(f"{ATOM_NS}link")
+    for el in atom_links:
+        rel = (el.attrib.get("rel") or "alternate").lower()
+        href = (el.attrib.get("href") or "").strip()
+        if rel == "alternate" and href:
+            return href
+    for el in atom_links:
+        href = (el.attrib.get("href") or "").strip()
+        if href:
+            return href
+    return ""
 
 
 def fetch_feed_recipes(site: str, url: str, limit: int = 40) -> list[dict]:
@@ -49,26 +77,23 @@ def fetch_feed_recipes(site: str, url: str, limit: int = 40) -> list[dict]:
         xml_bytes = resp.read()
 
     root = ET.fromstring(xml_bytes)
-    items = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
+    items = root.findall(".//item") or root.findall(f".//{ATOM_NS}entry")
     out = []
 
     for item in items[:limit]:
         title = strip_html(
             item.findtext("title")
-            or item.findtext("{http://www.w3.org/2005/Atom}title")
+            or item.findtext(f"{ATOM_NS}title")
             or ""
         )
-        link = (
-            item.findtext("link")
-            or (item.find("{http://www.w3.org/2005/Atom}link").attrib.get("href")
-                if item.find("{http://www.w3.org/2005/Atom}link") is not None else "")
-            or ""
-        ).strip()
-        desc = strip_html(
+        link = extract_link(item)
+        raw_desc = (
             item.findtext("description")
-            or item.findtext("{http://www.w3.org/2005/Atom}summary")
+            or item.findtext(f"{CONTENT_NS}encoded")
+            or item.findtext(f"{ATOM_NS}summary")
             or ""
         )
+        desc = strip_html(raw_desc)
         if not title or not link:
             continue
 
@@ -85,7 +110,7 @@ def fetch_feed_recipes(site: str, url: str, limit: int = 40) -> list[dict]:
             "sourceSite": site,
             "url": link,
             "ingredients": [],
-            "steps": desc[:450] or "Részletek az eredeti receptoldalon.",
+            "steps": trim_at_word(desc, 450) or "Részletek az eredeti receptoldalon.",
         })
     return out
 
@@ -117,13 +142,17 @@ def main() -> None:
         except Exception as exc:
             print(f"[WARN] {site} kihagyva: {exc}")
 
-    # Meglévő receptek megtartása fallbackként, ha valamelyik feed épp nem elérhető
     existing = load_existing_recipes()
     merged = []
     seen = set()
     for r in collected + existing:
-        key = f"{r.get('sourceSite', '')}:{fold_key(r.get('title', ''))}"
-        if not r.get("title") or key in seen:
+        title = (r.get("title") or "").strip()
+        if not title:
+            continue
+        site = (r.get("sourceSite") or "").strip()
+        url = (r.get("url") or "").strip()
+        key = f"{site}:{fold_key(title)}" if site else (url or fold_key(title))
+        if key in seen:
             continue
         seen.add(key)
         merged.append(r)
@@ -133,6 +162,7 @@ def main() -> None:
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "recipes": merged,
     }
+    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUT_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Mentve: {OUT_FILE} ({len(merged)} egyedi recept)")
 
