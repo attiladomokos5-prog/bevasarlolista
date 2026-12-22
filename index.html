@@ -1248,11 +1248,23 @@
   }
 
   async function discoverPortalRecipes(queryText, site = "all") {
-    const q = String(queryText || "").trim();
-    const cacheKey = `${site}::${foldHungarianKey(q)}`;
-    const cached = portalSearchCache.get(cacheKey);
-    if (cached && Date.now() - cached.ts < PORTAL_CACHE_TTL_MS) {
-      return cached.results;
+  const q = normalizeText(queryText);
+  const localPool = Array.isArray(window.allRecipes) ? window.allRecipes : [];
+
+  const localMatches = localPool.filter((r) => {
+    const siteOk = site === "all" || (r.sourceSite || "").includes(site);
+    const hay = normalizeText(`${r.title || ""} ${(r.tags || []).join(" ")} ${r.steps || ""}`);
+    return siteOk && (!q || hay.includes(q));
+  });
+
+  if (localMatches.length > 0) {
+    return localMatches;
+  }
+
+  // Nincs proxy-verseny: közvetlen keresési/importálási fallback UI-hoz
+  renderImportFallbackNotice(queryText, site);
+  return [];
+}
     }
 
     const sites = site === "all" ? ["streetkitchen.hu", "mindmegette.hu", "nosalty.hu"] : [site];
