@@ -172,7 +172,7 @@
     .stat-val { font-size: 1.24rem; font-weight: 800; margin-top: 3px; letter-spacing: -0.02em; }
     .stat-val.green { color: var(--primary-dark); }
 
-    .add-item-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.2fr auto; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .add-item-grid { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; margin-bottom: 10px; align-items: center; }
     .combo-wrap { position: relative; width: 100%; }
     .combo-dropdown {
       position: absolute; top: calc(100% + 5px); left: 0; right: 0; max-height: 320px; overflow-y: auto;
@@ -394,7 +394,6 @@
             </div>
             <input type="number" id="new-item-qty" value="1" min="0.1" step="any" />
             <select id="new-item-unit"><option value="db" selected>db</option><option value="kg">kg</option><option value="g">g</option><option value="dkg">dkg</option><option value="l">l</option><option value="dl">dl</option><option value="ml">ml</option><option value="csomag">csomag</option></select>
-            <input type="number" id="new-item-price" placeholder="Ár (Ft)" min="0" step="1" />
             <button class="btn btn-primary" onclick="addManualItem()">+ Hozzáad</button>
           </div>
           <div style="font-size:0.78rem; color:var(--muted); margin-bottom:14px;">
@@ -1125,8 +1124,6 @@
     document.getElementById("new-item-name").value = chosen.name;
     const unitSelect = document.getElementById("new-item-unit");
     if ([...unitSelect.options].some(o => o.value === chosen.unit)) { unitSelect.value = chosen.unit; manualUnitTouched = true; }
-    const priceInput = document.getElementById("new-item-price");
-    if (chosen.price) priceInput.value = chosen.price;
     closeItemDropdown();
   }
   function handleItemComboKeydown(e) {
@@ -1401,8 +1398,9 @@
 
   function addManualItem() {
     const nameInput = document.getElementById("new-item-name"); const name = nameInput.value.trim(); if (!name) return nameInput.focus();
-    upsertShoppingItem({ name, qty: parseFloat(document.getElementById("new-item-qty").value) || 1, unit: document.getElementById("new-item-unit").value || "db", manualPrice: parseFloat(document.getElementById("new-item-price").value) || null });
-    nameInput.value = ""; document.getElementById("new-item-price").value = ""; document.getElementById("new-item-qty").value = "1";
+    const priceEl = document.getElementById("new-item-price");
+    upsertShoppingItem({ name, qty: parseFloat(document.getElementById("new-item-qty").value) || 1, unit: document.getElementById("new-item-unit").value || "db", manualPrice: priceEl ? (parseFloat(priceEl.value) || null) : null });
+    nameInput.value = ""; if (priceEl) priceEl.value = ""; document.getElementById("new-item-qty").value = "1";
     manualUnitTouched = false; closeItemDropdown(); saveState(); renderExclusions(); renderShoppingList();
   }
 
@@ -1579,4 +1577,3 @@
 </script>
 </body>
 </html>
-```[cite: 5]
