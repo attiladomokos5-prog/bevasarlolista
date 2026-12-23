@@ -1261,11 +1261,12 @@
     return localMatches;
   }
 
-  // Nincs proxy-verseny: közvetlen keresési/importálási fallback UI-hoz
-  renderImportFallbackNotice(queryText, site);
+ // Nincs proxy-verseny: közvetlen keresési/importálási fallback UI-hoz
+  if (typeof renderImportFallbackNotice === "function") {
+    renderImportFallbackNotice(queryText, site);
+  }
   return [];
 }
-    }
 
     const sites = site === "all" ? ["streetkitchen.hu", "mindmegette.hu", "nosalty.hu"] : [site];
     const searchEndpoints = sites.slice(0, 2).map(s => ({
