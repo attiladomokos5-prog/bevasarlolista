@@ -1,90 +1,400 @@
-<script>
-  window.allRecipes = Array.isArray(window.allRecipes) ? window.allRecipes : [];
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bevásárló &amp; Recept Tervező</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+    }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, input, select, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    button { cursor: pointer; }
+    button.active { background: var(--accent); color: #052e16; border-color: var(--accent); font-weight: 600; }
+    main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    [data-tab-panel] { display: none; }
+    [data-tab-panel].active { display: block; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .notice {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    ul.list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    ul.list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    a { color: #86efac; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Bevásárló &amp; Recept Tervező</strong>
+    <nav>
+      <button type="button" data-tab-btn="recipes" class="active" onclick="switchTab('recipes')">Receptek</button>
+      <button type="button" data-tab-btn="shopping" onclick="switchTab('shopping')">Bevásárlólista</button>
+      <button type="button" data-tab-btn="prices" onclick="switchTab('prices')">GVH Árak</button>
+      <button type="button" data-tab-btn="import" onclick="switchTab('import')">URL / Szöveg import</button>
+    </nav>
+  </header>
 
-  function normalizeText(value) {
-    return String(value || "")
-      .normalize("NFD")
-      .replace(/\p{Diacritic}/gu, "")
-      .toLowerCase()
-      .trim();
-  }
+  <main>
+    <section data-tab-panel="recipes" class="active">
+      <div class="toolbar">
+        <input id="recipeQuery" type="search" placeholder="Keresés cím, címke vagy lépés alapján..." />
+        <select id="recipeSite">
+          <option value="all">Minden forrás</option>
+          <option value="streetkitchen.hu">streetkitchen.hu</option>
+          <option value="mindmegette.hu">mindmegette.hu</option>
+        </select>
+        <button type="button" id="searchBtn">Keresés</button>
+        <button type="button" id="reloadRecipesBtn">Frissítés</button>
+      </div>
+      <div id="portalStatus" class="notice" style="display:none;"></div>
+      <div id="recipesMeta" class="muted" style="margin-bottom:10px;"></div>
+      <div id="recipesGrid" class="grid"></div>
+    </section>
 
-  function switchTab(tabName) {
-    document.querySelectorAll("[data-tab-panel]").forEach((panel) => {
-      panel.classList.toggle("active", panel.dataset.tabPanel === tabName);
-    });
-    document.querySelectorAll("[data-tab-btn]").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.tabBtn === tabName);
-    });
-  }
+    <section data-tab-panel="shopping">
+      <div class="toolbar">
+        <input id="shopItemInput" type="text" placeholder="Új tétel hozzáadása..." />
+        <button type="button" id="addShopItemBtn">Hozzáadás</button>
+      </div>
+      <ul id="shoppingList" class="list"></ul>
+    </section>
 
-  async function loadCatalogRecipes(url = "./receptek.json") {
-    try {
-      const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const list = Array.isArray(data) ? data : (Array.isArray(data?.recipes) ? data.recipes : []);
-      window.allRecipes = list;
-      if (typeof renderRecipes === "function") {
+    <section data-tab-panel="prices">
+      <div id="pricesMeta" class="muted" style="margin-bottom:10px;"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Termék</th>
+            <th>Bolt</th>
+            <th>Ár</th>
+          </tr>
+        </thead>
+        <tbody id="pricesBody"></tbody>
+      </table>
+    </section>
+
+    <section data-tab-panel="import">
+      <div class="grid">
+        <div class="card">
+          <h3>Szöveges / JSON recept import</h3>
+          <textarea id="importText" rows="8" style="width:100%;" placeholder="Illeszd be a recept szövegét vagy JSON-t..."></textarea>
+          <div class="toolbar" style="margin-top:10px;">
+            <button type="button" id="saveImportBtn">Mentés a katalógusba</button>
+          </div>
+          <div id="importResult" class="muted"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SHOP_KEY = "bevasarlolista_items_v1";
+    window.allRecipes = [];
+    window.allPrices = [];
+
+    function normalizeText(value) {
+      return String(value || "")
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+        panel.classList.toggle("active", panel.dataset.tabPanel === tabName);
+      });
+      document.querySelectorAll("[data-tab-btn]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tabBtn === tabName);
+      });
+    }
+
+    function renderImportFallbackNotice(queryText, site = "all") {
+      const noticeEl = document.getElementById("portalStatus");
+      if (!noticeEl) return;
+      const q = String(queryText || "").trim();
+      const sitePrefix = site && site !== "all" ? `site:${site} ` : "";
+      const url = `https://www.google.com/search?q=${encodeURIComponent(`${sitePrefix}${q} recept`.trim())}`;
+      noticeEl.style.display = "block";
+      noticeEl.innerHTML =
+        `Nincs találat a helyi <code>receptek.json</code> katalógusban. ` +
+        `<a href="${url}" target="_blank" rel="noopener noreferrer">Keresés megnyitása</a> ` +
+        `vagy válts az <a href="#import" onclick="switchTab('import'); return false;">URL / Szöveg import</a> fülre.`;
+    }
+
+    function hidePortalNotice() {
+      const noticeEl = document.getElementById("portalStatus");
+      if (noticeEl) {
+        noticeEl.style.display = "none";
+        noticeEl.textContent = "";
+      }
+    }
+
+    function renderRecipes(list) {
+      const grid = document.getElementById("recipesGrid");
+      const meta = document.getElementById("recipesMeta");
+      if (!grid) return;
+
+      if (meta) meta.textContent = `Találatok: ${list.length}`;
+      if (!list.length) {
+        grid.innerHTML = `<div class="card muted">Nincs megjeleníthető recept.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.slice(0, 60).map((r) => {
+        const title = escapeHtml(r.title || "Névtelen recept");
+        const site = escapeHtml(r.sourceSite || "helyi");
+        const steps = escapeHtml(r.steps || "");
+        const linkHtml = r.url
+          ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">Megnyitás</a>`
+          : "";
+        return `
+          <article class="card">
+            <div class="muted">${escapeHtml(r.icon || "🍽️")} ${site} · ${escapeHtml(r.category || "Főétel")}</div>
+            <h3 style="margin:6px 0;">${title}</h3>
+            <p class="muted">${steps}</p>
+            <div class="toolbar" style="margin-top:10px; margin-bottom:0;">
+              ${linkHtml}
+              <button type="button" onclick="addRecipeToShopping('${escapeHtml(r.title || "")}')">+ Kosárba</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadCatalogRecipes(url = "./receptek.json") {
+      try {
+        const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data?.recipes) ? data.recipes : []);
+        window.allRecipes = list;
+        hidePortalNotice();
         renderRecipes(window.allRecipes);
+        return window.allRecipes;
+      } catch (err) {
+        console.warn("receptek.json betöltési hiba:", err);
+        renderRecipes(window.allRecipes);
+        return window.allRecipes;
       }
-      return window.allRecipes;
-    } catch (err) {
-      console.warn("receptek.json betöltési hiba:", err);
-      return window.allRecipes;
-    }
-  }
-
-  function renderImportFallbackNotice(queryText, site = "all") {
-    const noticeEl =
-      document.getElementById("importNotice") ||
-      document.getElementById("searchStatus") ||
-      document.getElementById("portalStatus");
-    if (!noticeEl) return;
-
-    const q = String(queryText || "").trim();
-    const targetSite = site && site !== "all" ? `site:${site} ` : "";
-    const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(`${targetSite}${q} recept`.trim())}`;
-
-    noticeEl.innerHTML =
-      `Nincs találat a helyi <code>receptek.json</code> katalógusban. ` +
-      `<a href="${searchUrl}" target="_blank" rel="noopener noreferrer">Keresés megnyitása</a> ` +
-      `vagy használd az „URL / Szöveg import” gombot.`;
-  }
-
-  async function discoverPortalRecipes(queryText, site = "all") {
-    if (!window.allRecipes.length) {
-      await loadCatalogRecipes();
     }
 
-    const q = normalizeText(queryText);
-    const localMatches = window.allRecipes.filter((recipe) => {
-      const siteOk =
-        !site ||
-        site === "all" ||
-        normalizeText(recipe.sourceSite).includes(normalizeText(site));
-      const haystack = normalizeText(
-        `${recipe.title || ""} ${(recipe.tags || []).join(" ")} ${(recipe.ingredients || []).join(" ")} ${recipe.steps || ""}`
-      );
-      return siteOk && (!q || haystack.includes(q));
+    async function discoverPortalRecipes(queryText, site = "all") {
+      if (!window.allRecipes.length) {
+        await loadCatalogRecipes();
+      }
+      const q = normalizeText(queryText);
+      const matches = window.allRecipes.filter((r) => {
+        const siteOk = !site || site === "all" || normalizeText(r.sourceSite).includes(normalizeText(site));
+        const hay = normalizeText(
+          `${r.title || ""} ${(r.tags || []).join(" ")} ${(r.ingredients || []).join(" ")} ${r.steps || ""}`
+        );
+        return siteOk && (!q || hay.includes(q));
+      });
+
+      if (matches.length > 0) {
+        hidePortalNotice();
+        renderRecipes(matches);
+        return matches;
+      }
+
+      renderImportFallbackNotice(queryText, site);
+      renderRecipes([]);
+      return [];
+    }
+
+    function loadShoppingList() {
+      try {
+        return JSON.parse(localStorage.getItem(SHOP_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveShoppingList(items) {
+      localStorage.setItem(SHOP_KEY, JSON.stringify(items));
+      renderShoppingList();
+    }
+
+    function addRecipeToShopping(title) {
+      if (!title) return;
+      const items = loadShoppingList();
+      items.push({ id: Date.now(), name: title });
+      saveShoppingList(items);
+      switchTab("shopping");
+    }
+
+    function renderShoppingList() {
+      const ul = document.getElementById("shoppingList");
+      if (!ul) return;
+      const items = loadShoppingList();
+      if (!items.length) {
+        ul.innerHTML = `<li class="muted">A bevásárlólista üres.</li>`;
+        return;
+      }
+      ul.innerHTML = items.map((item) => `
+        <li>
+          <span>${escapeHtml(item.name)}</span>
+          <button type="button" onclick="removeShoppingItem(${item.id})">Törlés</button>
+        </li>
+      `).join("");
+    }
+
+    function removeShoppingItem(id) {
+      const items = loadShoppingList().filter((x) => x.id !== id);
+      saveShoppingList(items);
+    }
+
+    async function loadPrices(url = "./gvh_arak.json") {
+      const body = document.getElementById("pricesBody");
+      const meta = document.getElementById("pricesMeta");
+      if (!body) return;
+
+      try {
+        const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : (Array.isArray(data?.items) ? data.items : []);
+        window.allPrices = rows;
+        if (meta) meta.textContent = `Betöltött tételek: ${rows.length}`;
+        body.innerHTML = rows.slice(0, 100).map((row) => `
+          <tr>
+            <td>${escapeHtml(row.name || row.product || "-")}</td>
+            <td>${escapeHtml(row.store || row.merchant || "-")}</td>
+            <td>${escapeHtml(row.price ?? "-")}</td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        if (meta) meta.textContent = "A gvh_arak.json még nem érhető el.";
+        body.innerHTML = "";
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById("searchBtn")?.addEventListener("click", () => {
+        const q = document.getElementById("recipeQuery")?.value || "";
+        const site = document.getElementById("recipeSite")?.value || "all";
+        discoverPortalRecipes(q, site);
+      });
+
+      document.getElementById("reloadRecipesBtn")?.addEventListener("click", () => {
+        loadCatalogRecipes();
+      });
+
+      document.getElementById("addShopItemBtn")?.addEventListener("click", () => {
+        const input = document.getElementById("shopItemInput");
+        const val = (input?.value || "").trim();
+        if (!val) return;
+        const items = loadShoppingList();
+        items.push({ id: Date.now(), name: val });
+        saveShoppingList(items);
+        input.value = "";
+      });
+
+      document.getElementById("saveImportBtn")?.addEventListener("click", () => {
+        const raw = (document.getElementById("importText")?.value || "").trim();
+        const out = document.getElementById("importResult");
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          const imported = Array.isArray(parsed) ? parsed : [parsed];
+          window.allRecipes = [...imported, ...window.allRecipes];
+        } catch {
+          const firstLine = raw.split(/\r?\n/)[0].slice(0, 100);
+          window.allRecipes.unshift({
+            id: `import-${Date.now()}`,
+            title: firstLine,
+            category: "Importált",
+            sourceSite: "kézi import",
+            steps: raw,
+          });
+        }
+        renderRecipes(window.allRecipes);
+        if (out) out.textContent = "Importálva a munkamenet katalógusába.";
+        switchTab("recipes");
+      });
+    }
+
+    window.switchTab = switchTab;
+    window.loadCatalogRecipes = loadCatalogRecipes;
+    window.discoverPortalRecipes = discoverPortalRecipes;
+    window.addRecipeToShopping = addRecipeToShopping;
+    window.removeShoppingItem = removeShoppingItem;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      renderShoppingList();
+      loadCatalogRecipes();
+      loadPrices();
     });
-
-    if (localMatches.length > 0) {
-      if (typeof renderRecipes === "function") {
-        renderRecipes(localMatches);
-      }
-      return localMatches;
-    }
-
-    renderImportFallbackNotice(queryText, site);
-    return [];
-  }
-
-  window.switchTab = switchTab;
-  window.loadCatalogRecipes = loadCatalogRecipes;
-  window.discoverPortalRecipes = discoverPortalRecipes;
-
-  document.addEventListener("DOMContentLoaded", () => {
-    loadCatalogRecipes();
-  });
-</script>
+  </script>
+</body>
+</html>
