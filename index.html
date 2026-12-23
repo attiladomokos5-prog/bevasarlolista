@@ -161,7 +161,6 @@
     .recipe-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
     .ing-preview { display: flex; flex-wrap: wrap; gap: 5px; }
     .ing-chip { font-size: 0.74rem; background: var(--surface-2); border: 1px solid var(--border); padding: 3px 9px; border-radius: 8px; color: var(--chip-text); }
-    .step-preview { font-size: 0.81rem; color: var(--muted); background: var(--inset-bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
 
     .excl-scroll { max-height: 460px; overflow-y: auto; padding-right: 4px; }
     .excl-grid { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -183,7 +182,6 @@
 
     .ing-builder-list { display: grid; gap: 8px; margin-top: 6px; }
     .ing-builder-row { display: grid; grid-template-columns: 2.2fr 0.9fr 1fr auto; gap: 8px; align-items: center; background: var(--surface-2); padding: 9px; border-radius: 12px; border: 1px solid var(--border); }
-    .ing-conv-preview { grid-column: 1 / -1; font-size: 0.78rem; color: var(--primary-dark); font-weight: 600; }
 
     .list-item { display: flex; flex-direction: column; gap: 8px; padding: 13px 15px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; background: var(--surface-2); }
     .list-item.checked { opacity: 0.56; }
@@ -657,7 +655,6 @@
   };
 
   let STORE_PRICE_DB = cloneData(FALLBACK_PRICE_DB);
-  let externalGvhItems = [];
   const PROMOS = [
     { id: "p1", store: "lidl", name: "Csirkemellfilé", qty: 1, unit: "kg", price: 1799, oldPrice: 2149 },
     { id: "p2", store: "aldi", name: "Trappista tömbsajt", qty: 0.7, unit: "kg", price: 1799, oldPrice: 2099 },
@@ -676,16 +673,12 @@
     if (folded in STORE_PRICE_DB) return folded;
     return Object.keys(STORE_PRICE_DB).find(k => n.includes(k)) || null;
   }
-  function convertToSiteUnit(qty, unit, itemName = "") {
+  function convertToSiteUnit(qty, unit) {
     const q = Number(qty) || 0;
     const u = String(unit || "db").toLowerCase().trim();
-    const isEk = ["ek", "evőkanál", "evokanal"].includes(u);
-    const isTk = ["tk", "teáskanál", "teaskanal"].includes(u);
-    if (isEk || isTk) {
-      const grams = Math.round(q * (isEk ? 15 : 5));
-      return { qty: grams, unit: "g", converted: true, label: `${q}${u}` };
-    }
-    return { qty: q, unit: u, converted: false, label: null };
+    if (["ek", "evőkanál", "evokanal"].includes(u)) return { qty: Math.round(q * 15), unit: "g" };
+    if (["tk", "teáskanál", "teaskanal"].includes(u)) return { qty: Math.round(q * 5), unit: "g" };
+    return { qty: q, unit: u };
   }
 
   const GH_CONFIG_KEY = "brt_gh_config_v1";
@@ -734,7 +727,7 @@
     localStorage.setItem("brt_own_recipes", JSON.stringify(state.ownRecipes));
     localStorage.setItem("brt_shopping", JSON.stringify(state.shoppingList));
   }
-  async function saveOwnRecipes(notify = false) {
+  function saveOwnRecipes(notify = false) {
     saveState();
     if (notify) showMessage("Receptek elmentve a böngészőben!");
   }
@@ -806,7 +799,7 @@
     const time = document.getElementById("cust-time").value.trim() || "45 perc";
     const steps = document.getElementById("cust-steps").value.trim();
     const ingredients = editorIngredients.map(r => {
-      const conv = convertToSiteUnit(r.qty, r.unit, r.name);
+      const conv = convertToSiteUnit(r.qty, r.unit);
       return { name: (r.name || "").trim(), qty: conv.qty, unit: conv.unit };
     }).filter(i => i.name);
     if (!title || !ingredients.length) return showMessage("Add meg a címet és legalább egy hozzávalót!");
@@ -888,25 +881,155 @@
   function removeShoppingItem(id) { state.shoppingList = state.shoppingList.filter(i => i.id !== id); saveState(); renderShoppingList(); }
   function clearCheckedItems() { state.shoppingList = state.shoppingList.filter(i => !i.checked); saveState(); renderShoppingList(); }
   function clearAllShopping() { state.shoppingList = []; saveState(); renderShoppingList(); }
-  function setShoppingView(m) { state.shoppingView = m; renderShoppingList(); }
-  function setSingleStoreFocus(s) { state.singleStoreFocus = s; renderShoppingList(); }
-  function autoSelectBestSingleStore() { if (!state.shoppingList.length) return; state.singleStoreFocus = state.activeStores[0] || "lidl"; setShoppingView("stores"); }
   function getStoreObj(id) { return STORES.find(s => s.id === id) || { id, name: id, color: "#475569" }; }
+
+  function setShoppingView(m) {
+    state.shoppingView = m === "stores" ? "stores" : "items";
+    document.getElementById("view-mode-items")?.classList.toggle("btn-primary", state.shoppingView === "items");
+    document.getElementById("view-mode-stores")?.classList.toggle("btn-primary", state.shoppingView === "stores");
+    renderShoppingList();
+  }
+  function setSingleStoreFocus(s) {
+    state.singleStoreFocus = s;
+    renderShoppingList();
+  }
+  function autoSelectBestSingleStore() {
+    if (!state.shoppingList.length) return;
+    const counts = {};
+    state.shoppingList.forEach(item => {
+      const { cheapest } = calculateItemPrices(item);
+      if (cheapest?.storeId) counts[cheapest.storeId] = (counts[cheapest.storeId] || 0) + 1;
+    });
+    const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || state.activeStores[0] || "";
+    state.singleStoreFocus = best;
+    setShoppingView("stores");
+  }
 
   function renderShoppingList() {
     updateCartBadges();
     const container = document.getElementById("shopping-list-container");
     const summaryEl = document.getElementById("shopping-summary");
-    if (!state.shoppingList.length) { summaryEl.innerHTML = ""; container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px;">A bevásárlólistád üres.</p>`; return; }
-    let total = 0, savings = 0;
-    const rows = state.shoppingList.map(item => {
+    const focusSelect = document.getElementById("single-store-focus");
+    const focusBanner = document.getElementById("single-store-banner");
+
+    if (focusSelect) {
+      const prev = state.singleStoreFocus;
+      focusSelect.innerHTML =
+        `<option value="">-- Összes bolt --</option>` +
+        state.activeStores.map(sId => `<option value="${sId}" ${prev === sId ? "selected" : ""}>Fókusz: ${escapeHtml(getStoreObj(sId).name)}</option>`).join("");
+    }
+
+    if (!state.shoppingList.length) {
+      if (summaryEl) summaryEl.innerHTML = "";
+      if (focusBanner) focusBanner.style.display = "none";
+      container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px;">A bevásárlólistád üres.</p>`;
+      return;
+    }
+
+    let total = 0;
+    let savings = 0;
+    const storeGroups = {};
+
+    const enriched = state.shoppingList.map(item => {
       const calc = calculateItemPrices(item);
-      if (!item.checked) { total += calc.cheapest.price; savings += calc.savings; }
-      const st = getStoreObj(calc.cheapest.storeId);
-      return `<div class="list-item ${item.checked ? "checked" : ""}"><div class="list-item-top"><div class="item-left"><input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleItemCheck('${item.id}')" /><div><div style="font-weight:700;">${escapeHtml(item.name)}</div><div style="font-size:0.83rem; color:var(--muted);">${item.qty} ${escapeHtml(item.unit)}</div></div></div><button type="button" class="btn btn-sm" onclick="removeShoppingItem('${item.id}')">🗑️</button></div><div class="cheapest-row"><div><span class="store-pill" style="background:${st.color};">${st.name}</span> <strong style="color:var(--primary-dark);">${calc.cheapest.price.toLocaleString("hu-HU")} Ft</strong></div><a class="gvh-link" href="https://arfigyelo.gvh.hu/kereses?q=${encodeURIComponent(item.name)}" target="_blank" rel="noopener noreferrer">GVH ↗</a></div></div>`;
+      if (!item.checked) {
+        total += calc.cheapest.price;
+        savings += calc.savings;
+      }
+      const targetStoreId =
+        state.singleStoreFocus && calc.offers.some(o => o.storeId === state.singleStoreFocus)
+          ? state.singleStoreFocus
+          : calc.cheapest.storeId;
+
+      if (!storeGroups[targetStoreId]) storeGroups[targetStoreId] = [];
+      storeGroups[targetStoreId].push({ item, calc });
+      return { item, calc };
     });
-    summaryEl.innerHTML = `<div class="stat-box"><div class="stat-label">Tételek</div><div class="stat-val">${state.shoppingList.length} db</div></div><div class="stat-box"><div class="stat-label">Legolcsóbb kosár</div><div class="stat-val green">${total.toLocaleString("hu-HU")} Ft</div></div><div class="stat-box"><div class="stat-label">Megtakarítás</div><div class="stat-val" style="color:var(--accent);">~${savings.toLocaleString("hu-HU")} Ft</div></div>`;
-    container.innerHTML = rows.join("");
+
+    if (summaryEl) {
+      summaryEl.innerHTML = `
+        <div class="stat-box"><div class="stat-label">Tételek</div><div class="stat-val">${state.shoppingList.length} db</div></div>
+        <div class="stat-box"><div class="stat-label">Legolcsóbb kosár</div><div class="stat-val green">${total.toLocaleString("hu-HU")} Ft</div></div>
+        <div class="stat-box"><div class="stat-label">Megtakarítás</div><div class="stat-val" style="color:var(--accent);">~${savings.toLocaleString("hu-HU")} Ft</div></div>
+      `;
+    }
+
+    if (focusBanner) {
+      focusBanner.style.display = state.singleStoreFocus ? "block" : "none";
+      if (state.singleStoreFocus) {
+        focusBanner.innerHTML = `⭐ <strong>Fókusz:</strong> ${escapeHtml(getStoreObj(state.singleStoreFocus).name)}`;
+      }
+    }
+
+    document.getElementById("view-mode-items")?.classList.toggle("btn-primary", state.shoppingView === "items");
+    document.getElementById("view-mode-stores")?.classList.toggle("btn-primary", state.shoppingView === "stores");
+
+    if (state.shoppingView === "stores") {
+      container.innerHTML = Object.entries(storeGroups)
+        .sort((a, b) => b[1].length - a[1].length)
+        .map(([sId, entries]) => {
+          const st = getStoreObj(sId);
+          const subtotal = entries.reduce((sum, { item, calc }) => {
+            if (item.checked) return sum;
+            const offer = calc.offers.find(o => o.storeId === sId) || calc.cheapest;
+            return sum + offer.price;
+          }, 0);
+
+          const itemsHtml = entries.map(({ item, calc }) => {
+            const offer = calc.offers.find(o => o.storeId === sId) || calc.cheapest;
+            return `
+              <div class="list-item ${item.checked ? "checked" : ""}">
+                <div class="list-item-top">
+                  <div class="item-left">
+                    <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleItemCheck('${item.id}')" />
+                    <div>
+                      <div style="font-weight:700;">${escapeHtml(item.name)}</div>
+                      <div style="font-size:0.83rem; color:var(--muted);">${item.qty} ${escapeHtml(item.unit)}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <strong style="color:var(--primary-dark);">${offer.price.toLocaleString("hu-HU")} Ft</strong>
+                    <button type="button" class="btn btn-sm" onclick="removeShoppingItem('${item.id}')">🗑️</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="card" style="border-left:5px solid ${st.color}; margin-bottom:12px;">
+              <div class="card-title">
+                <span><span class="store-pill" style="background:${st.color};">${escapeHtml(st.name)}</span> (${entries.length} tétel)</span>
+                <strong>${subtotal.toLocaleString("hu-HU")} Ft</strong>
+              </div>
+              ${itemsHtml}
+            </div>
+          `;
+        }).join("");
+      return;
+    }
+
+    container.innerHTML = enriched.map(({ item, calc }) => {
+      const st = getStoreObj(calc.cheapest.storeId);
+      return `
+        <div class="list-item ${item.checked ? "checked" : ""}">
+          <div class="list-item-top">
+            <div class="item-left">
+              <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleItemCheck('${item.id}')" />
+              <div>
+                <div style="font-weight:700;">${escapeHtml(item.name)}</div>
+                <div style="font-size:0.83rem; color:var(--muted);">${item.qty} ${escapeHtml(item.unit)}</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="removeShoppingItem('${item.id}')">🗑️</button>
+          </div>
+          <div class="cheapest-row">
+            <div><span class="store-pill" style="background:${st.color};">${escapeHtml(st.name)}</span> <strong style="color:var(--primary-dark);">${calc.cheapest.price.toLocaleString("hu-HU")} Ft</strong></div>
+            <a class="gvh-link" href="https://arfigyelo.gvh.hu/kereses?q=${encodeURIComponent(item.name)}" target="_blank" rel="noopener noreferrer">GVH ↗</a>
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   function renderItemDropdown() {
