@@ -1,42 +1,93 @@
-async function saveRecipesToGitHub({ owner, repo, branch = "main", path = "sajat_receptek.json", token, recipes }) {
-  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-  const headers = {
-    Authorization: `Bearer ${token}`,
-    Accept: "application/vnd.github+json",
-    "Content-Type": "application/json"
-  };
-
-  // 1. Aktuális fájl SHA lekérése (ha már létezik)
-  let sha;
-  const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
-  if (getRes.ok) {
-    const existing = await getRes.json();
-    sha = existing.sha;
-  } else if (getRes.status !== 404) {
-    throw new Error(`GitHub olvasási hiba (${getRes.status})`);
-  }
-
-  // 2. UTF-8 JSON -> Base64
-  const payloadStr = JSON.stringify({ updated_at: new Date().toISOString(), recipes }, null, 2);
-  const bytes = new TextEncoder().encode(payloadStr);
-  let binary = "";
-  bytes.forEach(b => { binary += String.fromCharCode(b); });
-  const content = btoa(binary);
-
-  // 3. Fájl létrehozása / frissítése
-  const putRes = await fetch(apiUrl, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify({
-      message: "chore: saját receptek mentése",
-      content,
-      branch,
-      ...(sha ? { sha } : {})
-    })
-  });
-  if (!putRes.ok) {
-    const errText = await putRes.text();
-    throw new Error(`GitHub mentési hiba (${putRes.status}): ${errText}`);
-  }
-  return await putRes.json();
+{
+  "updated_at": "2026-12-23T08:09:34.939Z",
+  "recipes": [
+    {
+      "id": "own-1798012125689",
+      "title": "Töltött káposzta",
+      "category": "Magyaros",
+      "tags": [
+        "Magyaros",
+        "Magyaros"
+      ],
+      "time": "220 perc",
+      "servings": 4,
+      "icon": "👨‍🍳",
+      "ingredients": [
+        {
+          "name": "savanyú káposzta",
+          "qty": 0.5,
+          "unit": "kg"
+        },
+        {
+          "name": "Fejes káposzta",
+          "qty": 1,
+          "unit": "db"
+        },
+        {
+          "name": "Darált sertéshús",
+          "qty": 0.3,
+          "unit": "kg"
+        },
+        {
+          "name": "Kolozsvári szalonna",
+          "qty": 10,
+          "unit": "dkg"
+        },
+        {
+          "name": "Szárazkolbász",
+          "qty": 10,
+          "unit": "dkg"
+        },
+        {
+          "name": "Vöröshagyma",
+          "qty": 1,
+          "unit": "db"
+        },
+        {
+          "name": "Rizs",
+          "qty": 10,
+          "unit": "dkg"
+        },
+        {
+          "name": "Fokhagyma",
+          "qty": 1,
+          "unit": "db"
+        },
+        {
+          "name": "fűszerpaprika",
+          "qty": 8,
+          "unit": "g",
+          "originalNote": "1.5 tk"
+        },
+        {
+          "name": "fűszerkömény",
+          "qty": 3,
+          "unit": "g",
+          "originalNote": "0.5 tk"
+        },
+        {
+          "name": "babérlevél",
+          "qty": 2.5,
+          "unit": "db"
+        },
+        {
+          "name": "Finomliszt",
+          "qty": 0.006,
+          "unit": "kg",
+          "originalNote": "0.5 ek"
+        },
+        {
+          "name": "víz",
+          "qty": 1,
+          "unit": "l"
+        },
+        {
+          "name": "só",
+          "qty": 1,
+          "unit": "db"
+        }
+      ],
+      "steps": "A kolozsvári szalonnát csíkokra vágjuk, és száraz serpenyőben kisütjük.\nA kisült zsírban megpirítjuk a kockára vágott hagymát, amihez hozzáadjuk az apró szeletekre vágott fokhagymát is.\nEgy nagyobb keverőtálba rakjuk a darált sertéshúst, amihez hozzáadjuk a főtt rizst, az előzőleg megdinsztelt hagymát, sózzuk, borsozzuk, és az őrölt köménnyel meg a fűszerpaprikával fűszerezzük. Plusz belekeverjük a kisütött szalonnadarabokat. Majd kézzel jól összedolgozzuk, közben 1 dl vízzel lazítjuk a masszát.\nA savanyú káposztát egyszer átmossuk, majd egy nagy edény aljára szórunk belőle, amire még dobunk pár babérlevelet. Erre a rétegre még jöhet pár szelet kolbász is, és utolsó rétegnek még egy kevés savanyú káposzta.\nEzután a savanyúkáposzta-levelekbe töltjük a tölteléket, és szépen egy sorba fektetjük egymás mellé.\nErre jöhet egy újabb káposztás-babérleveles-kolbászréteg.\nAmennyiben maradna a töltelékünkből, amit már nem tudunk betekerni a káposztalevélbe. Azokból csináljunk gombócokat, és ezeket tegyük az egész tetejére.\nEgy utolsó réteg káposztával fedjük be az egészet, majd öntsük fel annyi vízzel, hogy ellepje az összes káposztát.\nKis lángon 2 órán át főzzük. Majd a végén csinálunk egy rántást, ami a következőképpen néz ki. Egy evőkanál zsírt olvasszunk fel egy kis lábosban, erre szórjunk egy evőkanál lisztet, és habverővel keverjük jól össze. A tűzről levéve, egy teáskanál fűszerpaprikát keverjünk még hozzá, és azonnal öntsük a töltött káposzta tetejére.\nEgy fakanál segítségével óvatosan oszlassuk szét a rántást a káposztákon, és ezután fogyaszthatjuk is.\nTálalásnál a töltött káposzták mellé szedjünk kolbászt és gombócokat is. A káposzta tetejére pedig halmozzunk tejfölt!"
+    }
+  ]
 }
