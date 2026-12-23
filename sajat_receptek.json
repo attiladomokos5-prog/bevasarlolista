@@ -1,0 +1,42 @@
+async function saveRecipesToGitHub({ owner, repo, branch = "main", path = "sajat_receptek.json", token, recipes }) {
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json"
+  };
+
+  // 1. Aktuális fájl SHA lekérése (ha már létezik)
+  let sha;
+  const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+  if (getRes.ok) {
+    const existing = await getRes.json();
+    sha = existing.sha;
+  } else if (getRes.status !== 404) {
+    throw new Error(`GitHub olvasási hiba (${getRes.status})`);
+  }
+
+  // 2. UTF-8 JSON -> Base64
+  const payloadStr = JSON.stringify({ updated_at: new Date().toISOString(), recipes }, null, 2);
+  const bytes = new TextEncoder().encode(payloadStr);
+  let binary = "";
+  bytes.forEach(b => { binary += String.fromCharCode(b); });
+  const content = btoa(binary);
+
+  // 3. Fájl létrehozása / frissítése
+  const putRes = await fetch(apiUrl, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify({
+      message: "chore: saját receptek mentése",
+      content,
+      branch,
+      ...(sha ? { sha } : {})
+    })
+  });
+  if (!putRes.ok) {
+    const errText = await putRes.text();
+    throw new Error(`GitHub mentési hiba (${putRes.status}): ${errText}`);
+  }
+  return await putRes.json();
+}
