@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026. 12. 24. 07:57",
+  "updated_at": "2026. 12. 25. 07:58",
   "source": "GVH Árfigyelő élő lekérés (94/104 tétel frissítve)",
   "stores": [
     {
@@ -86,7 +86,7 @@
         "lidl": 285,
         "aldi": 315,
         "spar": 285,
-        "tesco": 429,
+        "tesco": 428,
         "penny": 285,
         "auchan": 277,
         "cba": 417,
@@ -120,7 +120,7 @@
         "spar": 100,
         "tesco": 100,
         "penny": 100,
-        "auchan": 107,
+        "auchan": 100,
         "cba": 209,
         "coop": 213,
         "real": 205,
@@ -1576,7 +1576,7 @@
       "unit": "l",
       "prices": {
         "lidl": 66,
-        "aldi": 119,
+        "aldi": 159,
         "spar": 66,
         "tesco": 99,
         "penny": 66,
