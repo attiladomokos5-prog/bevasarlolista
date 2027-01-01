@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026. 12. 31. 08:00",
-  "source": "GVH Árfigyelő élő lekérés (96/104 tétel frissítve)",
+  "updated_at": "2027. 01. 01. 08:03",
+  "source": "GVH Árfigyelő élő lekérés (94/104 tétel frissítve)",
   "stores": [
     {
       "id": "lidl",
@@ -54,7 +54,7 @@
         "lidl": 295,
         "aldi": 295,
         "spar": 295,
-        "tesco": 390,
+        "tesco": 279,
         "penny": 295,
         "auchan": 269,
         "cba": 485,
@@ -70,7 +70,7 @@
         "lidl": 279,
         "aldi": 279,
         "spar": 279,
-        "tesco": 392,
+        "tesco": 279,
         "penny": 279,
         "auchan": 279,
         "cba": 451,
@@ -85,7 +85,7 @@
       "prices": {
         "lidl": 285,
         "aldi": 315,
-        "spar": 269,
+        "spar": 285,
         "tesco": 429,
         "penny": 285,
         "auchan": 269,
@@ -101,7 +101,7 @@
       "prices": {
         "lidl": 255,
         "aldi": 255,
-        "spar": 229,
+        "spar": 255,
         "tesco": 359,
         "penny": 257,
         "auchan": 195,
@@ -120,7 +120,7 @@
         "spar": 100,
         "tesco": 100,
         "penny": 100,
-        "auchan": 107,
+        "auchan": 100,
         "cba": 209,
         "coop": 213,
         "real": 205,
@@ -151,7 +151,7 @@
       "prices": {
         "lidl": 429,
         "aldi": 429,
-        "spar": 455,
+        "spar": 458,
         "tesco": 560,
         "penny": 429,
         "auchan": 429,
@@ -263,7 +263,7 @@
       "prices": {
         "lidl": 2498,
         "aldi": 4400,
-        "spar": 2498,
+        "spar": 2795,
         "tesco": 2990,
         "penny": 2676,
         "auchan": 4396,
@@ -280,7 +280,7 @@
         "lidl": 3795,
         "aldi": 4596,
         "spar": 3343,
-        "tesco": 3097,
+        "tesco": 3195,
         "penny": 3795,
         "auchan": 4497,
         "cba": 5300,
@@ -326,8 +326,8 @@
       "unit": "kg",
       "prices": {
         "lidl": 3325,
-        "aldi": 2792,
-        "spar": 4992,
+        "aldi": 3320,
+        "spar": 6658,
         "tesco": 3325,
         "penny": 3320,
         "auchan": 2886,
@@ -394,7 +394,7 @@
         "spar": 2271,
         "tesco": 1660,
         "penny": 2999,
-        "auchan": 1544,
+        "auchan": 1560,
         "cba": 3605,
         "coop": 3669,
         "real": 3541,
@@ -407,7 +407,7 @@
       "prices": {
         "lidl": 638,
         "aldi": 640,
-        "spar": 738,
+        "spar": 1420,
         "tesco": 782,
         "penny": 612,
         "auchan": 1212,
@@ -423,7 +423,7 @@
       "prices": {
         "lidl": 1836,
         "aldi": 1836,
-        "spar": 1836,
+        "spar": 2596,
         "tesco": 2345,
         "penny": 1836,
         "auchan": 2196,
@@ -439,7 +439,7 @@
       "prices": {
         "lidl": 240,
         "aldi": 240,
-        "spar": 240,
+        "spar": 483,
         "tesco": 240,
         "penny": 240,
         "auchan": 248,
@@ -454,7 +454,7 @@
     "sutomargarin": {
       "unit": "kg",
       "prices": {
-        "lidl": 1094,
+        "lidl": 1780,
         "aldi": 1570,
         "spar": 904,
         "tesco": 1284,
@@ -472,7 +472,7 @@
       "prices": {
         "lidl": 50,
         "aldi": 52,
-        "spar": 53,
+        "spar": 90,
         "tesco": 57,
         "penny": 50,
         "auchan": 50,
@@ -535,7 +535,7 @@
       "unit": "kg",
       "prices": {
         "lidl": 1365,
-        "aldi": 1109,
+        "aldi": 1365,
         "spar": 1365,
         "tesco": 1928,
         "penny": 1099,
@@ -567,7 +567,7 @@
       "unit": "kg",
       "prices": {
         "lidl": 1910,
-        "aldi": 1398,
+        "aldi": 1778,
         "spar": 2169,
         "tesco": 1749,
         "penny": 1871,
@@ -630,7 +630,7 @@
     "csirkemellfile": {
       "unit": "kg",
       "prices": {
-        "lidl": 1629,
+        "lidl": 1979,
         "aldi": 1979,
         "spar": 1979,
         "tesco": 2537,
@@ -742,12 +742,12 @@
     "serteszsir": {
       "unit": "kg",
       "prices": {
-        "lidl": 949,
+        "lidl": 798,
         "aldi": 748,
         "spar": 916,
         "tesco": 821,
         "penny": 1070,
-        "auchan": 2458,
+        "auchan": 1765,
         "cba": 1458,
         "coop": 1484,
         "real": 1432,
@@ -760,7 +760,7 @@
       "prices": {
         "lidl": 1110,
         "aldi": 1518,
-        "spar": 1110,
+        "spar": 1707,
         "tesco": 1198,
         "penny": 1172,
         "auchan": 1999,
@@ -792,7 +792,7 @@
       "prices": {
         "lidl": 10497,
         "aldi": 4572,
-        "spar": 3700,
+        "spar": 7313,
         "tesco": 3664,
         "penny": 10497,
         "auchan": 3664,
@@ -856,7 +856,7 @@
       "prices": {
         "lidl": 2499,
         "aldi": 3897,
-        "spar": 2990,
+        "spar": 3895,
         "tesco": 2990,
         "penny": 2990,
         "auchan": 2390,
@@ -907,7 +907,7 @@
         "spar": 5898,
         "tesco": 5090,
         "penny": 4628,
-        "auchan": 4099,
+        "auchan": 4590,
         "cba": 5639,
         "coop": 5739,
         "real": 5539,
@@ -937,7 +937,7 @@
         "lidl": 319,
         "aldi": 323,
         "spar": 399,
-        "tesco": 1199,
+        "tesco": 647,
         "penny": 555,
         "auchan": 398,
         "cba": 667,
@@ -1016,10 +1016,10 @@
       "prices": {
         "lidl": 310,
         "aldi": 648,
-        "spar": 548,
+        "spar": 999,
         "tesco": 648,
         "penny": 419,
-        "auchan": 389,
+        "auchan": 500,
         "cba": 780,
         "coop": 794,
         "real": 766,
@@ -1067,7 +1067,7 @@
         "spar": 489,
         "tesco": 449,
         "penny": 299,
-        "auchan": 269,
+        "auchan": 299,
         "cba": 451,
         "coop": 459,
         "real": 443,
@@ -1190,7 +1190,7 @@
     "kelkaposzta": {
       "unit": "kg",
       "prices": {
-        "lidl": 499,
+        "lidl": 599,
         "aldi": 599,
         "spar": 599,
         "tesco": 599,
@@ -1366,10 +1366,10 @@
     "szarazteszta": {
       "unit": "g",
       "prices": {
-        "lidl": 354,
+        "lidl": 355,
         "aldi": 411,
-        "spar": 314,
-        "tesco": 361,
+        "spar": 435,
+        "tesco": 450,
         "penny": 394,
         "auchan": 283,
         "cba": 473,
@@ -1417,7 +1417,7 @@
       "prices": {
         "lidl": 177,
         "aldi": 177,
-        "spar": 177,
+        "spar": 196,
         "tesco": 181,
         "penny": 177,
         "auchan": 177,
@@ -1481,7 +1481,7 @@
       "prices": {
         "lidl": 3099,
         "aldi": 4279,
-        "spar": 5998,
+        "spar": 9065,
         "tesco": 8396,
         "penny": 4221,
         "auchan": 1665,
@@ -1545,7 +1545,7 @@
       "prices": {
         "lidl": 529,
         "aldi": 549,
-        "spar": 529,
+        "spar": 689,
         "tesco": 689,
         "penny": 689,
         "auchan": 529,
@@ -1577,7 +1577,7 @@
       "prices": {
         "lidl": 66,
         "aldi": 159,
-        "spar": 61,
+        "spar": 66,
         "tesco": 99,
         "penny": 66,
         "auchan": 66,
@@ -1609,7 +1609,7 @@
       "prices": {
         "lidl": 738,
         "aldi": 738,
-        "spar": 558,
+        "spar": 738,
         "tesco": 738,
         "penny": 798,
         "auchan": 738,
@@ -1625,7 +1625,7 @@
       "prices": {
         "lidl": 1998,
         "aldi": 2195,
-        "spar": 1758,
+        "spar": 1998,
         "tesco": 2997,
         "penny": 1998,
         "auchan": 1498,
@@ -1641,7 +1641,7 @@
       "prices": {
         "lidl": 5196,
         "aldi": 2916,
-        "spar": 5075,
+        "spar": 7596,
         "tesco": 5490,
         "penny": 2916,
         "auchan": 2916,
@@ -1673,8 +1673,8 @@
       "prices": {
         "lidl": 4599,
         "aldi": 5576,
-        "spar": 4999,
-        "tesco": 4999,
+        "spar": 4989,
+        "tesco": 4299,
         "penny": 3999,
         "auchan": 2865,
         "cba": 6430,
